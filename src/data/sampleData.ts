@@ -76,9 +76,16 @@ const NIGHTS: (string | { note: string } | null)[] = [
 ];
 const ALSO_THIS_WEEK = ['Turkey Wraps', 'Tomato Soup & Grilled Cheese', 'Greek Yogurt Cups', 'Trail Mix', 'Hummus & Veggies'];
 
+/** Deletes every catalog and week row by id (not clear()), so a shared household hears about it. */
+async function deleteAllRows(): Promise<void> {
+  for (const table of [db.picks, db.nightNotes, db.ingredients, db.items, db.categories]) {
+    await table.bulkDelete((await table.toCollection().primaryKeys()) as string[]);
+  }
+}
+
 export async function loadSampleData(): Promise<void> {
   await db.transaction('rw', [db.categories, db.items, db.ingredients, db.picks, db.nightNotes], async () => {
-    await Promise.all([db.categories.clear(), db.items.clear(), db.ingredients.clear(), db.picks.clear(), db.nightNotes.clear()]);
+    await deleteAllRows();
   });
   await ensureSeeded();
   const dinner = (await db.categories.filter((c) => c.isDinner).first())!;
@@ -113,7 +120,7 @@ export async function loadSampleData(): Promise<void> {
 /** Developer: empty the Meal Plan and This Week, back to a fresh start (just the Dinner category). Settings stay. */
 export async function clearAllData(): Promise<void> {
   await db.transaction('rw', [db.categories, db.items, db.ingredients, db.picks, db.nightNotes], async () => {
-    await Promise.all([db.categories.clear(), db.items.clear(), db.ingredients.clear(), db.picks.clear(), db.nightNotes.clear()]);
+    await deleteAllRows();
   });
   await ensureSeeded();
 }

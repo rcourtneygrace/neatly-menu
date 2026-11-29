@@ -24,4 +24,4 @@ dist-ssr
 *.sw?
 
 # Wrangler
-recipe-worker/.wrangler/
+server/.wrangler/

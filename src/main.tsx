@@ -9,6 +9,7 @@ import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import { db } from './data/db';
 import { ensureSeeded } from './data/seed';
+import { startSyncLoop } from './data/sync';
 
 // Offline copy + updates. A Home Screen app may stay open for days, so look for a new version
 // whenever it comes back to the screen (and hourly); a new version reloads the app by itself.
@@ -34,6 +35,7 @@ async function start() {
     /* not supported; data is still saved */
   }
   await ensureSeeded();
+  startSyncLoop();
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

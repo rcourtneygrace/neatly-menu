@@ -12,14 +12,14 @@ export async function runResetIfDue(now = new Date()): Promise<boolean> {
   const s = await getSettings();
   if (!isResetDue(now, new Date(s.lastResetAt), s.resetWeekday, s.resetTime)) return false;
   const week = currentWeekKey(now, s.resetWeekday, s.resetTime);
-  await db.transaction('rw', [db.picks, db.nightNotes, db.items, db.ingredients, db.settings], async () => {
+  await db.transaction('rw', [db.picks, db.nightNotes, db.items, db.ingredients, db.settings, db.household], async () => {
     await db.picks.where('weekStart').notEqual(week).delete();
     await db.nightNotes.where('weekStart').notEqual(week).delete();
     const stillPicked = new Set((await db.picks.toArray()).map((p) => p.itemId));
     const oneOffs = (await db.items.filter((i) => i.isOneOff && !stillPicked.has(i.id)).toArray()).map((i) => i.id);
     await db.ingredients.where('itemId').anyOf(oneOffs).delete();
     await db.items.bulkDelete(oneOffs);
-    await db.settings.update('app', { lastResetAt: now.getTime() });
+    await updateSettings({ lastResetAt: now.getTime() });
   });
   return true;
 }
@@ -35,7 +35,7 @@ export async function changeResetSchedule(resetWeekday: number, resetTime: strin
   const newStart = weekStartDate(now, resetWeekday, resetTime);
   const oldKey = weekKey(oldStart);
   const newKey = weekKey(newStart);
-  await db.transaction('rw', [db.picks, db.nightNotes, db.settings], async () => {
+  await db.transaction('rw', [db.picks, db.nightNotes, db.settings, db.household], async () => {
     if (oldKey !== newKey) {
       const picks = await db.picks.where('weekStart').equals(oldKey).toArray();
       for (const p of picks) {

@@ -152,3 +152,80 @@
   background: var(--danger-bg);
   color: var(--danger-text);
 }
+
+/* Household */
+.settings-row__input {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  text-align: right;
+  color: var(--text-secondary);
+  padding: 12px 0;
+  font-size: max(1rem, 16px); /* keeps iOS from zooming */
+}
+.settings-row__input:focus {
+  color: var(--text-primary);
+}
+.settings-row--button {
+  width: 100%;
+  text-align: left;
+  min-height: var(--row-min);
+  color: var(--accent-text);
+}
+.settings-row--button .t-body-item {
+  color: var(--accent-text);
+}
+.settings-row--button:disabled {
+  opacity: 0.5;
+}
+.settings-row--danger .t-body-item {
+  color: var(--danger-text);
+}
+.settings-join {
+  display: grid;
+  gap: 8px;
+}
+.settings-join__input {
+  border: 0;
+  border-radius: var(--r-input);
+  padding: 13px 14px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  outline: none;
+}
+.settings-section__status {
+  color: var(--text-primary);
+  padding: 0 4px;
+}
+.confirm {
+  display: grid;
+  gap: 16px;
+}
+
+/* Join page */
+.join {
+  min-height: 100dvh;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 0 var(--gutter) 40px;
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+.join__title {
+  margin-top: 16px;
+}
+.join__steps {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+.join__hint {
+  color: var(--text-secondary);
+}
+.join .text-button {
+  justify-self: center;
+}

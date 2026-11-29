@@ -13,6 +13,7 @@ import { Icon, ScreenHeader } from '../../ui';
 import { Switch } from '../../ui/Switch';
 import { useUndo } from '../../ui/undoContext';
 import { weekdayName } from '../meal-plan/nights';
+import { HouseholdSection } from './HouseholdSection';
 import './settings.css';
 
 const DAYS = [0, 1, 2, 3, 4, 5, 6];
@@ -56,6 +57,8 @@ export function SettingsScreen() {
     <main className="screen settings">
       <ScreenHeader title="Settings" />
       <div className="settings__body">
+        <HouseholdSection />
+
         <section className="settings-section">
           <h2 className="settings-section__label t-label-section">Appearance</h2>
           <div className="segmented" role="radiogroup" aria-label="Appearance">

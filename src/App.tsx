@@ -12,6 +12,7 @@ import { CategoryScreen } from './features/meal-plan/CategoryScreen';
 import { ReorderScreen } from './features/meal-plan/ReorderScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { CategoriesScreen } from './features/settings/CategoriesScreen';
+import { JoinScreen } from './features/settings/JoinScreen';
 import { StyleGuideScreen } from './features/style-guide/StyleGuideScreen';
 
 /**
@@ -53,6 +54,7 @@ const router = createHashRouter([
     ],
   },
   { path: '/style-guide', element: <StyleGuideScreen /> },
+  { path: '/join/:key', element: <JoinScreen /> },
   { path: '*', element: <Navigate to="/this-week" replace /> },
 ]);
 

@@ -1,35 +1,62 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { currentWeekKey } from '../domain/week';
 import { db } from './db';
-import type { Settings } from './types';
+import type { DeviceSettings, Household, Settings } from './types';
 
-export function defaultSettings(now = Date.now()): Settings {
+export const DEFAULT_HOUSEHOLD_NAME = 'My household';
+
+export function defaultDeviceSettings(now = Date.now()): DeviceSettings {
   return {
     id: 'app',
     appearance: 'system',
-    weeklyDinnerPlanner: true,
-    resetWeekday: 0,
-    resetTime: '00:00',
     lastResetAt: now,
     reminderEnabled: false,
     reminderWeekday: 6, // the day before the reset day
     reminderTime: '09:00',
-    showNotesOnThisWeek: false,
     hideCheckedOnShoppingList: false,
   };
 }
 
-export async function getSettings(): Promise<Settings> {
-  return (await db.settings.get('app')) ?? defaultSettings();
+export function defaultHousehold(): Household {
+  return { id: 'household', name: DEFAULT_HOUSEHOLD_NAME, weeklyDinnerPlanner: true, resetWeekday: 0, resetTime: '00:00' };
 }
 
-export async function updateSettings(changes: Partial<Omit<Settings, 'id'>>): Promise<void> {
-  const current = await getSettings();
-  await db.settings.put({ ...current, ...changes });
+function merge(device: DeviceSettings, household: Household): Settings {
+  const { id: _d, ...d } = device;
+  const { id: _h, name, ...h } = household;
+  void _d;
+  void _h;
+  return { ...d, ...h, householdName: name };
+}
+
+export async function getSettings(): Promise<Settings> {
+  const [device, household] = await Promise.all([db.settings.get('app'), db.household.get('household')]);
+  return merge({ ...defaultDeviceSettings(), ...device }, { ...defaultHousehold(), ...household });
+}
+
+const HOUSEHOLD_KEYS = ['weeklyDinnerPlanner', 'resetWeekday', 'resetTime'] as const;
+
+/** Saves changes: household settings go to the shared household, the rest stay on this phone. */
+export async function updateSettings(changes: Partial<Settings>): Promise<void> {
+  const shared: Partial<Household> = {};
+  const own: Partial<DeviceSettings> = {};
+  for (const [k, v] of Object.entries(changes)) {
+    if (k === 'householdName') shared.name = String(v).trim() || DEFAULT_HOUSEHOLD_NAME;
+    else if ((HOUSEHOLD_KEYS as readonly string[]).includes(k)) (shared as Record<string, unknown>)[k] = v;
+    else (own as Record<string, unknown>)[k] = v;
+  }
+  await db.transaction('rw', db.settings, db.household, async () => {
+    if (Object.keys(own).length) {
+      await db.settings.put({ ...defaultDeviceSettings(), ...(await db.settings.get('app')), ...own });
+    }
+    if (Object.keys(shared).length) {
+      await db.household.put({ ...defaultHousehold(), ...(await db.household.get('household')), ...shared });
+    }
+  });
 }
 
 export function useSettings(): Settings | undefined {
-  return useLiveQuery(() => db.settings.get('app'));
+  return useLiveQuery(getSettings);
 }
 
 /** Key of the week we are in now. */

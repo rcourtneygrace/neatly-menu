@@ -33,6 +33,7 @@ export async function addPick(weekStart: string, itemId: string): Promise<Weekly
       addedAt: Date.now(),
       checkedIngredientIds: [],
       dishChecked: false,
+      changedAt: Date.now(),
     };
     await db.picks.add(pick);
     return pick;
@@ -46,8 +47,9 @@ export async function setNight(weekStart: string, night: number, itemId: string)
     await emptyNight(weekStart, night, itemId);
     const existing = await getPick(weekStart, itemId);
     if (existing) {
-      await db.picks.update(existing.id, { night });
-      return { ...existing, night };
+      const changedAt = Date.now();
+      await db.picks.update(existing.id, { night, changedAt });
+      return { ...existing, night, changedAt };
     }
     const pick: WeeklyPick = {
       id: newId(),
@@ -57,6 +59,7 @@ export async function setNight(weekStart: string, night: number, itemId: string)
       addedAt: Date.now(),
       checkedIngredientIds: [],
       dishChecked: false,
+      changedAt: Date.now(),
     };
     await db.picks.add(pick);
     return pick;
@@ -70,7 +73,7 @@ export async function setNightNote(weekStart: string, night: number, text: strin
   if (!trimmed) throw new Error('A note needs some text.');
   return db.transaction('rw', db.picks, db.nightNotes, async () => {
     await emptyNight(weekStart, night);
-    const note: NightNote = { id: newId(), weekStart, night, text: trimmed };
+    const note: NightNote = { id: newId(), weekStart, night, text: trimmed, changedAt: Date.now() };
     await db.nightNotes.add(note);
     return note;
   });

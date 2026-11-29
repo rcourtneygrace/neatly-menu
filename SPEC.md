@@ -23,7 +23,7 @@ It is not a recipe manager, not a grocery-store integration, and it uses **no AI
 ## 2. Tech stack and project rules
 
 - **React + TypeScript + Vite** web app, installable as a PWA (`vite-plugin-pwa`), same setup as Neatly Household. Hash routing (`#/meal-plan`) so it works on GitHub Pages.
-- **Dexie** (IndexedDB) for storage. All data stays on the device. No accounts, no sync.
+- **Dexie** (IndexedDB) for storage. Data lives on the phone; a household can optionally be shared between phones through the small server in `server/` (invite link, same design as Neatly Household). No accounts.
 - The only network use is "Get from recipe" (6.6), through a small Cloudflare Worker in `recipe-worker/` that fetches the page and returns its HTML (browsers can't read other sites directly).
 - No third-party dependencies beyond Household's set unless a step below says so.
 - Fonts: **Figtree** via `@fontsource-variable/figtree`. The wordmark uses the system font stack (`-apple-system, "SF Pro Display", system-ui`), weight 800.
@@ -460,7 +460,7 @@ Work through these in order. Finish each "Done when" list (including tests) befo
 ---
 
 ## 12. Out of scope (v1)
-Accounts, sync, sharing; grocery-store integration; AI of any kind; recipe storage beyond a link; nutrition; photos; merging duplicate ingredients; more than one thing per night; meal planning for other categories by day; history of past weeks.
+Accounts; grocery-store integration; AI of any kind; recipe storage beyond a link; nutrition; photos; merging duplicate ingredients; more than one thing per night; meal planning for other categories by day; history of past weeks.
 
 ---
 

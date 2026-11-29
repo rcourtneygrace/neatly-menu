@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Category, Ingredient, Item, NightNote, Settings, WeeklyPick } from './types';
+import { installOutbox, markRemote, type OutboxEntry } from './outbox';
+import type { Category, DeviceSettings, Household, Ingredient, Item, NightNote, WeeklyPick } from './types';
 
 export class MenuDB extends Dexie {
   categories!: EntityTable<Category, 'id'>;
@@ -7,7 +8,13 @@ export class MenuDB extends Dexie {
   ingredients!: EntityTable<Ingredient, 'id'>;
   picks!: EntityTable<WeeklyPick, 'id'>;
   nightNotes!: EntityTable<NightNote, 'id'>;
-  settings!: EntityTable<Settings, 'id'>;
+  /** This phone's own settings (one row, "app"). Not synced. */
+  settings!: EntityTable<DeviceSettings, 'id'>;
+  /** The household's shared settings (one row, "household"). Synced. */
+  household!: EntityTable<Household, 'id'>;
+  /** Sync bookkeeping: rows changed on this phone and not yet sent, and the sync state. */
+  syncOutbox!: EntityTable<OutboxEntry, 'key'>;
+  syncMeta!: EntityTable<{ key: string; value: unknown }, 'key'>;
 
   constructor(name = 'neatly-menu') {
     super(name);
@@ -20,6 +27,29 @@ export class MenuDB extends Dexie {
       nightNotes: 'id, weekStart, &[weekStart+night]',
       settings: 'id',
     });
+    // v2: household sharing. Planner and reset schedule move from this phone's settings to the shared household.
+    this.version(2)
+      .stores({ household: 'id', syncOutbox: 'key', syncMeta: 'key' })
+      .upgrade(async (tx) => {
+        markRemote(tx); // moving data around isn't a change to send anywhere
+        const old = (await tx.table('settings').get('app')) as Record<string, unknown> | undefined;
+        if (old) {
+          await tx.table('household').put({
+            id: 'household',
+            name: 'My household',
+            weeklyDinnerPlanner: old.weeklyDinnerPlanner ?? true,
+            resetWeekday: old.resetWeekday ?? 0,
+            resetTime: old.resetTime ?? '00:00',
+          });
+          const { weeklyDinnerPlanner: _p, resetWeekday: _w, resetTime: _t, showNotesOnThisWeek: _n, ...rest } = old;
+          void _p;
+          void _w;
+          void _t;
+          void _n;
+          await tx.table('settings').put(rest);
+        }
+      });
+    installOutbox(this);
   }
 }
 

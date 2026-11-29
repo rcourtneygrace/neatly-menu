@@ -45,6 +45,8 @@ export interface WeeklyPick {
   checkedIngredientIds: string[];
   /** Used only when the item has no ingredients. */
   dishChecked: boolean;
+  /** When it was put on This Week or moved to a night; decides between two phones' plans. */
+  changedAt?: number;
 }
 
 /** A note on a dinner night instead of a dish ("Birthday dinner out"). */
@@ -53,23 +55,35 @@ export interface NightNote {
   weekStart: string;
   night: number;
   text: string;
+  /** When the note was written; decides between two phones' plans. */
+  changedAt?: number;
 }
 
 export type Appearance = 'system' | 'light' | 'dark';
 
-export interface Settings {
+/** This phone's own settings (not shared). */
+export interface DeviceSettings {
   id: 'app';
   appearance: Appearance;
+  lastResetAt: number;
+  reminderEnabled: boolean;
+  reminderWeekday: number;
+  /** "HH:mm", 24-hour. */
+  reminderTime: string;
+  lastReminderShownAt?: number;
+  hideCheckedOnShoppingList: boolean;
+}
+
+/** The household's shared settings: one row, synced to every phone in the household. */
+export interface Household {
+  id: 'household';
+  name: string;
   weeklyDinnerPlanner: boolean;
   /** 0 = Sunday … 6 = Saturday (Date.getDay). */
   resetWeekday: number;
   /** "HH:mm", 24-hour. */
   resetTime: string;
-  lastResetAt: number;
-  reminderEnabled: boolean;
-  reminderWeekday: number;
-  reminderTime: string;
-  lastReminderShownAt?: number;
-  showNotesOnThisWeek: boolean;
-  hideCheckedOnShoppingList: boolean;
 }
+
+/** What screens read: this phone's settings plus the household's. */
+export type Settings = Omit<DeviceSettings, 'id'> & Omit<Household, 'id' | 'name'> & { householdName: string };

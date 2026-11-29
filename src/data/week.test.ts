@@ -5,7 +5,7 @@ import { db } from './db';
 import { createItem, deleteItem } from './items';
 import { loadSampleData } from './sampleData';
 import { ensureSeeded } from './seed';
-import { getCurrentWeek, updateSettings } from './settings';
+import { getCurrentWeek, getSettings, updateSettings } from './settings';
 import { resetDb, snapshot } from './testUtils';
 import { addPick, clearNight, clearWeek, removePick, saveToMealPlan, setNight, setNightNote } from './week';
 
@@ -26,7 +26,7 @@ describe('first launch', () => {
     const cats = await db.categories.toArray();
     expect(cats).toHaveLength(1);
     expect(cats[0]).toMatchObject({ name: 'Dinner', colorKey: 'pink', sortOrder: 0, isDinner: true });
-    expect(await db.settings.get('app')).toMatchObject({ weeklyDinnerPlanner: true, resetWeekday: 0, resetTime: '00:00' });
+    expect(await getSettings()).toMatchObject({ weeklyDinnerPlanner: true, resetWeekday: 0, resetTime: '00:00', householdName: 'My household' });
   });
 
   it('new categories are never Dinner and go last', async () => {
@@ -188,6 +188,6 @@ describe('clear all (developer)', () => {
     expect(await db.items.count()).toBe(0);
     expect(await db.picks.count()).toBe(0);
     expect(await db.nightNotes.count()).toBe(0);
-    expect((await db.settings.get('app'))!.resetWeekday).toBe(3);
+    expect((await getSettings()).resetWeekday).toBe(3);
   });
 });

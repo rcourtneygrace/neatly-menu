@@ -1,13 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { currentWeekKey } from '../domain/week';
 import { db } from './db';
+import { getSettings } from './settings';
 import type { Category, Ingredient, Item, NightNote, WeeklyPick } from './types';
 
 /** Key of the current week, following the reset day and time in Settings. */
 export function useCurrentWeek(): string | undefined {
   return useLiveQuery(async () => {
-    const s = await db.settings.get('app');
-    return s ? currentWeekKey(new Date(), s.resetWeekday, s.resetTime) : undefined;
+    const s = await getSettings();
+    return currentWeekKey(new Date(), s.resetWeekday, s.resetTime);
   });
 }
 
@@ -38,8 +39,7 @@ const byName = (a: Item, b: Item) => a.name.localeCompare(b.name, undefined, { s
 /** Everything Meal Plan needs, live. */
 export function useCatalog(): Catalog | undefined {
   return useLiveQuery(async () => {
-    const s = await db.settings.get('app');
-    if (!s) return undefined;
+    const s = await getSettings();
     const week = currentWeekKey(new Date(), s.resetWeekday, s.resetTime);
     const [categories, items, picks, notes] = await Promise.all([
       db.categories.orderBy('sortOrder').toArray(),
@@ -84,8 +84,7 @@ export function useItem(id: string | undefined): { item: Item; ingredients: Ingr
 /** Everything This Week needs, live. */
 export function useWeekData() {
   return useLiveQuery(async () => {
-    const settings = await db.settings.get('app');
-    if (!settings) return undefined;
+    const settings = await getSettings();
     const week = currentWeekKey(new Date(), settings.resetWeekday, settings.resetTime);
     const [categories, picks, notes] = await Promise.all([
       db.categories.orderBy('sortOrder').toArray(),
@@ -100,8 +99,7 @@ export function useWeekData() {
 /** This Week plus every picked item's ingredients, for the Shopping List. */
 export function useShoppingData() {
   return useLiveQuery(async () => {
-    const settings = await db.settings.get('app');
-    if (!settings) return undefined;
+    const settings = await getSettings();
     const week = currentWeekKey(new Date(), settings.resetWeekday, settings.resetTime);
     const [categories, picks] = await Promise.all([
       db.categories.orderBy('sortOrder').toArray(),

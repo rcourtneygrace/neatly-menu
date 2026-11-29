@@ -1,0 +1,10 @@
+# Neatly Menu server: household sync (D1) + recipe fetch.
+# One-time setup (see README): create the database, paste its id below, load schema.sql, deploy.
+name = "neatly-menu-sync"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "neatly-menu-sync"
+database_id = "REPLACE_WITH_DATABASE_ID"

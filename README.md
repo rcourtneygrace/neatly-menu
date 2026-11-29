@@ -35,19 +35,44 @@ src/assets/icons Figma Components → Icon/* as SVG
 3. Meal Plan and items ✅
 4. This Week ✅
 5. Shopping List ✅
-6. Ingredients input (+ recipe Worker) ✅ (Worker needs one deploy, see below)
+6. Ingredients input ✅ (Get from recipe needs the server, see below)
 7. Reset, reminder, settings ✅
 8. Polish
 
-## Recipe Worker (Get from recipe)
+## Server: household sharing + Get from recipe
 
-`recipe-worker/` is a tiny Cloudflare Worker: `GET /?url=<recipe page>` returns the page's HTML so the app can read its
-JSON-LD ingredient list (browsers can't read other sites directly). It only answers the app's own origins
-(rcourtneygrace.github.io and local dev), refuses private addresses, 10 s timeout, 5 MB cap, stores nothing.
+`server/` is one small Cloudflare Worker with a D1 database (same design as Neatly Household's sync server):
 
-- Deploy: `cd recipe-worker && npx wrangler@4 deploy` → https://neatly-menu-recipe.neatly-household.workers.dev
-- Local testing: `npx wrangler@4 dev --port 8787` in `recipe-worker/`, and `VITE_RECIPE_WORKER_URL=http://localhost:8787` in `.env.local`.
-- Some sites (e.g. Budget Bytes) block automated requests; the app then says it couldn't find a list and offers Paste a list.
+- **Household sharing**: `POST /households` makes an invite key `<householdId>.<secret>` (the only credential);
+  `POST /sync` sends this phone's changes and returns newer ones. Newest change to a row wins.
+- **Get from recipe**: `GET /recipe?url=<page>` returns the page's HTML so the app can read its JSON-LD ingredients.
+- Only answers the app's own origins (rcourtneygrace.github.io and local dev). Recipe fetch refuses private
+  addresses, 10 s timeout, 5 MB cap, stores nothing.
+
+One-time setup (run from `server/`):
+
+```sh
+npx wrangler@4 d1 create neatly-menu-sync          # copy the database_id it prints into wrangler.toml
+npx wrangler@4 d1 execute neatly-menu-sync --remote --file=schema.sql
+npx wrangler@4 deploy                               # → https://neatly-menu-sync.neatly-household.workers.dev
+```
+
+Local testing: `npx wrangler@4 d1 execute neatly-menu-sync --local --file=schema.sql`, then `npx wrangler@4 dev --port 8787`,
+with `VITE_SYNC_URL=http://localhost:8787` in `.env.local`.
+
+### How sharing works in the app
+
+- Synced (tables in `src/data/outbox.ts`): household (name, dinner planner, reset day/time), categories, items,
+  ingredients, picks (with Shopping List checks) and night notes. Per phone, not synced: Appearance, reminder,
+  Hide checked, last reset time.
+- Every write to a synced table is noted in `syncOutbox` by a Dexie middleware; `src/data/sync.ts` sends it and
+  fetches others' changes on start, on return to the app, when back online, every 30 s and shortly after edits.
+- Two phones planning the same night, or adding the same meal, at once: the newer one wins on every phone
+  (`src/domain/syncConflicts.ts`).
+- Undo, Clear everything and Load sample meals delete by id, so other phones hear about them.
+- Invite link: `#/join/<key>`. On iPhone, Safari and the Home Screen app keep separate data, so the join page
+  explains pasting the invite in Settings › Join someone else's household (as in Neatly Household).
+- "Send Neatly Menu to someone" shares the plain app link: they get their own blank copy.
 
 ## Decisions
 
@@ -81,4 +106,7 @@ JSON-LD ingredient list (browsers can't read other sites directly). It only answ
 - Settings pickers are the phone's own pickers laid invisibly over each row.
 - This Week has no Show notes button (owner decision); notes are in Quick-look.
 - Settings › Developer also has Clear everything (keeps Dinner and settings; undoable).
+- Layout: only the content area scrolls (`.app-shell__scroll`); the tab bar sits below it, so iPhone can't drag it along.
+- The wordmark sits 28 px below the status bar so it's clear of iPhone's status bar blur.
+- Settings › Household: editable name (default "My household"), invite / join / sync now / stop sharing.
 - App icon is a placeholder (blue calendar check) until a real one exists.
