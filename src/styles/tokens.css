@@ -33,7 +33,7 @@
   --row-ingredient: 2.75rem; /* 44 */
   --tap: 44px;
   --fab: 58px;
-  --safe-top: calc(env(safe-area-inset-top) + 12px);
+  --safe-top: calc(env(safe-area-inset-top) + 20px);
   --tabbar-height: calc(50px + max(env(safe-area-inset-bottom), 8px));
 
   /* Motion (9.5) */

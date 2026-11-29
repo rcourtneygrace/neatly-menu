@@ -31,7 +31,7 @@ interface ScreenHeaderProps {
 
 export function ScreenHeader({ title, subtitle, action, subtitleAction }: ScreenHeaderProps) {
   return (
-    <header>
+    <header className="sticky-header">
       <Wordmark />
       <div className="screen-header">
         <div className="screen-header__row">

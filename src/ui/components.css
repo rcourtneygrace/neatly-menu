@@ -3,7 +3,9 @@
   display: flex;
   justify-content: center;
   gap: 0.4375rem;
-  padding-top: var(--safe-top);
+  /* Clear of the iPhone status bar and its blur (same spacing as Neatly Household) */
+  padding-top: calc(env(safe-area-inset-top) + 28px);
+  padding-bottom: 4px;
 }
 .wordmark__neatly {
   color: var(--accent-fill);
@@ -15,6 +17,15 @@
 /* Tab root header: wordmark, big title, optional right-side control, subtitle */
 .screen-header {
   padding: 0 var(--gutter);
+}
+/* Tab screen header that stays at the top while the list scrolls */
+.sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-bottom: 12px;
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border-divider);
 }
 .screen-header__row {
   display: flex;
@@ -28,17 +39,31 @@
   margin-top: 2px;
 }
 
-/* Screen body leaves room for the fixed tab bar */
+/* App shell: only the content area scrolls; the tab bar stays put below it */
+.app-shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-page);
+}
+.app-shell__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
 .screen {
-  min-height: 100dvh;
-  padding-bottom: calc(var(--tabbar-height) + 24px);
+  min-height: 100%;
+  /* Room for the floating + and banners above the tab bar */
+  padding-bottom: 96px;
   background: var(--bg-page);
 }
 
 /* Tab bar (Figma Components → Tab bar): 4 equal tabs, top divider */
 .tabbar {
-  position: fixed;
-  inset: auto 0 0 0;
+  flex-shrink: 0;
   z-index: 20;
   display: flex;
   align-items: flex-start;

@@ -1,4 +1,5 @@
-import { createHashRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { createHashRouter, Navigate, Outlet, RouterProvider, useLocation } from 'react-router-dom';
 import { TabBar } from './ui';
 import { UndoProvider } from './ui/undo';
 import { ReminderBanner } from './ui/ReminderBanner';
@@ -13,13 +14,25 @@ import { SettingsScreen } from './features/settings/SettingsScreen';
 import { CategoriesScreen } from './features/settings/CategoriesScreen';
 import { StyleGuideScreen } from './features/style-guide/StyleGuideScreen';
 
-/** Tab screens show the bottom bar. */
+/**
+ * Tab screens: the content scrolls in its own area and the tab bar sits below it, so the bar never
+ * moves with the page (iPhone drags fixed bars along when the whole page bounces).
+ */
 function TabLayout() {
+  const scroller = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    scroller.current?.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <UndoProvider>
-      <Outlet />
+      <div className="app-shell">
+        <div className="app-shell__scroll" ref={scroller}>
+          <Outlet />
+        </div>
+        <TabBar />
+      </div>
       <ReminderBanner />
-      <TabBar />
     </UndoProvider>
   );
 }

@@ -30,7 +30,7 @@
 
 /* Pushed screen header (Category, Categories) */
 .push-header {
-  padding: max(env(safe-area-inset-top), 8px) var(--gutter) 8px 12px;
+  padding: calc(env(safe-area-inset-top) + 16px) var(--gutter) 8px 12px;
   display: grid;
   gap: 6px;
   justify-items: start;
