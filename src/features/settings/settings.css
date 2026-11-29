@@ -1,0 +1,35 @@
+.dev__label {
+  color: var(--text-secondary);
+  margin: 0 4px 8px;
+}
+.dev__card {
+  background: var(--bg-surface);
+  border-radius: var(--r-group);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.dev__counts {
+  color: var(--text-secondary);
+}
+.dev__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.dev__button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.dev__text {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-text);
+  text-decoration: none;
+}
