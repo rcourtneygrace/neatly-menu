@@ -5,9 +5,26 @@ import '@fontsource-variable/figtree/wght-italic.css';
 import './styles/tokens.css';
 import './styles/type.css';
 import './styles/base.css';
+import { registerSW } from 'virtual:pwa-register';
 import App from './App';
 import { db } from './data/db';
 import { ensureSeeded } from './data/seed';
+
+// Offline copy + updates. A Home Screen app may stay open for days, so look for a new version
+// whenever it comes back to the screen (and hourly); a new version reloads the app by itself.
+registerSW({
+  immediate: true,
+  onRegisteredSW(_url, registration) {
+    if (!registration) return;
+    const check = () => {
+      if (navigator.onLine) registration.update().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') check();
+    });
+    setInterval(check, 60 * 60 * 1000);
+  },
+});
 
 async function start() {
   // Ask the browser to keep our data even when storage runs low.
