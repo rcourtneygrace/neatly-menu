@@ -1,0 +1,472 @@
+# Neatly Menu — Functional Spec for Claude Code
+
+**Version:** 4.1 (web) · **Date:** 2026-11-29 · **Platform:** installable web app (PWA), iPhone Safari first, portrait
+**Design source of truth:** Figma — https://www.figma.com/design/2NCfltueMKHTOB3BIM4df2/Neatly-Menu
+(pages: **Screens** — current screens grouped in sections; **Components**; **Design Specs** — tokens and rules).
+If this document and Figma disagree on looks, Figma wins. If they disagree on behavior, this document wins.
+
+---
+
+## 1. What the app is
+
+Neatly Menu is a personal, on-device meal catalog for weekly grocery planning.
+
+- **Meal Plan** is the permanent catalog of meals and snacks the user likes, organized into categories.
+- **This Week** is the plan for the current week. Dinner is planned night by night (Sunday–Saturday). Other categories are simple lists.
+- **Shopping List** is derived from This Week. It is the only place things get checked off: each dish with its ingredients.
+- Everything resets weekly on a day the user chooses.
+
+It is not a recipe manager, not a grocery-store integration, and it uses **no AI**. Ingredient import is plain text formatting and reading structured data a recipe page already publishes.
+
+---
+
+## 2. Tech stack and project rules
+
+- **React + TypeScript + Vite** web app, installable as a PWA (`vite-plugin-pwa`), same setup as Neatly Household. Hash routing (`#/meal-plan`) so it works on GitHub Pages.
+- **Dexie** (IndexedDB) for storage. All data stays on the device. No accounts, no sync.
+- The only network use is "Get from recipe" (6.6), through a small Cloudflare Worker in `recipe-worker/` that fetches the page and returns its HTML (browsers can't read other sites directly).
+- No third-party dependencies beyond Household's set unless a step below says so.
+- Fonts: **Figtree** via `@fontsource-variable/figtree`. The wordmark uses the system font stack (`-apple-system, "SF Pro Display", system-ui`), weight 800.
+- Text must scale: sizes in `rem`, no fixed heights that clip text.
+- Colors are CSS custom properties in `src/styles/tokens.css` for light and dark (9.1–9.2). Category colors are referenced by **key**, never stored as hex on a record.
+- Keep components small; put logic (reset, shopping derivation, parsing) in `src/domain/` as plain TypeScript with Vitest tests.
+
+---
+
+## 3. Navigation
+
+Four tabs, in this order:
+
+| Tab | Icon | Purpose |
+|---|---|---|
+| This Week | `calendar.badge.checkmark` | The plan. View only — no checkboxes. |
+| Shopping List | `basket` | Check off ingredients and dishes. |
+| Meal Plan | `square.grid.2x2` | The catalog. Add, edit, organize items and categories. |
+| Settings | `slider.horizontal.3` | Appearance, dinner planner, reset, reminder, categories. |
+
+Default tab on launch: **This Week**. Use the custom line icons from Figma (exported as SVG); the names in the table are only hints.
+
+---
+
+## 4. Data model (Dexie)
+
+```ts
+interface Category {
+  id: string;               // crypto.randomUUID()
+  name: string;
+  colorKey: CategoryColorKey; // one of the 20 palette keys, e.g. "pink"
+  sortOrder: number;
+  isDinner: boolean;        // exactly one category is the Dinner category
+}
+
+interface Item {
+  id: string;
+  name: string;
+  categoryId: string;
+  recipeUrl?: string;
+  notes?: RichText;         // small JSON doc: paragraphs/bullets with bold, italic, links
+  isOneOff: boolean;        // true = this week only, hidden from Meal Plan
+  createdAt: number;
+}
+
+interface Ingredient {      // own table, ordered by sortOrder; deleted with its item
+  id: string;
+  itemId: string;
+  text: string;             // stored word for word
+  sortOrder: number;
+}
+
+interface WeeklyPick {      // an item on This Week
+  id: string;
+  itemId: string;
+  weekStart: string;        // ISO local date-time of the current week's start (see 6.1)
+  night?: number;           // 0...6, Dinner only; offset from weekStart
+  addedAt: number;
+  checkedIngredientIds: string[]; // Shopping List checks
+  dishChecked: boolean;     // used only when the item has no ingredients
+}
+
+interface NightNote {       // "Birthday dinner out"
+  id: string;
+  weekStart: string;
+  night: number;            // 0...6
+  text: string;
+}
+
+// Settings: one row in a `settings` table (localStorage only for per-device conveniences)
+appearance: 'system' | 'light' | 'dark'   // default 'system'
+weeklyDinnerPlanner: boolean              // default true
+resetWeekday: number                      // 0=Sunday … 6=Saturday (JS Date.getDay), default 0
+resetTime: string                         // "HH:mm", default "00:00"
+lastResetAt: number
+reminderEnabled: boolean                  // default false
+reminderWeekday: number                   // default: day before resetWeekday
+reminderTime: string                      // default "09:00"
+lastReminderShownAt?: number
+showNotesOnThisWeek: boolean              // default false
+hideCheckedOnShoppingList: boolean        // default false
+```
+
+Invariants:
+- Exactly one `Category` has `isDinner == true`. On first launch create it: name "Dinner", colorKey "pink", sortOrder 0. It can be renamed and recolored. It cannot be deleted while `weeklyDinnerPlanner` is on.
+- Per week, each night (0–6) holds **at most one** thing: either one Dinner `WeeklyPick` with that `night`, or one `NightNote`, or nothing.
+- An item is either on This Week (has a `WeeklyPick` for the current week) or not. Never two picks of the same item in one week.
+- One-off items (`isOneOff == true`) never appear in Meal Plan lists.
+
+---
+
+## 5. Screens and behavior
+
+Screen names match the Figma frames. "Sheet" = bottom sheet with grabber; dismiss by Cancel, swipe down, or tapping the dimmed area.
+
+### 5.1 This Week (tab 1)
+
+**Header (fixed while the list scrolls):** centered wordmark "NEATLY. MENU" · title "This Week" · **Show notes / Hide notes** pill (right) · subtitle "Resets Sunday" (uses the reset weekday name) · **Clear Now** text button (right).
+
+**Body scrolls as one page.** Category groups never scroll on their own and are never clipped.
+
+**When `weeklyDinnerPlanner` is on:**
+
+1. **Dinner card (always first).** White card, 1.5 pt outline in the Dinner category's accent color, 20 pt corners, soft shadow. Header: eyebrow "MAIN MEAL" (accent color), title "Dinner" (28 pt bold), summary "6 of 7 nights planned".
+2. **Seven night rows, in week order** starting at the reset weekday (default Sun → Sat). Each row: day column (e.g. "Tue" + "Dec 1"; today shows "Mon" + "Today" in accent blue), then exactly one of:
+   - **Dish:** item name; if one-off, a small "One-off" tag under it.
+   - **Note:** pencil icon + note text in italics.
+   - **Open:** "+ Plan dinner" in accent blue.
+   - Rows are separated by thin dividers.
+3. **Section break:** a large gap (~50 pt), then "ALSO THIS WEEK" (bold, small caps style) followed by a full-width 2 pt line.
+4. **Other categories**, in the user's category order, as tinted groups (see 5.1.3).
+
+**When `weeklyDinnerPlanner` is off:** no Dinner card and no section break. Dinner is a normal tinted group in its category position, listing its picks (no nights, no notes).
+
+#### 5.1.1 Night row interactions (planner on)
+- **Tap an open night** → **Night sheet** (5.2) for that night.
+- **Tap a dish night** → **Quick-look** (5.5).
+- **Tap a note night** → **Note sheet** (5.3) prefilled, with a "Remove note" text button.
+- **Swipe left on a filled night** → "Clear" action. Clears the night (the pick is removed from This Week, or the note deleted). Show the undo banner.
+
+#### 5.1.2 Show notes
+When on, each item that has notes shows them expanded in a white box under its row (rich text preserved). Persist the choice.
+
+#### 5.1.3 Other category groups
+Group = rounded card. Header bar in the category's tint with name (19 pt bold), count, and **+ Add** pill. Rows: item name (and "One-off" tag if applicable). Tap row → Quick-look. Swipe left → Remove from This Week (undo banner). **+ Add** → **Add to ‹Category› sheet** (5.4).
+
+#### 5.1.4 Clear Now
+Removes all picks, notes and unsaved one-offs for the current week and clears Shopping List checks. Shows the undo banner (undo restores everything exactly).
+
+#### 5.1.5 Undo banner
+Dark rounded banner above the tab bar for ~5 s: message + **Undo**. Used for: clear a night, remove a pick, delete an item, Clear Now, set a night ("Shrimp Stir-Fry on Tuesday"), add a one-off ("Spinach Lasagna added for this week").
+
+### 5.2 Night sheet — "Tuesday, Dec 1"
+Opened from an open night (or from Quick-look → Change, see 5.5).
+- Nav: **Cancel** · title "‹Weekday›, ‹Mon› ‹d›".
+- Two buttons side by side: **+ Add a one-off** (→ 5.6 with this night preselected) and **✎ Write a note** (→ 5.3).
+- Search field "Search your dinners" (filters by name, case-insensitive, diacritic-insensitive).
+- "FROM YOUR MENU": all non-one-off items in the Dinner category, alphabetical. Items already on another night are shown muted with "on Wed" on the right; picking one **moves** it to this night.
+- **Tap an item** → assigns it to this night, closes the sheet, shows undo banner "‹Item› on ‹Weekday›".
+
+### 5.3 Note sheet — "Friday, Dec 4"
+- Nav: **Cancel** · title · **Save** (disabled when empty).
+- Helper: "Write a note instead of a dinner."
+- Single-line text field (max 60 characters), auto-focused.
+- Quick picks (tap fills the field): **Eating out**, **Takeout**, **Leftovers**, **Nothing planned**.
+- Footer: "Notes don't add anything to your Shopping List."
+- When editing an existing note, show a **Remove note** text button.
+
+### 5.4 Add to ‹Category› sheet (non-Dinner categories, and Dinner when the planner is off)
+- Nav: **Cancel** · "Add to ‹Category›" · **Done**.
+- Search field; **+ Add a one-off ‹category›** button; "FROM YOUR MENU" list of that category's items with a **+** per row.
+- Tap **+** → adds to This Week (the + fills and morphs into a check, ~450 ms). Tap again → removes. Multiple selections allowed. Counter "2 added · 9 not picked".
+
+### 5.5 Quick-look (pop-up card)
+Opened by tapping any item row on This Week.
+- Dimmed background; centered card (20 pt corners).
+- Header: eyebrow "‹CATEGORY›" or "DINNER · THURSDAY" in the category accent color, item name (22 pt bold), close ✕.
+- If one-off: tag "One-off · this week only".
+- Notes (rich text), then ingredients as a bulleted list if any.
+- **Open Recipe** button if `recipeUrl` exists (shows domain; opens in a new tab).
+- If one-off: **Save to my Meal Plan** button (bookmark-plus icon) with helper "Adds it to ‹Category› so you can pick it again in future weeks." → sets `isOneOff = false`; button changes to a "Saved to Meal Plan" confirmation state.
+- For a Dinner night (planner on): **Change** (→ Night sheet for that night) and **Clear night** text buttons.
+- **Done**.
+
+### 5.6 Add a one-off sheet
+- Nav: **Cancel** · "Add a one-off" · **Add** (disabled until name + category set).
+- Helper: "For Thursday, Dec 3 only, unless you save it to your Meal Plan." (or "Just for this week, unless you save it to your Meal Plan." when no night).
+- Fields: Name · Category pills (preselected from context) · Recipe link (optional) · Ingredients (optional, same component as 5.9) · Notes (optional) · **Save to my Meal Plan** switch (default off).
+- On Add: create `Item(isOneOff: !switch)`, create the `WeeklyPick` (with the night if opened from a night). Undo banner "‹Name› added for this week".
+
+### 5.7 Shopping List (tab 2)
+**Header (fixed):** wordmark · "Shopping List" · **Hide checked** pill (toggle, persisted) · subtitle "8 of 24 checked · resets Sunday" · **Uncheck all** text button.
+
+**Derivation:** from this week's `WeeklyPick`s. Same grouping and order as This Week (Dinner first in night order when the planner is on; otherwise category order). `NightNote`s are excluded.
+
+**Per category:** tinted header with name and "‹n› dishes" (no + Add).
+**Per dish:**
+- Dish row: round "check all" control with three states — **None** (empty circle), **Partial** (dash), **All** (filled check) — then dish name (17 pt semibold) and progress line: "2 of 4 · Sunday", "1 of 3 · Thursday · One-off", or "Got everything". A chevron collapses/expands ingredients.
+- Ingredient rows (indented): rounded-square checkbox + ingredient text. Checked = struck through and muted; rows don't move when checked.
+- Tapping the dish circle: if not all checked → check all; if all checked → uncheck all.
+- When all are checked the dish collapses automatically (user can expand).
+- Dish with no ingredients: one row, circle toggles `dishChecked`, progress "No ingredients · check when bought".
+- **Do not merge** identical ingredients across dishes; each dish keeps its own list.
+- **Hide checked** hides fully checked dishes and checked ingredient rows.
+
+Checks are stored on the `WeeklyPick`. Editing an item's ingredients removes checks for deleted ingredients and leaves others intact.
+
+### 5.8 Meal Plan (tab 3)
+**Fixed top area:** wordmark · "Meal Plan" · **Reorder** pill · subtitle "Pick a category to add to this week · 11 picked" · and, when the planner is on, the **pinned Dinner card**: white, raised, pink top band (6 pt), eyebrow "MAIN MEAL · ALWAYS FIRST", "Dinner" (28 pt), "15 items", status "✓ 6 of 7 nights planned", chevron. Tap → Category screen for Dinner.
+
+**Scrolling area:** "OTHER MEALS" label, then a 2-column grid of category cards (tint background, left-aligned): name (20 pt bold) → "9 items" → status line always present ("✓ 2 this week" in accent or "None this week"). Last tile: dashed "New category". Floating **+** (58 pt) → New Item sheet.
+
+When the planner is off, Dinner is a normal tile in the grid in its category order.
+
+**Reorder screen:** list of categories as tinted rows with drag handles; **Done** pill. When the planner is on, Dinner is shown first, locked (white row, pink left bar, "Always first", no handle). Order drives Meal Plan, This Week and Shopping List.
+
+**Category screen** (tap a card): back "‹ Meal Plan", color stripe + category title, subtitle "12 to choose from · 3 this week".
+- "ON THIS WEEK" box: chips of this category's picks; tap a chip (with ✕) to remove it from This Week; **Clear** link removes all of this category's picks.
+- "ADD TO THIS WEEK" list: rows with **+** (add), tap row → Notes view, pencil → Edit Item.
+- Dinner with the planner on: tapping **+** opens a compact night picker (7 night chips; taken nights show their dinner and are replaced on selection, with undo). This picker is **not yet drawn in Figma** — reuse the night-chip styling from the Figma "Which night?" history (chips 81×56, selected = accent fill).
+
+### 5.9 Items — New Item / Edit Item / Notes view / Paste ingredients
+**New Item** (from Meal Plan +) and **Edit Item** (from pencil or Notes view → Edit): sheets with
+- Name (required) · Category pills + "+ New category" (inline: name + color, created and selected in one step) · Recipe link (optional, link icon) · **Ingredients (optional)** · Notes (optional, rich text) · Edit only: **Delete Item** (red; undo banner).
+- **Ingredients field:** list of rows (text + ✕ remove), "+ Add ingredient" row (adds an editable row, return key adds the next), then two buttons: **Paste a list** and **Get from recipe**, helper text "Paste a list and each line becomes an ingredient, or copy the ingredient list from your recipe link. Add as many or as few as you like." Rows are reorderable by drag.
+- **Notes rich text:** formatting bar with Bold, Italic, Bulleted list, Link. Store as the `RichText` JSON (never raw HTML); render without `dangerouslySetInnerHTML`.
+
+**Notes view** (tap item name in Meal Plan): Edit · Notes · Done; item name (30 pt), category pill, "On This Week" if picked, **Open Recipe** button, "INGREDIENTS · 4" bulleted list with hint "Check these off on your Shopping List.", then notes.
+
+**Paste ingredients sheet:** Cancel · "Paste ingredients" · **Add ‹n›**. Text area prefilled from the clipboard if it contains text; live preview "WILL ADD · 5 ingredients" listing cleaned lines; footer "Bullets, numbers, headings like "Ingredients" and blank lines are removed. Each remaining line becomes one ingredient, word for word."; primary button **Add ‹n› ingredients** appends to the item.
+
+### 5.10 Settings (tab 4)
+Sections, in order:
+1. **Appearance** — segmented Light / Dark / System.
+2. **Dinner** — **Weekly dinner planner** switch with subtitle "Plan dinner night by night, Sunday to Saturday." Footer: "On: Dinner shows all 7 nights at the top of This Week and is pinned first on Meal Plan. Off: Dinner works like any other category."
+3. **Weekly Reset** — Reset day (default Sunday), Reset time (default 12:00 AM). Footer: "This Week clears automatically and everything goes back to your Meal Plan."
+4. **Reminder** — Menu reminder switch (default off), Day (default the day before reset), Time (default 9:00 AM). Footer shows the reminder text and "Shows when you open Neatly Menu."
+5. **Categories** — "Manage categories" row with color stripes and count → Categories screen.
+
+**Categories screen:** "‹ Settings", "Categories", subtitle "Tap a category to rename it, change its color, or delete it." 2-column grid of tinted cards with "✎ Edit" (no item counts) + dashed "New category".
+**Edit Category sheet:** Cancel · Edit Category · Done; Name; Color (selected color name on the right) with a 5×4 grid of the 20 swatches (selected = dark check + ring); Preview rows for light and dark mode; **Delete Category** (red) with "You'll choose whether to move its ‹n› items or delete them." Deleting prompts: move items to another category, or delete them. The last category can only be deleted if empty. The Dinner category cannot be deleted while the planner is on (button disabled with explanation).
+
+---
+
+## 6. Business rules
+
+### 6.1 Week and weekly reset
+- `weekStart` = most recent occurrence of `resetWeekday` at `resetTime`, local time zone. Nights 0–6 are offsets from `weekStart` (default Sun–Sat).
+- At reset: delete all `WeeklyPick`s and `NightNote`s of the previous week, delete one-off items that were not saved (`isOneOff == true`), clear Shopping List state. Meal Plan items are never deleted.
+- Run the reset on launch, on every return to the app (`visibilitychange` → visible), and once a minute while open: if `now >= nextReset(after: lastResetAt)`, reset and set `lastResetAt`. There is no background task on the web.
+- Changing reset day/time recomputes `weekStart` for display; it does not trigger a reset by itself.
+
+### 6.2 Weekly dinner planner
+- On (default): Dinner rules in 5.1 apply; Dinner picks are expected to have a `night`.
+- Turning **off**: keep Dinner picks (they show as a normal list); nights and notes are kept in storage but hidden.
+- Turning **on** again in the same week: restore nights and notes. Dinner picks with no `night` (added while off) are listed under the Dinner card in a muted "No night yet" sub-list until assigned. (Not drawn in Figma; keep it minimal.)
+
+### 6.3 Nights
+- One thing per night. Assigning an item to a taken night replaces what was there (undo banner restores it).
+- Moving an item that is on another night clears that other night.
+
+### 6.4 One-offs
+- Created only from "Add a one-off". Show the "One-off" tag everywhere on This Week, Quick-look and Shopping List.
+- "Save to my Meal Plan" (switch at creation or button in Quick-look) sets `isOneOff = false`; it then appears in Meal Plan under its category.
+- Unsaved one-offs are deleted at the weekly reset.
+
+### 6.5 Ingredient paste parser (pure function, unit tested)
+`parseIngredientLines(text: string): string[]`
+1. Normalize line endings; split on newlines.
+2. For each line: trim whitespace; remove one leading list marker: `•`, `·`, `-`, `–`, `—`, `*`, `▪`, `◦`, `[ ]`, `[x]`, `☐`, `✓`, or numbering `1.`, `1)`, `(1)`, `a.`, followed by spaces.
+3. Drop the line if empty, or if it equals "ingredients" / "ingredients:" (case-insensitive), or if it ends with ":" and has ≤ 40 characters (section headings like "For the sauce:").
+4. Keep everything else **exactly as written** (no rewording, no unit conversion, no merging).
+
+Test cases (input → output):
+- `"INGREDIENTS\n1. 2 lb chicken thighs\n• 3 limes, juiced\n- 1 cup crumbled cotija\n\n* 12 street taco tortillas\nSalsa verde (mild)"` → `["2 lb chicken thighs","3 limes, juiced","1 cup crumbled cotija","12 street taco tortillas","Salsa verde (mild)"]`
+- `"For the sauce:\n(1) 2 tbsp soy sauce"` → `["2 tbsp soy sauce"]`
+- `"   \n\n"` → `[]`
+
+### 6.6 Get from recipe (no AI)
+1. Requires `recipeUrl`; if missing, the button prompts "Add a recipe link first" and focuses the field.
+2. The app calls the recipe Worker (`recipe-worker/`, Cloudflare): `GET /?url=<recipe url>`. The Worker accepts only `http(s)` URLs, fetches the page with a 10 s timeout and a normal browser User-Agent, refuses responses over 5 MB, and returns the HTML with CORS headers for the app's origin. It stores nothing.
+3. In the app (pure function in `src/domain/`, unit tested): find every `<script type="application/ld+json">` block; parse JSON. Handle a single object, an array, and an `@graph` array.
+4. Find the object whose `@type` is `"Recipe"` or an array containing `"Recipe"`. Read `recipeIngredient` (array of strings); fall back to `ingredients` if present.
+5. Decode HTML entities, trim whitespace, drop empties. Show the same preview sheet as Paste ("WILL ADD · ‹n› ingredients", source line "From ‹domain›") and add on confirm.
+6. If no list is found or the request fails: message "Couldn't find an ingredient list on this page. You can paste it instead." with a **Paste a list** button.
+Use `DOMParser` / regex; no HTML-parsing dependency.
+
+### 6.7 Reminder (in-app)
+Web apps on iPhone can't schedule local notifications, so the reminder is a banner inside the app: when the reminder is on and the app is opened (or returned to) at or after this week's reminder day and time, show "Time to pick your menu for the week!" with **Open Meal Plan** and a dismiss ✕, once per week (`lastReminderShownAt`). No permission prompt.
+
+### 6.8 Undo
+Keep the last undoable action in memory with a ~5 s expiry; undo restores the affected records exactly (including night assignments and shopping checks).
+
+---
+
+## 7. Components (build once, reuse)
+
+| Component | Figma name | Notes |
+|---|---|---|
+| Wordmark | Wordmark | "NEATLY." accent fill blue + "MENU" primary text; system font weight 800, 15, 20% tracking; centered. |
+| Tab bar | Tab bar | Fixed bottom bar with safe-area padding; match Figma colors/labels/icons. |
+| Dinner card | Dinner (main) · Sun–Sat | Outline in Dinner accent, shadow, eyebrow, 7 night rows. |
+| Night row | Night · ‹Day› · … | Day column 46 pt + content; states: dish, one-off, note, open, highlighted. |
+| Category group | Group · ‹Name› + Category header | Tinted header (name, count, + Add toggleable). |
+| Plan row | Item · ‹Name› | Name only; tap → Quick-look; swipe → remove. |
+| Add item row | Meal Plan / Add item row | States Idle / Added (+ morphs to check). |
+| Category card | Meal Plan / Category card | Picked / None status line. |
+| Shopping dish row | Shopping / Dish row | None / Partial / All. |
+| Shopping ingredient row | Shopping / Ingredient row | Unchecked / Checked. |
+| Undo banner | Undo banner | Message + Undo. |
+| Pill button | Pill · … | 36 px, fully rounded; filled (accent text color bg) or soft (surface bg). |
+| Section break | Section break · Also this week | Label + 2 pt full-width line, ~50 pt above. |
+
+---
+
+## 8. Accessibility (WCAG 2.1 AA)
+
+- Contrast ≥ 4.5:1 for text, ≥ 3:1 for large text and meaningful non-text marks, in light and dark. The palette in 9.2 meets this when used as specified.
+- Color is never the only signal (names on categories, strikethrough on checked rows, check marks on selected pills/swatches, "One-off" text tag).
+- Tap targets ≥ 44×44 px.
+- Screen-reader labels (`aria-label`, roles, live region for the undo banner), e.g. "Tuesday, December 1, no dinner planned. Plan dinner." · "Friday, note: Birthday dinner out" · "Chicken Tacos, 2 of 4 ingredients checked" · "Check all ingredients for Chicken Tacos" · "Cotija, not checked" · "Remove Turkey Wraps from This Week". Every swipe action also has a visible or screen-reader-reachable button. Reorder offers move up / move down buttons.
+- Text zoom: sizes in `rem`; rows and cards grow; text wraps, never truncates to a single line in lists.
+- `prefers-reduced-motion`: replace the + morph and collapse animations with fades.
+- Haptics: `navigator.vibrate(10)` where supported (not on iPhone); no fallback needed.
+
+---
+
+## 9. Design tokens
+
+### 9.1 App colors (Light / Dark)
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| bg/page | #FFFFFF | #0F172A | Screen background, Dinner card |
+| bg/surface | #F1F5F9 | #1E293B | Rows, inputs, groups |
+| bg/raised | #FFFFFF | #273449 | Chips, expanded notes, + Add pill |
+| border/divider | #E2E8F0 | #334155 | Dividers, borders |
+| border/strong | #94A3B8 | #64748B | Dashed tiles, unchecked controls, section line |
+| text/primary | #0F172A | #F1F5F9 | Primary text |
+| text/secondary | #64748B | #94A3B8 | Secondary text on white |
+| text/on-tint | #334155 | #CBD5E1 | Secondary text on tints |
+| text/checked | #5E6E84 | #94A3B8 | Checked rows (struck through) |
+| accent/fill | #3B82F6 | #3B82F6 | FAB, checks, switches, wordmark "NEATLY." (fills and large text only) |
+| accent/text | #2563EB | #60A5FA | Links, text buttons, small blue icons, primary buttons |
+| accent/soft | #DBEAFE | #1E3A8A | Soft buttons, tags, pressed rows |
+| accent/on | #FFFFFF | #FFFFFF | Text/icons on accent |
+| banner/bg | #0F172A | #F1F5F9 | Undo banner |
+| banner/text | #F1F5F9 | #0F172A | Undo banner text |
+| banner/action | #93C5FD | #1D4ED8 | "Undo" |
+| danger/bg | #FEF2F2 | #FEF2F2 | Delete buttons |
+| danger/text | #B91C1C | #B91C1C | Delete buttons |
+| control/off | #CBD5E1 | #475569 | Switch off, grabber |
+| scrim | #0F172A @ 40–55% | #020617 @ 40–66% | Behind sheets and Quick-look |
+
+### 9.2 Category palette (20 colors)
+Roles: **swatch** = color picker only · **tint** = light-mode card/header background · **accent** = light-mode stripes, selected borders, Dinner outline, eyebrows · **dark text** = category name and accents in dark mode. In dark mode, cards use #1E293B and headers use #273449; the name uses dark text.
+
+| Key | Name | Swatch | Tint | Accent | Dark text |
+|---|---|---|---|---|---|
+| red | Red | #F87171 | #FEE2E2 | #DC2626 | #FCA5A5 |
+| orange | Orange | #FB923C | #FFEDD5 | #C2410C | #FDBA74 |
+| amber | Amber | #FBBF24 | #FEF3C7 | #B45309 | #FCD34D |
+| yellow | Yellow | #FDE047 | #FEF9C3 | #A16207 | #FDE047 |
+| lime | Lime | #A3E635 | #ECFCCB | #4D7C0F | #BEF264 |
+| green | Green | #4ADE80 | #DCFCE7 | #15803D | #86EFAC |
+| mint | Mint | #34D399 | #D1FAE5 | #047857 | #6EE7B7 |
+| teal | Teal | #2DD4BF | #CCFBF1 | #0F766E | #5EEAD4 |
+| aqua | Aqua | #22D3EE | #CFFAFE | #0E7490 | #67E8F9 |
+| sky | Sky | #38BDF8 | #E0F2FE | #0369A1 | #7DD3FC |
+| blue | Blue | #60A5FA | #DBEAFE | #2563EB | #93C5FD |
+| periwinkle | Periwinkle | #818CF8 | #E0E7FF | #4F46E5 | #A5B4FC |
+| lavender | Lavender | #A78BFA | #EDE9FE | #7C3AED | #C4B5FD |
+| purple | Purple | #C084FC | #F3E8FF | #9333EA | #D8B4FE |
+| orchid | Orchid | #E879F9 | #FAE8FF | #C026D3 | #F0ABFC |
+| pink | Pink | #F472B6 | #FCE7F3 | #DB2777 | #F9A8D4 |
+| rose | Rose | #FB7185 | #FFE4E6 | #E11D48 | #FDA4AF |
+| caramel | Caramel | #D9A066 | #F3E8DC | #9A5B2E | #E2BE9A |
+| sand | Sand | #D6C7B0 | #F5F5F4 | #78716C | #D6D3D1 |
+| slate | Slate | #94A3B8 | #E2E8F0 | #64748B | #CBD5E1 |
+
+### 9.3 Typography (Figtree unless noted)
+
+| Style | Font | Size / line height | Use |
+|---|---|---|---|
+| Title/Screen | Bold | 34 / 41 | Screen titles |
+| Title/Sheet item | Bold | 30 / 36 | Notes view item name |
+| Dinner card title | Bold | 28 / 32 | "Dinner" on This Week and Meal Plan |
+| Title/Pop-up | Bold | 22 / 26 | Quick-look, sheet titles |
+| Heading/Category card | Bold | 20 / 24 | Meal Plan tiles |
+| Heading/Category group | Bold | 19 / 24 | Group headers |
+| Nav/Bar title | SemiBold | 17 / 22 | Sheet nav titles |
+| Nav/Bar action (strong) | Regular (Bold) | 17 / 22 | Cancel (Save/Done/Add) |
+| Body/Item | Medium | 16 / 22 | Item names |
+| Body/Regular | Regular | 16 / 24 | Notes, inputs (17 in inputs) |
+| Caption/Regular | Regular | 14 / 20 | Subtitles, progress (13 for footers) |
+| Caption/Strong | SemiBold | 14 / 20 | Pills, text buttons |
+| Label/Section | SemiBold, UPPERCASE, +6% tracking | 13 / 16 | Section labels, eyebrows (Bold) |
+| Label/Tab | Medium | 11 / 13 | Tab labels, dates, tags (Bold) |
+| Brand/Wordmark | **System font, 800**, +20% tracking | 15 / 18 | Wordmark only |
+
+### 9.4 Layout
+Sizes written in pt anywhere in this spec mean CSS px (1 pt in Figma = 1 px).
+Screen 390×844 reference. Side margins 20. Base spacing 8. Grid gap 12. Group gap 22. Radii: Dinner card 20, groups 16, cards 18, inputs 12, sheets 22 (top), pills full. Rows ≥ 52 pt (night rows 58, ingredient rows 44). Tab bar 49 px plus the bottom safe area. FAB 58 pt circle, 20 pt from the right edge, above the tab bar.
+
+### 9.5 Motion
++ → check morph ~450 ms then row state change; check draw-in; dish collapse ease-in-out 250 ms; undo banner slides up and fades out after ~5 s; sheets slide up from the bottom (Household's `BottomSheet`). Respect reduced motion.
+
+---
+
+## 10. Build order (milestones for Claude Code)
+
+Work through these in order. Finish each "Done when" list (including tests) before starting the next. Commit after each milestone.
+
+**M1 — Project and design system**
+- Vite + React + TS project like Household (PWA manifest, GitHub Pages workflow, oxlint, Vitest), Figtree, `tokens.css` (9.1, 9.2 light/dark), text-style classes (9.3), `CategoryColorKey` type for the 20 keys, tab bar shell with the four tabs.
+- Done when: a debug "Style Guide" route renders all colors in light and dark and all text styles, and they scale with browser text size; `npm test` and `npm run build` pass.
+
+**M2 — Data model and seed**
+- Dexie schema (section 4), first-launch seed (Dinner category), preview sample data matching Figma (Chicken Tacos, Sheet-Pan Salmon, Shrimp Stir-Fry, Lemon Garlic Chicken, Pasta Night, Spinach Lasagna one-off, Lunch, Snacks…).
+- Done when: unit tests cover the invariants (one Dinner category, one thing per night, no duplicate picks).
+
+**M3 — Meal Plan and items**
+- Meal Plan tab (pinned Dinner card when planner on, grid, Reorder, Category screen), New/Edit Item sheets with rich-text notes, Notes view, categories CRUD in Settings with the 20-color picker.
+- Done when: create, edit, delete (with undo) items and categories; reorder persists; Dinner protected while planner on.
+
+**M4 — This Week**
+- Dinner card with 7 nights, Night sheet, Note sheet, Add a one-off, Add to ‹Category›, Quick-look (incl. Save to my Meal Plan, Change, Clear night), Show notes, Clear Now, undo banner, swipe actions, planner on/off behavior.
+- Done when: the 6-step flow in Figma's "This Week" section works end to end; planner off/on preserves data per 6.2.
+
+**M5 — Shopping List**
+- Derivation, dish/ingredient checks (None/Partial/All), collapse, Hide checked, Uncheck all, no-ingredient dishes.
+- Done when: unit tests cover derivation order, check-all toggling, partial state, and check cleanup after ingredient edits.
+
+**M6 — Ingredients input**
+- Ingredients field, Paste sheet with live preview, parser (6.5), recipe Worker + Get from recipe (6.6) with failure fallback.
+- Done when: parser tests in 6.5 pass; JSON-LD extraction tests pass for: single object, array, `@graph`, `@type` as array, missing list.
+
+**M7 — Reset, reminder, settings**
+- Weekly reset (6.1) with launch/return/minute check, in-app reminder (6.7), appearance, planner switch.
+- Done when: unit tests cover `weekStart`/`nextReset` across reset days, time zones and DST changes, and one-off cleanup.
+
+**M8 — Polish**
+- Dark mode pass against Figma dark screens, screen-reader labels and action buttons, reduced motion, empty states, Add to Home Screen check on iPhone.
+- Done when: every screen in Figma's **Screens** page has a matching screen, verified side by side in light and dark.
+
+---
+
+## 11. Empty states and copy
+- This Week, nothing planned (planner on): seven "+ Plan dinner" rows; "Also this week" hidden if no other picks.
+- This Week, nothing at all (planner off): "Nothing picked yet" · "Head to your Meal Plan to pick this week's meals." · **Open Meal Plan**.
+- Shopping List empty: "Nothing to shop for yet" · "Plan a few meals on This Week and they'll show up here."
+- Category with every item picked: "Everything's on This Week! Add something new or check your list."
+- Meal Plan with only Dinner: the Dinner card plus the "New category" tile.
+
+---
+
+## 12. Out of scope (v1)
+Accounts, sync, sharing; grocery-store integration; AI of any kind; recipe storage beyond a link; nutrition; photos; merging duplicate ingredients; more than one thing per night; meal planning for other categories by day; history of past weeks.
+
+---
+
+## 13. Known gaps (decide during build; keep minimal and flag in the PR)
+- Night picker when tapping + on a dinner from Meal Plan › Dinner (5.8) — no Figma frame yet.
+- "No night yet" sub-list after re-enabling the planner mid-week (6.2) — no Figma frame yet.
+- Quick-look "Change" / "Clear night" buttons for Dinner nights (5.5) — not drawn in Figma.
+- "Get from recipe" failure state (6.6) — not drawn in Figma.
