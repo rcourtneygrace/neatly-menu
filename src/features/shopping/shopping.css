@@ -1,0 +1,188 @@
+/* Shopping List (Figma: Shopping List) */
+.shopping__header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  gap: 12px;
+  padding: 0 var(--gutter);
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border-divider);
+}
+.shopping__title-row,
+.shopping__subtitle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.shopping__subtitle-row {
+  margin-top: -12px;
+}
+.shopping__subtitle {
+  color: var(--text-secondary);
+}
+.shopping__subtitle-row .text-button:disabled {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+.shopping__list {
+  display: grid;
+  gap: var(--group-gap);
+  padding: 16px var(--gutter) 0;
+}
+.shopping__empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.shopping__empty h2 {
+  color: var(--text-primary);
+}
+.shopping__empty .pill {
+  margin-top: 8px;
+  text-decoration: none;
+}
+
+/* Dish: row + its ingredients, on surface */
+.dish {
+  background: var(--bg-surface);
+}
+.dish__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--row-night);
+  padding: 0 12px 0 6px;
+}
+.dish__check {
+  width: var(--tap);
+  height: var(--tap);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.dish__circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--border-strong);
+  transition:
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease);
+}
+.dish__circle--partial {
+  border-color: var(--accent-fill);
+  background: var(--accent-soft);
+  color: var(--accent-fill);
+}
+.dish__circle--all {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  color: var(--accent-on);
+}
+.dish__text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.dish__name {
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.2941;
+  color: var(--text-primary);
+}
+.dish__progress {
+  color: var(--text-secondary);
+}
+.dish__row--done .dish__name,
+.dish__row--done .dish__progress {
+  color: var(--text-checked);
+}
+.dish__fold {
+  width: 32px;
+  height: var(--tap);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+}
+.dish + .dish {
+  border-top: 1px solid var(--border-divider);
+}
+
+/* Collapse: ease-in-out 250 ms via grid rows; fades with reduced motion */
+.dish__ingredients {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--dur-collapse) ease-in-out;
+}
+.dish__ingredients--collapsed {
+  grid-template-rows: 0fr;
+}
+.ingredient-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 6px;
+  overflow: hidden;
+  min-height: 0;
+}
+.dish__ingredients--collapsed .ingredient-list {
+  visibility: hidden;
+  padding: 0;
+  transition: visibility 0s var(--dur-collapse);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dish__ingredients {
+    transition: opacity var(--dur-collapse) ease-in-out;
+  }
+  .dish__ingredients--collapsed {
+    opacity: 0;
+  }
+}
+
+/* Ingredient row: rounded square checkbox; checked = struck through and muted; rows don't move */
+.ingredient {
+  width: 100%;
+  min-height: var(--row-ingredient);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 16px 4px 50px;
+  text-align: left;
+  color: var(--text-primary);
+}
+.ingredient__box {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 2px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 150ms var(--ease);
+}
+.ingredient--checked .ingredient__box {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  color: var(--accent-on);
+}
+.ingredient__text {
+  overflow-wrap: anywhere;
+}
+.ingredient--checked .ingredient__text {
+  color: var(--text-checked);
+  text-decoration: line-through;
+}

@@ -96,3 +96,26 @@ export function useWeekData() {
     return { settings, week, categories, picks, notes, items };
   });
 }
+
+/** This Week plus every picked item's ingredients, for the Shopping List. */
+export function useShoppingData() {
+  return useLiveQuery(async () => {
+    const settings = await db.settings.get('app');
+    if (!settings) return undefined;
+    const week = currentWeekKey(new Date(), settings.resetWeekday, settings.resetTime);
+    const [categories, picks] = await Promise.all([
+      db.categories.orderBy('sortOrder').toArray(),
+      db.picks.where('weekStart').equals(week).toArray(),
+    ]);
+    const itemIds = picks.map((p) => p.itemId);
+    const items = (await db.items.bulkGet(itemIds)).filter((i): i is Item => !!i);
+    const ingredients = await db.ingredients.where('itemId').anyOf(itemIds).sortBy('sortOrder');
+    const ingredientsByItem = new Map<string, Ingredient[]>();
+    for (const ing of ingredients) {
+      const list = ingredientsByItem.get(ing.itemId) ?? [];
+      list.push(ing);
+      ingredientsByItem.set(ing.itemId, list);
+    }
+    return { settings, week, categories, picks, items, ingredientsByItem };
+  });
+}

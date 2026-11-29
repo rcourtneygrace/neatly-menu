@@ -34,7 +34,7 @@ src/assets/icons Figma Components → Icon/* as SVG
 2. Data model and seed ✅
 3. Meal Plan and items ✅
 4. This Week ✅
-5. Shopping List
+5. Shopping List ✅
 6. Ingredients input (+ recipe Worker)
 7. Reset, reminder, settings
 8. Polish
@@ -64,4 +64,5 @@ src/assets/icons Figma Components → Icon/* as SVG
 - This Week: Dinner card eyebrow uses Figma's "This week's plan" (SPEC said "MAIN MEAL"). Only categories with picks are shown.
 - Add to ‹Category›: changes apply as you tap; Cancel puts This Week back as it was when the sheet opened.
 - Swipe actions also exist as screen-reader buttons. The Weekly dinner planner switch was added to Settings early (rest of Settings in M7).
+- Shopping List: Dinner is in night order (then dinners with no night). Progress shows "Tonight" for today's night. A checked dish with no ingredients reads "Got it". Uncheck all can be undone. The pill reads "Show checked" while checked items are hidden.
 - App icon is a placeholder (blue calendar check) until a real one exists.
