@@ -1,0 +1,96 @@
+/*
+ * Design tokens from Figma "Neatly Menu" → Design Specs (SPEC.md section 9).
+ * Colors use light-dark(): the value follows `color-scheme`, which the Appearance setting sets on <html>
+ * (system = "light dark", light = "light", dark = "dark"). Any element can force a mode with `color-scheme`.
+ * Sizes are in rem (1rem = 16px at the default text size) so text follows the phone's text size.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* App colors (9.1) */
+  --bg-page: light-dark(#ffffff, #0f172a);
+  --bg-surface: light-dark(#f1f5f9, #1e293b);
+  --bg-raised: light-dark(#ffffff, #273449);
+  --border-divider: light-dark(#e2e8f0, #334155);
+  --border-strong: light-dark(#94a3b8, #64748b);
+  --text-primary: light-dark(#0f172a, #f1f5f9);
+  --text-secondary: light-dark(#64748b, #94a3b8);
+  --text-on-tint: light-dark(#334155, #cbd5e1);
+  --text-checked: light-dark(#5e6e84, #94a3b8);
+  --accent-fill: #3b82f6; /* fills and large text only */
+  --accent-text: light-dark(#2563eb, #60a5fa);
+  --accent-soft: light-dark(#dbeafe, #1e3a8a);
+  --accent-on: #ffffff;
+  --banner-bg: light-dark(#0f172a, #f1f5f9);
+  --banner-text: light-dark(#f1f5f9, #0f172a);
+  --banner-action: light-dark(#93c5fd, #1d4ed8);
+  --danger-bg: #fef2f2;
+  --danger-text: #b91c1c;
+  --control-off: light-dark(#cbd5e1, #475569);
+  --scrim: light-dark(rgb(15 23 42 / 0.45), rgb(2 6 23 / 0.6));
+  --shadow-card: 0 4px 16px light-dark(rgb(15 23 42 / 0.08), rgb(0 0 0 / 0.35));
+
+  /* Type (9.3). Figtree everywhere except the wordmark. */
+  --font: 'Figtree Variable', 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-wordmark: -apple-system, 'SF Pro Display', BlinkMacSystemFont, system-ui, sans-serif;
+
+  /* Layout (9.4) */
+  --gutter: 20px;
+  --space: 8px;
+  --grid-gap: 12px;
+  --group-gap: 22px;
+  --r-dinner: 20px;
+  --r-group: 16px;
+  --r-card: 18px;
+  --r-input: 12px;
+  --r-sheet: 22px;
+  --r-pill: 999px;
+  --row-min: 3.25rem;      /* 52 */
+  --row-night: 3.625rem;   /* 58 */
+  --row-ingredient: 2.75rem; /* 44 */
+  --tap: 44px;
+  --fab: 58px;
+  --safe-top: calc(env(safe-area-inset-top) + 12px);
+  --tabbar-height: calc(50px + max(env(safe-area-inset-bottom), 8px));
+
+  /* Motion (9.5) */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-collapse: 250ms;
+  --dur-morph: 450ms;
+}
+
+/*
+ * Category colors (9.2). Put `.cat--<key>` on an element, then use:
+ *   --cat-bg      card / group background (tint; surface in dark)
+ *   --cat-header  group header background (tint; raised in dark)
+ *   --cat-accent  stripes, outlines, eyebrows (accent; dark text in dark)
+ *   --cat-name    category name (primary text; dark text in dark)
+ *   --cat-swatch  color picker only
+ */
+[class*='cat--'] {
+  --cat-bg: light-dark(var(--cat-tint), #1e293b);
+  --cat-header: light-dark(var(--cat-tint), #273449);
+  --cat-accent: light-dark(var(--cat-accent-light), var(--cat-dark-text));
+  --cat-name: light-dark(#0f172a, var(--cat-dark-text));
+}
+.cat--red { --cat-swatch: #F87171; --cat-tint: #FEE2E2; --cat-accent-light: #DC2626; --cat-dark-text: #FCA5A5; }
+.cat--orange { --cat-swatch: #FB923C; --cat-tint: #FFEDD5; --cat-accent-light: #C2410C; --cat-dark-text: #FDBA74; }
+.cat--amber { --cat-swatch: #FBBF24; --cat-tint: #FEF3C7; --cat-accent-light: #B45309; --cat-dark-text: #FCD34D; }
+.cat--yellow { --cat-swatch: #FDE047; --cat-tint: #FEF9C3; --cat-accent-light: #A16207; --cat-dark-text: #FDE047; }
+.cat--lime { --cat-swatch: #A3E635; --cat-tint: #ECFCCB; --cat-accent-light: #4D7C0F; --cat-dark-text: #BEF264; }
+.cat--green { --cat-swatch: #4ADE80; --cat-tint: #DCFCE7; --cat-accent-light: #15803D; --cat-dark-text: #86EFAC; }
+.cat--mint { --cat-swatch: #34D399; --cat-tint: #D1FAE5; --cat-accent-light: #047857; --cat-dark-text: #6EE7B7; }
+.cat--teal { --cat-swatch: #2DD4BF; --cat-tint: #CCFBF1; --cat-accent-light: #0F766E; --cat-dark-text: #5EEAD4; }
+.cat--aqua { --cat-swatch: #22D3EE; --cat-tint: #CFFAFE; --cat-accent-light: #0E7490; --cat-dark-text: #67E8F9; }
+.cat--sky { --cat-swatch: #38BDF8; --cat-tint: #E0F2FE; --cat-accent-light: #0369A1; --cat-dark-text: #7DD3FC; }
+.cat--blue { --cat-swatch: #60A5FA; --cat-tint: #DBEAFE; --cat-accent-light: #2563EB; --cat-dark-text: #93C5FD; }
+.cat--periwinkle { --cat-swatch: #818CF8; --cat-tint: #E0E7FF; --cat-accent-light: #4F46E5; --cat-dark-text: #A5B4FC; }
+.cat--lavender { --cat-swatch: #A78BFA; --cat-tint: #EDE9FE; --cat-accent-light: #7C3AED; --cat-dark-text: #C4B5FD; }
+.cat--purple { --cat-swatch: #C084FC; --cat-tint: #F3E8FF; --cat-accent-light: #9333EA; --cat-dark-text: #D8B4FE; }
+.cat--orchid { --cat-swatch: #E879F9; --cat-tint: #FAE8FF; --cat-accent-light: #C026D3; --cat-dark-text: #F0ABFC; }
+.cat--pink { --cat-swatch: #F472B6; --cat-tint: #FCE7F3; --cat-accent-light: #DB2777; --cat-dark-text: #F9A8D4; }
+.cat--rose { --cat-swatch: #FB7185; --cat-tint: #FFE4E6; --cat-accent-light: #E11D48; --cat-dark-text: #FDA4AF; }
+.cat--caramel { --cat-swatch: #D9A066; --cat-tint: #F3E8DC; --cat-accent-light: #9A5B2E; --cat-dark-text: #E2BE9A; }
+.cat--sand { --cat-swatch: #D6C7B0; --cat-tint: #F5F5F4; --cat-accent-light: #78716C; --cat-dark-text: #D6D3D1; }
+.cat--slate { --cat-swatch: #94A3B8; --cat-tint: #E2E8F0; --cat-accent-light: #64748B; --cat-dark-text: #CBD5E1; }
