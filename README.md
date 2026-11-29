@@ -36,7 +36,7 @@ src/assets/icons Figma Components → Icon/* as SVG
 4. This Week ✅
 5. Shopping List ✅
 6. Ingredients input (+ recipe Worker) ✅ (Worker needs one deploy, see below)
-7. Reset, reminder, settings
+7. Reset, reminder, settings ✅
 8. Polish
 
 ## Recipe Worker (Get from recipe)
@@ -75,4 +75,8 @@ JSON-LD ingredient list (browsers can't read other sites directly). It only answ
 - Add to ‹Category›: changes apply as you tap; Cancel puts This Week back as it was when the sheet opened.
 - Swipe actions also exist as screen-reader buttons. The Weekly dinner planner switch was added to Settings early (rest of Settings in M7).
 - Shopping List: Dinner is in night order (then dinners with no night). Progress shows "Tonight" for today's night. A checked dish with no ingredients reads "Got it". Uncheck all can be undone. The pill reads "Show checked" while checked items are hidden.
+- Weekly reset runs on launch, on return to the app and every minute while open (no background task on the web). Undo covers settings too.
+- Changing the reset day/time moves This Week's plan to the new week; dinners keep their calendar dates (a date outside the new week keeps the dinner under "No night yet"; a note there is dropped). The change shows an Undo banner. The reminder day follows the reset day while it is on its default (the day before).
+- Reminder is an in-app banner above the tab bar (Open Meal Plan / ✕), once per week after the reminder day and time. Turning it on counts from that moment.
+- Settings pickers are the phone's own pickers laid invisibly over each row.
 - App icon is a placeholder (blue calendar check) until a real one exists.

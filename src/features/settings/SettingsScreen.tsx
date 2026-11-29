@@ -1,59 +1,174 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
 import { useCategories } from '../../data/hooks';
+import { changeResetSchedule } from '../../data/reset';
 import { loadSampleData } from '../../data/sampleData';
 import { updateSettings, useSettings } from '../../data/settings';
-import { Switch } from '../../ui/Switch';
+import type { Appearance } from '../../data/types';
 import { categoryClass } from '../../domain/categoryColors';
+import { formatTime, REMINDER_TEXT, weekRange } from '../../domain/reset';
 import { Icon, ScreenHeader } from '../../ui';
+import { Switch } from '../../ui/Switch';
+import { useUndo } from '../../ui/undoContext';
+import { weekdayName } from '../meal-plan/nights';
 import './settings.css';
 
-/** Settings tab (SPEC 5.10). Appearance, Dinner, Weekly Reset and Reminder come in M7. */
+const DAYS = [0, 1, 2, 3, 4, 5, 6];
+
+function Section({ label, footer, children }: { label: string; footer?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="settings-section">
+      <h2 className="settings-section__label t-label-section">{label}</h2>
+      <div className="settings-group">{children}</div>
+      {footer && <p className="settings-section__footer t-footer">{footer}</p>}
+    </section>
+  );
+}
+
+/** A row that shows its value and opens the phone's own picker (a native select or time input laid over it). */
+function PickerRow({ label, value, children }: { label: string; value: string; children: ReactNode }) {
+  return (
+    <label className="settings-row settings-row--picker">
+      <span className="t-body-item">{label}</span>
+      <span className="settings-row__value">
+        <span className="t-body">{value}</span>
+        <Icon name="chevron-right" size={18} />
+      </span>
+      {children}
+    </label>
+  );
+}
+
+/** Settings tab (SPEC 5.10). */
 export function SettingsScreen() {
   const categories = useCategories();
   const settings = useSettings();
+  const undo = useUndo();
+  if (!settings) return <main className="screen" />;
+  // Moving the week can push planned nights outside it, so the change can be undone.
+  const reschedule = (weekday: number, time: string) =>
+    undo.run(`Resets ${weekdayName(weekday)} at ${formatTime(time)}`, () => changeResetSchedule(weekday, time));
   const dinnerName = categories?.find((c) => c.isDinner)?.name ?? 'Dinner';
+
   return (
     <main className="screen settings">
       <ScreenHeader title="Settings" />
       <div className="settings__body">
         <section className="settings-section">
-          <h2 className="settings-section__label t-label-section">{dinnerName}</h2>
-          <div className="settings-group">
-            <div className="settings-row settings-row--tall">
-              <span className="settings-row__text">
-                <span className="t-body-item">Weekly dinner planner</span>
-                <span className="t-footer settings-row__help">Plan dinner night by night, Sunday to Saturday.</span>
-              </span>
-              <Switch
-                checked={settings?.weeklyDinnerPlanner ?? true}
-                label="Weekly dinner planner"
-                onChange={(on) => updateSettings({ weeklyDinnerPlanner: on })}
-              />
-            </div>
-          </div>
-          <p className="settings-section__footer t-footer">
-            On: {dinnerName} shows all 7 nights at the top of This Week and is pinned first on Meal Plan. Off: {dinnerName} works
-            like any other category.
-          </p>
-        </section>
-        <section className="settings-section">
-          <h2 className="settings-section__label t-label-section">Categories</h2>
-          <div className="settings-group">
-            <Link to="/settings/categories" className="settings-row">
-              <span className="settings-row__label t-body-item">Manage categories</span>
-              <span className="settings-row__value">
-                <span className="stripes" aria-hidden>
-                  {categories?.map((c) => <span key={c.id} className={`stripes__bar ${categoryClass(c.colorKey)}`} />)}
-                </span>
-                <span className="t-body">{categories?.length ?? ''}</span>
-                <Icon name="chevron-right" size={18} />
-              </span>
-            </Link>
+          <h2 className="settings-section__label t-label-section">Appearance</h2>
+          <div className="segmented" role="radiogroup" aria-label="Appearance">
+            {(['light', 'dark', 'system'] as Appearance[]).map((a) => (
+              <button
+                key={a}
+                type="button"
+                role="radio"
+                aria-checked={settings.appearance === a}
+                className="segmented__option t-body-item"
+                onClick={() => updateSettings({ appearance: a })}
+              >
+                {a === 'light' ? 'Light' : a === 'dark' ? 'Dark' : 'System'}
+              </button>
+            ))}
           </div>
         </section>
+
+        <Section
+          label={dinnerName}
+          footer={`On: ${dinnerName} shows all 7 nights at the top of This Week and is pinned first on Meal Plan. Off: ${dinnerName} works like any other category.`}
+        >
+          <div className="settings-row settings-row--tall">
+            <span className="settings-row__text">
+              <span className="t-body-item">Weekly dinner planner</span>
+              <span className="t-footer settings-row__help">Plan dinner night by night, {weekRange(settings.resetWeekday)}.</span>
+            </span>
+            <Switch
+              checked={settings.weeklyDinnerPlanner}
+              label="Weekly dinner planner"
+              onChange={(on) => updateSettings({ weeklyDinnerPlanner: on })}
+            />
+          </div>
+        </Section>
+
+        <Section label="Weekly Reset" footer="This Week clears automatically and everything goes back to your Meal Plan.">
+          <PickerRow label="Reset day" value={weekdayName(settings.resetWeekday)}>
+            <select
+              className="settings-row__native"
+              aria-label="Reset day"
+              value={settings.resetWeekday}
+              onChange={(e) => reschedule(Number(e.target.value), settings.resetTime)}
+            >
+              {DAYS.map((d) => (
+                <option key={d} value={d}>
+                  {weekdayName(d)}
+                </option>
+              ))}
+            </select>
+          </PickerRow>
+          <PickerRow label="Reset time" value={formatTime(settings.resetTime)}>
+            <input
+              className="settings-row__native"
+              type="time"
+              aria-label="Reset time"
+              value={settings.resetTime}
+              onChange={(e) => e.target.value && reschedule(settings.resetWeekday, e.target.value)}
+            />
+          </PickerRow>
+        </Section>
+
+        <Section label="Reminder" footer={`Shows when you open Neatly Menu: “${REMINDER_TEXT}”`}>
+          <div className="settings-row">
+            <span className="t-body-item">Menu reminder</span>
+            <Switch
+              checked={settings.reminderEnabled}
+              label="Menu reminder"
+              // Turning it on counts from now, so it doesn't pop up right away for a reminder time already passed.
+              onChange={(on) => updateSettings(on ? { reminderEnabled: true, lastReminderShownAt: Date.now() } : { reminderEnabled: false })}
+            />
+          </div>
+          {settings.reminderEnabled && (
+            <>
+              <PickerRow label="Day" value={weekdayName(settings.reminderWeekday)}>
+                <select
+                  className="settings-row__native"
+                  aria-label="Reminder day"
+                  value={settings.reminderWeekday}
+                  onChange={(e) => updateSettings({ reminderWeekday: Number(e.target.value) })}
+                >
+                  {DAYS.map((d) => (
+                    <option key={d} value={d}>
+                      {weekdayName(d)}
+                    </option>
+                  ))}
+                </select>
+              </PickerRow>
+              <PickerRow label="Time" value={formatTime(settings.reminderTime)}>
+                <input
+                  className="settings-row__native"
+                  type="time"
+                  aria-label="Reminder time"
+                  value={settings.reminderTime}
+                  onChange={(e) => e.target.value && updateSettings({ reminderTime: e.target.value })}
+                />
+              </PickerRow>
+            </>
+          )}
+        </Section>
+
+        <Section label="Categories">
+          <Link to="/settings/categories" className="settings-row">
+            <span className="settings-row__label t-body-item">Manage categories</span>
+            <span className="settings-row__value">
+              <span className="stripes" aria-hidden>
+                {categories?.map((c) => <span key={c.id} className={`stripes__bar ${categoryClass(c.colorKey)}`} />)}
+              </span>
+              <span className="t-body">{categories?.length ?? ''}</span>
+              <Icon name="chevron-right" size={18} />
+            </span>
+          </Link>
+        </Section>
+
         <DeveloperSection />
       </div>
     </main>

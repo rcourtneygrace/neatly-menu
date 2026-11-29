@@ -1,6 +1,9 @@
 import { createHashRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom';
 import { TabBar } from './ui';
 import { UndoProvider } from './ui/undo';
+import { ReminderBanner } from './ui/ReminderBanner';
+import { useAppearance, useWeeklyReset } from './ui/appEffects';
+import { useSettings } from './data/settings';
 import { ThisWeekScreen } from './features/this-week/ThisWeekScreen';
 import { ShoppingScreen } from './features/shopping/ShoppingScreen';
 import { MealPlanScreen } from './features/meal-plan/MealPlanScreen';
@@ -15,6 +18,7 @@ function TabLayout() {
   return (
     <UndoProvider>
       <Outlet />
+      <ReminderBanner />
       <TabBar />
     </UndoProvider>
   );
@@ -40,5 +44,8 @@ const router = createHashRouter([
 ]);
 
 export default function App() {
+  const settings = useSettings();
+  useWeeklyReset();
+  useAppearance(settings?.appearance);
   return <RouterProvider router={router} />;
 }

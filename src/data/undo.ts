@@ -4,7 +4,7 @@
  */
 import { db } from './db';
 
-const TABLES = ['categories', 'items', 'ingredients', 'picks', 'nightNotes'] as const;
+const TABLES = ['categories', 'items', 'ingredients', 'picks', 'nightNotes', 'settings'] as const;
 type TableName = (typeof TABLES)[number];
 
 export type Snapshot = Record<TableName, unknown[]>;

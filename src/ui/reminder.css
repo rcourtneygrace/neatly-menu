@@ -1,0 +1,36 @@
+.reminder {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--tabbar-height) + 12px);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px 8px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: 0 8px 20px rgb(15 23 41 / 0.15);
+}
+.reminder__text {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--text-primary);
+}
+.reminder__open {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  background: var(--accent-text);
+  color: var(--accent-on);
+  flex-shrink: 0;
+}
+.reminder__close {
+  width: var(--tap);
+  height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
