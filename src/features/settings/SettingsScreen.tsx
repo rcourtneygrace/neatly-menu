@@ -2,9 +2,39 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
+import { useCategories } from '../../data/hooks';
 import { loadSampleData } from '../../data/sampleData';
-import { PlaceholderScreen } from '../placeholder';
+import { categoryClass } from '../../domain/categoryColors';
+import { Icon, ScreenHeader } from '../../ui';
 import './settings.css';
+
+/** Settings tab (SPEC 5.10). Appearance, Dinner, Weekly Reset and Reminder come in M7. */
+export function SettingsScreen() {
+  const categories = useCategories();
+  return (
+    <main className="screen settings">
+      <ScreenHeader title="Settings" />
+      <div className="settings__body">
+        <section className="settings-section">
+          <h2 className="settings-section__label t-label-section">Categories</h2>
+          <div className="settings-group">
+            <Link to="/settings/categories" className="settings-row">
+              <span className="settings-row__label t-body-item">Manage categories</span>
+              <span className="settings-row__value">
+                <span className="stripes" aria-hidden>
+                  {categories?.map((c) => <span key={c.id} className={`stripes__bar ${categoryClass(c.colorKey)}`} />)}
+                </span>
+                <span className="t-body">{categories?.length ?? ''}</span>
+                <Icon name="chevron-right" size={18} />
+              </span>
+            </Link>
+          </div>
+        </section>
+        <DeveloperSection />
+      </div>
+    </main>
+  );
+}
 
 /** Temporary while building (removed in M8): sample data and the Style Guide. */
 function DeveloperSection() {
@@ -27,8 +57,8 @@ function DeveloperSection() {
   }
 
   return (
-    <section className="dev">
-      <h2 className="t-label-section dev__label">Developer</h2>
+    <section className="settings-section">
+      <h2 className="settings-section__label t-label-section">Developer</h2>
       <div className="dev__card">
         <p className="t-caption dev__counts">
           {counts ? `${counts.categories} categories · ${counts.items} items · ${counts.picks} on This Week` : ' '}
@@ -53,13 +83,5 @@ function DeveloperSection() {
         </Link>
       </div>
     </section>
-  );
-}
-
-export function SettingsScreen() {
-  return (
-    <PlaceholderScreen title="Settings">
-      <DeveloperSection />
-    </PlaceholderScreen>
   );
 }

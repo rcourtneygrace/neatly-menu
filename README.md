@@ -20,7 +20,7 @@ The Style Guide (debug) is at `#/style-guide`, linked from Settings in dev.
 ## Layout
 
 ```
-src/ui/          shared components (Wordmark, ScreenHeader, TabBar, Icon)
+src/ui/          shared components: Wordmark, headers, TabBar, Icon, Sheet, undo banner, form controls, notes editor, ingredients field
 src/features/    one folder per tab: this-week, shopping, meal-plan, settings (+ style-guide)
 src/data/        Dexie (IndexedDB) schema and data access: seed, settings, categories, items, week (This Week rules), sample data
 src/domain/      pure logic, unit-tested
@@ -32,7 +32,7 @@ src/assets/icons Figma Components → Icon/* as SVG
 
 1. Project and design system ✅
 2. Data model and seed ✅
-3. Meal Plan and items
+3. Meal Plan and items ✅
 4. This Week
 5. Shopping List
 6. Ingredients input (+ recipe Worker)
@@ -52,5 +52,13 @@ src/assets/icons Figma Components → Icon/* as SVG
 - Item notes are stored as small JSON (paragraphs/bullets with bold, italic, links), never HTML.
 - Settings → Developer (temporary, removed in M8): "Load sample meals" replaces everything with the Figma sample week, plus a Style Guide link. Shown on the live site too so it can be tried on the phone.
 - Sample categories without names in Figma (Breakfast, Drinks, Sides items, a few extra Lunch/Snack items) use made-up meals.
-- Open for M3: SPEC lets the Dinner category be deleted while the planner is off, but also says exactly one Dinner category must exist. To decide when building category delete.
+- Dinner category can never be deleted, only renamed and recolored (owner decision, 2026-11-29; SPEC updated).
+- Undo copies the catalog tables before an action and puts them back exactly (src/data/undo.ts). Only the last action can be undone, for ~5 s.
+- Meal Plan Dinner card status uses SPEC wording ("✓ 6 of 7 nights planned"; a note counts as planned) rather than Figma's "7 on This Week".
+- Category screen: items you add stay in the list with a check until you leave the screen (as in Figma's "Burger Night" row); chips show this week's picks, one-offs included.
+- Night picker (Meal Plan › Dinner + with the planner on; not in Figma): "Which night?" sheet with 7 chips in a 4-column grid; taken nights show their dinner or note in italics and are replaced, with undo.
+- Delete Category with items opens a second step in the sheet: pick a category to move them to, or delete them too (not drawn in Figma).
+- Notes editor uses the browser's editing commands; pasted text comes in as plain text. Links are added with a small field under the toolbar. Only http(s) links are kept.
+- Ingredients field: Paste a list, Get from recipe and drag-to-reorder come in M6 (buttons hidden until then).
+- New category tiles pick the first color not used yet.
 - App icon is a placeholder (blue calendar check) until a real one exists.

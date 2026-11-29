@@ -1,0 +1,180 @@
+import { useState } from 'react';
+import { createCategory } from '../../data/categories';
+import { useCatalog, useItem } from '../../data/hooks';
+import { createItem, deleteItem, updateItem } from '../../data/items';
+import type { Ingredient, Item, RichText } from '../../data/types';
+import { suggestColor, type CategoryColorKey } from '../../domain/categoryColors';
+import { isRichTextEmpty, normalizeRichText } from '../../domain/richText';
+import { CategoryPill, ColorPicker, DangerButton, Field, TextInput } from '../../ui/controls';
+import { Icon } from '../../ui/Icon';
+import { newIngredientRow, type IngredientRow } from '../../ui/ingredientRows';
+import { IngredientsField } from '../../ui/IngredientsField';
+import { RichTextEditor } from '../../ui/RichText';
+import { Sheet, SheetAction } from '../../ui/Sheet';
+import { useUndo } from '../../ui/undoContext';
+import './item-form.css';
+
+/**
+ * New Item / Edit Item (SPEC 5.9). New when `itemId` is missing.
+ * Edit waits for the saved item, then opens the form already filled in.
+ */
+export function ItemFormSheet({
+  itemId,
+  defaultCategoryId,
+  onClose,
+}: {
+  itemId?: string;
+  defaultCategoryId?: string;
+  onClose: () => void;
+}) {
+  const existing = useItem(itemId);
+  if (itemId && !existing) {
+    return (
+      <Sheet title="Edit Item" onClose={onClose}>
+        {null}
+      </Sheet>
+    );
+  }
+  return <ItemForm key={itemId ?? 'new'} existing={existing ?? undefined} defaultCategoryId={defaultCategoryId} onClose={onClose} />;
+}
+
+function ItemForm({
+  existing,
+  defaultCategoryId,
+  onClose,
+}: {
+  existing?: { item: Item; ingredients: Ingredient[] };
+  defaultCategoryId?: string;
+  onClose: () => void;
+}) {
+  const catalog = useCatalog();
+  const undo = useUndo();
+  const itemId = existing?.item.id;
+  const [name, setName] = useState(existing?.item.name ?? '');
+  const [categoryId, setCategoryId] = useState(existing?.item.categoryId ?? defaultCategoryId);
+  const [recipeUrl, setRecipeUrl] = useState(existing?.item.recipeUrl ?? '');
+  const [rows, setRows] = useState<IngredientRow[]>(() => existing?.ingredients.map((i) => newIngredientRow(i.text, i.id)) ?? []);
+  const [notes, setNotes] = useState<RichText | undefined>(existing?.item.notes);
+
+  const canSave = name.trim().length > 0 && !!categoryId;
+
+  async function save() {
+    if (!canSave || !categoryId) return;
+    const cleanNotes = notes && !isRichTextEmpty(notes) ? normalizeRichText(notes) : undefined;
+    if (itemId) {
+      await updateItem(itemId, {
+        name,
+        categoryId,
+        recipeUrl,
+        notes: cleanNotes,
+        ingredients: rows.map((r) => ({ id: r.id, text: r.text })),
+      });
+    } else {
+      await createItem({ name, categoryId, recipeUrl, notes: cleanNotes, ingredients: rows.map((r) => r.text) });
+    }
+    onClose();
+  }
+
+  async function remove() {
+    if (!itemId || !existing) return;
+    await undo.run(`Deleted ${existing.item.name}`, () => deleteItem(itemId));
+    onClose();
+  }
+
+  const ingredientCount = rows.filter((r) => r.text.trim()).length;
+
+  return (
+    <Sheet
+      title={itemId ? 'Edit Item' : 'New Item'}
+      onClose={onClose}
+      trailing={
+        <SheetAction onClick={save} disabled={!canSave}>
+          Save
+        </SheetAction>
+      }
+    >
+      {catalog && (
+        <div className="item-form">
+          <Field label="Name" htmlFor="item-name">
+            <TextInput id="item-name" value={name} onChange={setName} placeholder="Chicken Tacos" autoFocus={!itemId} />
+          </Field>
+
+          <Field label="Category">
+            <CategoryPicker categoryId={categoryId} onChange={setCategoryId} />
+          </Field>
+
+          <Field label="Recipe link" note="(optional)" htmlFor="item-recipe">
+            <TextInput
+              id="item-recipe"
+              type="url"
+              inputMode="url"
+              icon="link"
+              value={recipeUrl}
+              onChange={setRecipeUrl}
+              placeholder="Paste a link to the recipe"
+            />
+          </Field>
+
+          <Field label="Ingredients" note={`(optional)${ingredientCount ? ` · ${ingredientCount}` : ''}`}>
+            <IngredientsField rows={rows} onChange={setRows} />
+          </Field>
+
+          <Field label="Notes" note="(optional)">
+            <RichTextEditor initial={notes} onChange={setNotes} label="Notes" />
+          </Field>
+
+          {itemId && <DangerButton onClick={remove}>Delete Item</DangerButton>}
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+/** Category pills plus "+ New category" (name + color, created and selected in one step). */
+function CategoryPicker({ categoryId, onChange }: { categoryId?: string; onChange: (id: string) => void }) {
+  const catalog = useCatalog();
+  const [adding, setAdding] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newColor, setNewColor] = useState<CategoryColorKey>();
+  if (!catalog) return null;
+  const color = newColor ?? suggestColor(catalog.categories);
+
+  async function add() {
+    if (!newName.trim()) return;
+    const created = await createCategory(newName, color);
+    onChange(created.id);
+    setAdding(false);
+    setNewName('');
+    setNewColor(undefined);
+  }
+
+  return (
+    <div className="item-form__cats">
+      <div className="cat-pills">
+        {catalog.categories.map((c) => (
+          <CategoryPill key={c.id} category={c} selected={c.id === categoryId} onSelect={() => onChange(c.id)} />
+        ))}
+        {!adding && (
+          <button type="button" className="cat-pill cat-pill--new" onClick={() => setAdding(true)}>
+            <Icon name="plus" size={14} />
+            New category
+          </button>
+        )}
+      </div>
+      {adding && (
+        <div className="item-form__new-cat">
+          <TextInput value={newName} onChange={setNewName} placeholder="Category name" autoFocus onEnter={add} />
+          <ColorPicker value={color} onChange={setNewColor} />
+          <div className="item-form__new-cat-actions">
+            <button type="button" className="text-button t-caption-strong" onClick={() => setAdding(false)}>
+              Cancel
+            </button>
+            <button type="button" className="pill pill--filled" onClick={add} disabled={!newName.trim()}>
+              <span className="t-caption-strong pill__bold">Add category</span>
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

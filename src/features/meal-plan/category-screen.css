@@ -1,0 +1,108 @@
+.category-screen__content {
+  display: grid;
+  gap: 20px;
+  padding: 10px var(--gutter) 0;
+}
+
+/* On This Week box: tinted, chips with ✕ */
+.on-week {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--r-group);
+  background: var(--cat-bg);
+  color: var(--text-on-tint);
+}
+.on-week__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -10px 0;
+}
+.on-week__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 9px 0 12px;
+  border-radius: 18px;
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-weight: 500;
+  max-width: 100%;
+  text-align: left;
+}
+.chip__name {
+  overflow-wrap: anywhere;
+}
+
+/* Add to this week list */
+.add-list {
+  display: grid;
+  gap: 8px;
+}
+.add-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--border-divider);
+}
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--row-min);
+  padding: 0 2px 0 6px;
+  background: var(--bg-surface);
+}
+.add-row__toggle,
+.add-row__edit {
+  width: var(--tap);
+  height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.add-row__circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  border: 2px solid var(--accent-fill);
+  color: var(--accent-fill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color var(--dur-morph) var(--ease),
+    color var(--dur-morph) var(--ease);
+}
+.add-row__toggle--added .add-row__circle {
+  background: var(--accent-fill);
+  color: var(--accent-on);
+}
+.add-row__name {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--tap);
+  text-align: left;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.add-row__edit {
+  color: var(--text-secondary);
+}
+.add-list__empty {
+  color: var(--text-secondary);
+  padding: 12px 4px;
+}

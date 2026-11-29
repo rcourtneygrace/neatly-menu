@@ -1,0 +1,20 @@
+.cat-form {
+  display: grid;
+  gap: 22px;
+  padding-top: 6px;
+}
+.cat-form__color-name {
+  color: var(--text-primary);
+}
+.cat-form__previews {
+  display: grid;
+  gap: 10px;
+}
+.cat-form__delete {
+  display: grid;
+  gap: 8px;
+}
+.cat-form__footer {
+  color: var(--text-secondary);
+  text-align: center;
+}

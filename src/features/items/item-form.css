@@ -1,0 +1,24 @@
+.item-form {
+  display: grid;
+  gap: 24px;
+}
+.item-form__cats {
+  display: grid;
+  gap: 12px;
+}
+.item-form__new-cat {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--r-group);
+  border: 1.5px dashed var(--border-strong);
+}
+.item-form__new-cat-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+}
+.item-form__new-cat-actions .pill:disabled {
+  opacity: 0.5;
+}

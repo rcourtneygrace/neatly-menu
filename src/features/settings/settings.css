@@ -1,7 +1,68 @@
-.dev__label {
-  color: var(--text-secondary);
-  margin: 0 4px 8px;
+.settings__body {
+  display: grid;
+  gap: 24px;
+  padding: 16px var(--gutter) 0;
 }
+.settings-section {
+  display: grid;
+  gap: 8px;
+}
+.settings-section__label {
+  color: var(--text-secondary);
+  padding-left: 4px;
+}
+.settings-group {
+  border-radius: 14px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--row-min);
+  padding: 0 12px 0 14px;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.settings-row__value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+}
+.settings-row__value .icon {
+  color: var(--text-secondary);
+}
+.stripes {
+  display: inline-flex;
+  gap: 3px;
+}
+.stripes__bar {
+  width: 5px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--cat-accent);
+}
+
+/* Categories screen cards */
+.categories__grid {
+  padding: 12px var(--gutter) 0;
+}
+.cat-card--edit {
+  min-height: 120px;
+  padding-top: 14px;
+}
+.cat-card__edit {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-primary);
+}
+
+/* Developer (temporary) */
 .dev__card {
   background: var(--bg-surface);
   border-radius: var(--r-group);

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { checkInvariants } from '../domain/invariants';
-import { canDeleteCategory, createCategory } from './categories';
+import { canDeleteCategory, createCategory, deleteCategory } from './categories';
 import { db } from './db';
 import { createItem, deleteItem } from './items';
 import { loadSampleData } from './sampleData';
@@ -35,11 +35,12 @@ describe('first launch', () => {
     expect(checkInvariants(await snapshot())).toEqual([]);
   });
 
-  it('protects Dinner while the planner is on', async () => {
+  it('never lets Dinner be deleted', async () => {
     const dinner = (await db.categories.filter((c) => c.isDinner).first())!;
-    expect(await canDeleteCategory(dinner)).toBe(false);
+    expect(canDeleteCategory(dinner)).toBe(false);
     await updateSettings({ weeklyDinnerPlanner: false });
-    expect(await canDeleteCategory(dinner)).toBe(true);
+    expect(canDeleteCategory(dinner)).toBe(false);
+    await expect(deleteCategory(dinner.id, {})).rejects.toThrow();
   });
 });
 

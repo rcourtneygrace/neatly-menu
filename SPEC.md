@@ -108,7 +108,7 @@ hideCheckedOnShoppingList: boolean        // default false
 ```
 
 Invariants:
-- Exactly one `Category` has `isDinner == true`. On first launch create it: name "Dinner", colorKey "pink", sortOrder 0. It can be renamed and recolored. It cannot be deleted while `weeklyDinnerPlanner` is on.
+- Exactly one `Category` has `isDinner == true`. On first launch create it: name "Dinner", colorKey "pink", sortOrder 0. It can be renamed and recolored. It can never be deleted (owner decision 2026-11-29); with the planner off it behaves like any other category.
 - Per week, each night (0–6) holds **at most one** thing: either one Dinner `WeeklyPick` with that `night`, or one `NightNote`, or nothing.
 - An item is either on This Week (has a `WeeklyPick` for the current week) or not. Never two picks of the same item in one week.
 - One-off items (`isOneOff == true`) never appear in Meal Plan lists.
@@ -244,7 +244,7 @@ Sections, in order:
 5. **Categories** — "Manage categories" row with color stripes and count → Categories screen.
 
 **Categories screen:** "‹ Settings", "Categories", subtitle "Tap a category to rename it, change its color, or delete it." 2-column grid of tinted cards with "✎ Edit" (no item counts) + dashed "New category".
-**Edit Category sheet:** Cancel · Edit Category · Done; Name; Color (selected color name on the right) with a 5×4 grid of the 20 swatches (selected = dark check + ring); Preview rows for light and dark mode; **Delete Category** (red) with "You'll choose whether to move its ‹n› items or delete them." Deleting prompts: move items to another category, or delete them. The last category can only be deleted if empty. The Dinner category cannot be deleted while the planner is on (button disabled with explanation).
+**Edit Category sheet:** Cancel · Edit Category · Done; Name; Color (selected color name on the right) with a 5×4 grid of the 20 swatches (selected = dark check + ring); Preview rows for light and dark mode; **Delete Category** (red) with "You'll choose whether to move its ‹n› items or delete them." Deleting prompts: move items to another category, or delete them. The last category can only be deleted if empty. The Dinner category can never be deleted (no Delete button; footer explains it can be renamed and recolored).
 
 ---
 
@@ -427,7 +427,7 @@ Work through these in order. Finish each "Done when" list (including tests) befo
 
 **M3 — Meal Plan and items**
 - Meal Plan tab (pinned Dinner card when planner on, grid, Reorder, Category screen), New/Edit Item sheets with rich-text notes, Notes view, categories CRUD in Settings with the 20-color picker.
-- Done when: create, edit, delete (with undo) items and categories; reorder persists; Dinner protected while planner on.
+- Done when: create, edit, delete (with undo) items and categories; reorder persists; Dinner can never be deleted.
 
 **M4 — This Week**
 - Dinner card with 7 nights, Night sheet, Note sheet, Add a one-off, Add to ‹Category›, Quick-look (incl. Save to my Meal Plan, Change, Clear night), Show notes, Clear Now, undo banner, swipe actions, planner on/off behavior.

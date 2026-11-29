@@ -1,16 +1,21 @@
 import { createHashRouter, Navigate, Outlet, RouterProvider } from 'react-router-dom';
 import { TabBar } from './ui';
+import { UndoProvider } from './ui/undo';
 import { PlaceholderScreen } from './features/placeholder';
+import { MealPlanScreen } from './features/meal-plan/MealPlanScreen';
+import { CategoryScreen } from './features/meal-plan/CategoryScreen';
+import { ReorderScreen } from './features/meal-plan/ReorderScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
+import { CategoriesScreen } from './features/settings/CategoriesScreen';
 import { StyleGuideScreen } from './features/style-guide/StyleGuideScreen';
 
-/** Tab screens show the bottom bar; pushed screens and sheets do not. */
+/** Tab screens show the bottom bar. */
 function TabLayout() {
   return (
-    <>
+    <UndoProvider>
       <Outlet />
       <TabBar />
-    </>
+    </UndoProvider>
   );
 }
 
@@ -22,8 +27,11 @@ const router = createHashRouter([
       { path: '/', element: <Navigate to="/this-week" replace /> },
       { path: '/this-week', element: <PlaceholderScreen title="This Week" /> },
       { path: '/shopping', element: <PlaceholderScreen title="Shopping List" /> },
-      { path: '/meal-plan', element: <PlaceholderScreen title="Meal Plan" /> },
+      { path: '/meal-plan', element: <MealPlanScreen /> },
+      { path: '/meal-plan/reorder', element: <ReorderScreen /> },
+      { path: '/meal-plan/category/:id', element: <CategoryScreen /> },
       { path: '/settings', element: <SettingsScreen /> },
+      { path: '/settings/categories', element: <CategoriesScreen /> },
     ],
   },
   { path: '/style-guide', element: <StyleGuideScreen /> },

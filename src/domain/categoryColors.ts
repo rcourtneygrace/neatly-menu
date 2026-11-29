@@ -80,3 +80,9 @@ export function isCategoryColorKey(value: string): value is CategoryColorKey {
 export function categoryClass(key: CategoryColorKey): string {
   return `cat--${key}`;
 }
+
+/** First color no category uses yet, so a new category looks different from the others. */
+export function suggestColor(used: { colorKey: CategoryColorKey }[]): CategoryColorKey {
+  const taken = new Set(used.map((c) => c.colorKey));
+  return CATEGORY_COLOR_KEYS.find((k) => !taken.has(k)) ?? 'slate';
+}

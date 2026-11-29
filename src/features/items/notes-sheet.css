@@ -1,0 +1,64 @@
+.notes-view {
+  display: grid;
+  gap: 24px;
+  padding-top: 4px;
+}
+.notes-view__head {
+  display: grid;
+  gap: 12px;
+}
+.notes-view__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.notes-view__cat {
+  padding: 5px 13px;
+  border-radius: var(--r-pill);
+  background: var(--cat-bg);
+  color: var(--cat-name);
+}
+.notes-view__picked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+.open-recipe {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: var(--accent-text);
+  color: var(--accent-on);
+  text-decoration: none;
+}
+.open-recipe__text {
+  flex: 1 1 0;
+  display: grid;
+  min-width: 0;
+}
+.open-recipe__text .t-caption {
+  overflow-wrap: anywhere;
+}
+.notes-view__section {
+  display: grid;
+  gap: 10px;
+}
+.notes-view__label {
+  color: var(--text-secondary);
+}
+.notes-view__count {
+  margin-left: 4px;
+}
+.notes-view__ingredients {
+  margin: 0;
+  padding-left: 24px;
+}
+.notes-view__hint,
+.notes-view__empty {
+  color: var(--text-secondary);
+}

@@ -1,0 +1,121 @@
+/* Meal Plan (Figma: Meal Plan · Dinner pinned) */
+.meal-plan__top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  gap: 12px;
+  padding: 0 var(--gutter) 16px;
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border-divider);
+}
+.meal-plan__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.meal-plan__subtitle {
+  color: var(--text-secondary);
+}
+.meal-plan__content {
+  display: grid;
+  gap: 20px;
+  padding: 10px var(--gutter) 0;
+}
+.meal-plan__label {
+  color: var(--text-secondary);
+  padding-left: 4px;
+  margin-top: 10px;
+}
+
+/* Pinned Dinner card: white, raised, accent top band */
+.dinner-tile {
+  display: grid;
+  gap: 14px;
+  padding: 20px 18px 18px;
+  border-radius: var(--r-dinner);
+  border-top: 6px solid var(--cat-accent);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  text-decoration: none;
+  box-shadow:
+    0 0 0 1px rgb(15 23 41 / 0.06),
+    0 6px 20px rgb(15 23 41 / 0.12);
+}
+.dinner-tile__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.dinner-tile__name {
+  display: grid;
+  gap: 4px;
+}
+.dinner-tile__count {
+  color: var(--text-secondary);
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.status--on {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+/* Category cards: 2 columns, tinted */
+.cat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--grid-gap);
+}
+.cat-card {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  background: var(--cat-bg);
+  text-decoration: none;
+  color: var(--text-on-tint);
+  text-align: left;
+  min-width: 0;
+}
+.cat-card__head {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.cat-card__name {
+  color: var(--cat-name);
+  overflow-wrap: anywhere;
+}
+.cat-card--new {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  border: 1.5px dashed var(--border-strong);
+  color: var(--accent-text);
+}
+
+/* Floating + (58 px, 20 from the right, above the tab bar) */
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(var(--tabbar-height) + 20px);
+  z-index: 10;
+  width: var(--fab);
+  height: var(--fab);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-fill);
+  color: var(--accent-on);
+  box-shadow: 0 8px 20px rgb(59 130 245 / 0.35);
+}

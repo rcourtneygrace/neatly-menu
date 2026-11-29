@@ -1,0 +1,212 @@
+/* Pill (36 px, fully rounded) */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px 0 11px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+  position: relative;
+}
+.pill::after {
+  /* 44 px tap target */
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.pill--soft {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.pill--filled {
+  background: var(--accent-text);
+  color: var(--accent-on);
+  padding: 0 18px;
+}
+.pill__bold {
+  font-weight: 700;
+}
+
+/* Pushed screen header (Category, Categories) */
+.push-header {
+  padding: max(env(safe-area-inset-top), 8px) var(--gutter) 8px 12px;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.push-header__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--tap);
+  color: var(--accent-text);
+  text-decoration: none;
+}
+.push-header__title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 8px;
+}
+.push-header__stripe {
+  width: 7px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--cat-accent);
+  flex-shrink: 0;
+}
+.push-header__subtitle {
+  padding-left: 8px;
+  color: var(--text-secondary);
+}
+
+/* Form fields */
+.field {
+  display: grid;
+  gap: 8px;
+}
+.field__label-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+.field__aside {
+  margin-left: auto;
+}
+.text-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 14px;
+  border-radius: var(--r-input);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+.text-input__control {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  padding: 13px 0;
+}
+.text-input__control::placeholder {
+  color: var(--text-secondary);
+}
+.text-input:focus-within {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+/* Category pills */
+.cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: var(--cat-bg);
+  color: var(--cat-name);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  border: 2px solid transparent;
+}
+.cat-pill--selected {
+  border-color: var(--cat-accent);
+  font-weight: 600;
+  padding-left: 10px;
+}
+.cat-pill--new {
+  background: transparent;
+  border: 1.5px dashed var(--border-strong);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Color swatches: 5 × 4 */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+.swatch {
+  height: 52px;
+  border-radius: 14px;
+  background: var(--cat-swatch);
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.swatch--selected {
+  border: 2px solid var(--text-primary);
+  box-shadow: 0 0 0 3px var(--bg-page);
+}
+
+.cat-preview {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--cat-header);
+  color: var(--text-on-tint);
+}
+.cat-preview__name {
+  flex: 1 1 0;
+  color: var(--cat-name);
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 4px;
+  color: var(--text-secondary);
+}
+
+.danger-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  border-radius: var(--r-input);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+.danger-button:disabled {
+  opacity: 0.5;
+}
+
+/* Text button (Clear, Clear Now, Uncheck all) */
+.text-button {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-text);
+}
+
+/* Full-width primary button */
+.primary-button {
+  width: 100%;
+  min-height: 50px;
+  border-radius: var(--r-input);
+  background: var(--accent-text);
+  color: var(--accent-on);
+}
+.primary-button:disabled {
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}

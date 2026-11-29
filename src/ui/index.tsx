@@ -60,7 +60,7 @@ export function TabBar() {
   return (
     <nav className="tabbar" aria-label="Tabs">
       {TABS.map((tab) => (
-        <NavLink key={tab.to} to={tab.to} className="tabbar__tab">
+        <NavLink key={tab.to} to={tab.to} className="tabbar__tab" aria-label={tab.label}>
           <Icon name={tab.icon} size={26} />
           <span className="tabbar__label t-label-tab">{tab.label}</span>
         </NavLink>

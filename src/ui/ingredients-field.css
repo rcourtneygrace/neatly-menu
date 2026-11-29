@@ -1,0 +1,40 @@
+.ingredients {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: var(--r-input);
+  overflow: hidden;
+  background: var(--border-divider);
+}
+.ingredients__row,
+.ingredients__add {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  background: var(--bg-surface);
+}
+.ingredients__row {
+  padding: 0 4px 0 14px;
+}
+.ingredients__input {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--text-primary);
+  padding: 11px 0;
+}
+.ingredients__remove {
+  width: var(--tap);
+  height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+}
+.ingredients__add {
+  gap: 8px;
+  padding-left: 14px;
+  color: var(--accent-text);
+}

@@ -1,0 +1,98 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+import './sheet.css';
+
+interface SheetProps {
+  onClose: () => void;
+  /** Visible title in the nav bar. */
+  title: string;
+  /** Left nav button (default Cancel). Pass null for none. */
+  leading?: ReactNode | null;
+  /** Right nav button (Save, Done, Add). */
+  trailing?: ReactNode;
+  children: ReactNode;
+}
+
+/**
+ * Bottom sheet (SPEC 5: grabber; dismiss by Cancel, swipe down, or tapping the dimmed area).
+ * Rendered while open; unmount to close.
+ */
+export function Sheet({ onClose, title, leading, trailing, children }: SheetProps) {
+  const titleId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ startY: number; dy: number } | null>(null);
+
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    panel.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+      previous?.focus?.({ preventScroll: true });
+    };
+  }, [onClose]);
+
+  // Swipe down on the grabber / nav bar to close.
+  function onPointerDown(e: React.PointerEvent) {
+    if ((e.target as HTMLElement).closest('button, a, input')) return;
+    drag.current = { startY: e.clientY, dy: 0 };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+  function onPointerMove(e: React.PointerEvent) {
+    if (!drag.current || !panel.current) return;
+    drag.current.dy = Math.max(0, e.clientY - drag.current.startY);
+    panel.current.style.transform = `translateY(${drag.current.dy}px)`;
+  }
+  function onPointerUp() {
+    if (!drag.current || !panel.current) return;
+    const { dy } = drag.current;
+    drag.current = null;
+    if (dy > 90) onClose();
+    else panel.current.style.transform = '';
+  }
+
+  return (
+    <div className="sheet-layer" role="presentation">
+      <div className="sheet-scrim" onClick={onClose} aria-hidden />
+      <div ref={panel} className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+        <div
+          className="sheet__top"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          <div className="sheet__grabber" aria-hidden />
+          <div className="sheet__nav">
+            <div className="sheet__nav-side">
+              {leading === undefined ? (
+                <button type="button" className="sheet__nav-button t-nav-action" onClick={onClose}>
+                  Cancel
+                </button>
+              ) : (
+                leading
+              )}
+            </div>
+            <h2 id={titleId} className="sheet__title t-nav-title">
+              {title}
+            </h2>
+            <div className="sheet__nav-side sheet__nav-side--end">{trailing}</div>
+          </div>
+        </div>
+        <div className="sheet__body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Bold nav action (Save, Done, Add). */
+export function SheetAction({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button type="button" className="sheet__nav-button sheet__nav-button--strong t-nav-action-strong" onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+}

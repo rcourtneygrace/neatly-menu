@@ -1,4 +1,7 @@
 import type { CategoryColorKey } from '../domain/categoryColors';
+import type { RichText } from '../domain/richText';
+
+export type { RichText } from '../domain/richText';
 
 /** SPEC section 4. Records hold ids, never other records; colors are stored as keys. */
 
@@ -9,19 +12,6 @@ export interface Category {
   sortOrder: number;
   /** Exactly one category is the Dinner category. */
   isDinner: boolean;
-}
-
-/** One run of text inside a note. Links are plain http(s) URLs. */
-export interface RichSpan {
-  text: string;
-  bold?: boolean;
-  italic?: boolean;
-  href?: string;
-}
-
-/** Item notes: paragraphs and bullets. Stored as data, never as HTML. */
-export interface RichText {
-  blocks: { type: 'paragraph' | 'bullet'; spans: RichSpan[] }[];
 }
 
 export interface Item {

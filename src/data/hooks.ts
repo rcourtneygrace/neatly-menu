@@ -1,0 +1,82 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { currentWeekKey } from '../domain/week';
+import { db } from './db';
+import type { Category, Ingredient, Item, NightNote, WeeklyPick } from './types';
+
+/** Key of the current week, following the reset day and time in Settings. */
+export function useCurrentWeek(): string | undefined {
+  return useLiveQuery(async () => {
+    const s = await db.settings.get('app');
+    return s ? currentWeekKey(new Date(), s.resetWeekday, s.resetTime) : undefined;
+  });
+}
+
+export function useCategories(): Category[] | undefined {
+  return useLiveQuery(() => db.categories.orderBy('sortOrder').toArray());
+}
+
+export function useCategory(id: string | undefined): Category | null | undefined {
+  return useLiveQuery(async () => (id ? ((await db.categories.get(id)) ?? null) : null), [id]);
+}
+
+export interface Catalog {
+  categories: Category[];
+  /** Meal Plan items (one-offs left out), by category id, sorted by name. */
+  itemsByCategory: Map<string, Item[]>;
+  /** This week's picks by item id. */
+  picksByItem: Map<string, WeeklyPick>;
+  /** This week's picks per category (one-offs included). */
+  pickedByCategory: Map<string, WeeklyPick[]>;
+  /** Every item by id, one-offs included. */
+  itemsById: Map<string, Item>;
+  notes: NightNote[];
+  week: string;
+}
+
+const byName = (a: Item, b: Item) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+
+/** Everything Meal Plan needs, live. */
+export function useCatalog(): Catalog | undefined {
+  return useLiveQuery(async () => {
+    const s = await db.settings.get('app');
+    if (!s) return undefined;
+    const week = currentWeekKey(new Date(), s.resetWeekday, s.resetTime);
+    const [categories, items, picks, notes] = await Promise.all([
+      db.categories.orderBy('sortOrder').toArray(),
+      db.items.toArray(),
+      db.picks.where('weekStart').equals(week).toArray(),
+      db.nightNotes.where('weekStart').equals(week).toArray(),
+    ]);
+    const itemsByCategory = new Map<string, Item[]>(categories.map((c) => [c.id, []]));
+    for (const item of items) if (!item.isOneOff) itemsByCategory.get(item.categoryId)?.push(item);
+    for (const list of itemsByCategory.values()) list.sort(byName);
+    const itemsById = new Map(items.map((i) => [i.id, i]));
+    const pickedByCategory = new Map<string, WeeklyPick[]>(categories.map((c) => [c.id, []]));
+    for (const p of picks) {
+      const item = itemsById.get(p.itemId);
+      if (item) pickedByCategory.get(item.categoryId)?.push(p);
+    }
+    return {
+      categories,
+      itemsByCategory,
+      picksByItem: new Map(picks.map((p) => [p.itemId, p])),
+      pickedByCategory,
+      itemsById,
+      notes,
+      week,
+    };
+  });
+}
+
+export function useItem(id: string | undefined): { item: Item; ingredients: Ingredient[]; category?: Category } | null | undefined {
+  return useLiveQuery(async () => {
+    if (!id) return null;
+    const item = await db.items.get(id);
+    if (!item) return null;
+    const [ingredients, category] = await Promise.all([
+      db.ingredients.where('[itemId+sortOrder]').between([id, -Infinity], [id, Infinity]).toArray(),
+      db.categories.get(item.categoryId),
+    ]);
+    return { item, ingredients, category };
+  }, [id]);
+}

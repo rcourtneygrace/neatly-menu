@@ -1,0 +1,158 @@
+import { useState } from 'react';
+import { Navigate, useParams } from 'react-router-dom';
+import { db } from '../../data/db';
+import { useCatalog } from '../../data/hooks';
+import { useSettings } from '../../data/settings';
+import type { Item } from '../../data/types';
+import { addPick, removePick } from '../../data/week';
+import { categoryClass } from '../../domain/categoryColors';
+import { Icon } from '../../ui';
+import { PushHeader, SectionLabel } from '../../ui/controls';
+import { useUndo } from '../../ui/undoContext';
+import { ItemFormSheet } from '../items/ItemFormSheet';
+import { NotesSheet } from '../items/NotesSheet';
+import { NightPickerSheet } from './NightPickerSheet';
+import './category-screen.css';
+
+type SheetState = { kind: 'new' } | { kind: 'edit'; itemId: string } | { kind: 'notes'; itemId: string } | { kind: 'night'; item: Item } | null;
+
+/** Category screen (SPEC 5.8): what's on This Week, and the rest to add. */
+export function CategoryScreen() {
+  const { id } = useParams();
+  const catalog = useCatalog();
+  const settings = useSettings();
+  const undo = useUndo();
+  const [sheet, setSheet] = useState<SheetState>(null);
+  // Items added from this screen stay in the list (with a check) until you leave.
+  const [justAdded, setJustAdded] = useState<Set<string>>(new Set());
+
+  if (!catalog || !settings) return <main className="screen" />;
+  const category = catalog.categories.find((c) => c.id === id);
+  if (!category) return <Navigate to="/meal-plan" replace />;
+
+  const usesNights = category.isDinner && settings.weeklyDinnerPlanner;
+  const items = catalog.itemsByCategory.get(category.id) ?? [];
+  const picks = catalog.pickedByCategory.get(category.id) ?? [];
+  const pickedItems = picks
+    .map((p) => ({ pick: p, item: catalog.itemsById.get(p.itemId)! }))
+    .filter((x) => x.item)
+    .sort((a, b) => (a.pick.night ?? 9) - (b.pick.night ?? 9) || a.pick.addedAt - b.pick.addedAt);
+  const toAdd = items.filter((i) => !catalog.picksByItem.has(i.id) || justAdded.has(i.id));
+  const week = catalog.week;
+
+  async function toggle(item: Item) {
+    if (catalog!.picksByItem.has(item.id)) {
+      await undo.run(`Removed ${item.name} from This Week`, () => removePick(week, item.id));
+      return;
+    }
+    if (usesNights) {
+      setSheet({ kind: 'night', item });
+      return;
+    }
+    await addPick(week, item.id);
+    setJustAdded((s) => new Set(s).add(item.id));
+  }
+
+  async function clearAll() {
+    await undo.run(`Cleared ${category!.name} from This Week`, async () => {
+      await db.picks.bulkDelete(picks.map((p) => p.id));
+    });
+  }
+
+  return (
+    <main className="screen category-screen">
+      <PushHeader
+        backTo="/meal-plan"
+        backLabel="Meal Plan"
+        title={category.name}
+        stripe={category.colorKey}
+        subtitle={`${items.length} to choose from · ${picks.length} this week`}
+      />
+
+      <div className="category-screen__content">
+        {pickedItems.length > 0 && (
+          <section className={`on-week ${categoryClass(category.colorKey)}`} aria-label="On This Week">
+            <div className="on-week__head">
+              <h2 className="t-label-section">On This Week</h2>
+              <button type="button" className="text-button t-caption-strong" onClick={clearAll}>
+                Clear
+              </button>
+            </div>
+            <div className="on-week__chips">
+              {pickedItems.map(({ item }) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="chip t-caption"
+                  aria-label={`Remove ${item.name} from This Week`}
+                  onClick={() => undo.run(`Removed ${item.name} from This Week`, () => removePick(week, item.id))}
+                >
+                  <span className="chip__name">{item.name}</span>
+                  <Icon name="x" size={14} />
+                </button>
+              ))}
+            </div>
+            <p className="on-week__hint t-footer">Tap a meal to take it off this week.</p>
+          </section>
+        )}
+
+        <section className="add-list">
+          <SectionLabel>Add to this week</SectionLabel>
+          {toAdd.length > 0 ? (
+            <ul className="add-rows">
+              {toAdd.map((item) => {
+                const added = catalog.picksByItem.has(item.id);
+                return (
+                  <li key={item.id} className="add-row">
+                    <button
+                      type="button"
+                      className={`add-row__toggle${added ? ' add-row__toggle--added' : ''}`}
+                      aria-label={added ? `Remove ${item.name} from This Week` : `Add ${item.name} to This Week`}
+                      onClick={() => toggle(item)}
+                    >
+                      <span className="add-row__circle">
+                        <Icon name={added ? 'check' : 'plus'} size={14} />
+                      </span>
+                    </button>
+                    <button type="button" className="add-row__name t-body-item" onClick={() => setSheet({ kind: 'notes', itemId: item.id })}>
+                      {item.name}
+                    </button>
+                    <button
+                      type="button"
+                      className="add-row__edit"
+                      aria-label={`Edit ${item.name}`}
+                      onClick={() => setSheet({ kind: 'edit', itemId: item.id })}
+                    >
+                      <Icon name="pencil" size={19} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : items.length > 0 ? (
+            <p className="add-list__empty t-caption">Everything’s on This Week! Add something new or check your list.</p>
+          ) : (
+            <p className="add-list__empty t-caption">Nothing here yet. Tap + to add your first {category.name.toLowerCase()} idea.</p>
+          )}
+        </section>
+      </div>
+
+      <button type="button" className="fab" aria-label="New item" onClick={() => setSheet({ kind: 'new' })}>
+        <Icon name="plus" size={26} />
+      </button>
+
+      {sheet?.kind === 'new' && <ItemFormSheet defaultCategoryId={category.id} onClose={() => setSheet(null)} />}
+      {sheet?.kind === 'edit' && <ItemFormSheet itemId={sheet.itemId} onClose={() => setSheet(null)} />}
+      {sheet?.kind === 'notes' && (
+        <NotesSheet itemId={sheet.itemId} onClose={() => setSheet(null)} onEdit={() => setSheet({ kind: 'edit', itemId: sheet.itemId })} />
+      )}
+      {sheet?.kind === 'night' && (
+        <NightPickerSheet
+          item={sheet.item}
+          onClose={() => setSheet(null)}
+          onPicked={() => setJustAdded((s) => new Set(s).add(sheet.item.id))}
+        />
+      )}
+    </main>
+  );
+}
