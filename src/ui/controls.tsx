@@ -213,3 +213,22 @@ export function DangerButton({ children, onClick, disabled }: { children: ReactN
     </button>
   );
 }
+
+/** Search field ("Search your dinners"). */
+export function SearchField({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  return (
+    <label className="search-field">
+      <Icon name="search" size={18} />
+      <input
+        className="search-field__input t-input"
+        type="search"
+        value={value}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        autoComplete="off"
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
+  );
+}
+

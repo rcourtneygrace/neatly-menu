@@ -1,0 +1,19 @@
+.swipe-row {
+  position: relative;
+  overflow: hidden;
+}
+.swipe-row__action {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 88px;
+  background: var(--danger-text);
+  color: #fff;
+}
+.swipe-row__content {
+  position: relative;
+  background: inherit;
+  touch-action: pan-y;
+}
+.swipe-row__content--settle {
+  transition: transform 220ms var(--ease);
+}

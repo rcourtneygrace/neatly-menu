@@ -80,3 +80,19 @@ export function useItem(id: string | undefined): { item: Item; ingredients: Ingr
     return { item, ingredients, category };
   }, [id]);
 }
+
+/** Everything This Week needs, live. */
+export function useWeekData() {
+  return useLiveQuery(async () => {
+    const settings = await db.settings.get('app');
+    if (!settings) return undefined;
+    const week = currentWeekKey(new Date(), settings.resetWeekday, settings.resetTime);
+    const [categories, picks, notes] = await Promise.all([
+      db.categories.orderBy('sortOrder').toArray(),
+      db.picks.where('weekStart').equals(week).toArray(),
+      db.nightNotes.where('weekStart').equals(week).toArray(),
+    ]);
+    const items = (await db.items.bulkGet(picks.map((p) => p.itemId))).filter((i): i is Item => !!i);
+    return { settings, week, categories, picks, notes, items };
+  });
+}

@@ -1,0 +1,100 @@
+.tw-sheet {
+  display: grid;
+  gap: 16px;
+}
+.tw-sheet__buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.tw-sheet__help {
+  color: var(--text-secondary);
+}
+.tw-sheet__empty {
+  color: var(--text-secondary);
+  padding: 8px 4px;
+}
+.tw-sheet__remove {
+  justify-self: start;
+  color: var(--danger-text);
+}
+
+/* Pick list (Night sheet, Add to ‹Category›) */
+.pick-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--border-divider);
+}
+.pick-list__row {
+  width: 100%;
+  min-height: var(--row-min);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+}
+.pick-list__row:active {
+  background: var(--accent-soft);
+}
+.pick-list__name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 12px 0;
+}
+.pick-list__row--muted {
+  color: var(--text-checked);
+}
+.pick-list__meta {
+  color: var(--text-secondary);
+}
+.pick-list .icon {
+  color: var(--accent-text);
+}
+
+/* Quick picks */
+.quick-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quick-pick {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.quick-pick[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* Save to my Meal Plan switch row */
+.keep-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  color: var(--accent-text);
+}
+.keep-row__text {
+  flex: 1 1 0;
+  display: grid;
+  gap: 2px;
+  color: var(--text-primary);
+}
+.keep-row__help {
+  color: var(--text-secondary);
+}

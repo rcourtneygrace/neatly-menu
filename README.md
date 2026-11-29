@@ -33,7 +33,7 @@ src/assets/icons Figma Components → Icon/* as SVG
 1. Project and design system ✅
 2. Data model and seed ✅
 3. Meal Plan and items ✅
-4. This Week
+4. This Week ✅
 5. Shopping List
 6. Ingredients input (+ recipe Worker)
 7. Reset, reminder, settings
@@ -61,4 +61,7 @@ src/assets/icons Figma Components → Icon/* as SVG
 - Notes editor uses the browser's editing commands; pasted text comes in as plain text. Links are added with a small field under the toolbar. Only http(s) links are kept.
 - Ingredients field: Paste a list, Get from recipe and drag-to-reorder come in M6 (buttons hidden until then).
 - New category tiles pick the first color not used yet.
+- This Week: Dinner card eyebrow uses Figma's "This week's plan" (SPEC said "MAIN MEAL"). Only categories with picks are shown.
+- Add to ‹Category›: changes apply as you tap; Cancel puts This Week back as it was when the sheet opened.
+- Swipe actions also exist as screen-reader buttons. The Weekly dinner planner switch was added to Settings early (rest of Settings in M7).
 - App icon is a placeholder (blue calendar check) until a real one exists.

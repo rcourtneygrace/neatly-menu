@@ -2,6 +2,7 @@ import { createHashRouter, Navigate, Outlet, RouterProvider } from 'react-router
 import { TabBar } from './ui';
 import { UndoProvider } from './ui/undo';
 import { PlaceholderScreen } from './features/placeholder';
+import { ThisWeekScreen } from './features/this-week/ThisWeekScreen';
 import { MealPlanScreen } from './features/meal-plan/MealPlanScreen';
 import { CategoryScreen } from './features/meal-plan/CategoryScreen';
 import { ReorderScreen } from './features/meal-plan/ReorderScreen';
@@ -25,7 +26,7 @@ const router = createHashRouter([
     element: <TabLayout />,
     children: [
       { path: '/', element: <Navigate to="/this-week" replace /> },
-      { path: '/this-week', element: <PlaceholderScreen title="This Week" /> },
+      { path: '/this-week', element: <ThisWeekScreen /> },
       { path: '/shopping', element: <PlaceholderScreen title="Shopping List" /> },
       { path: '/meal-plan', element: <MealPlanScreen /> },
       { path: '/meal-plan/reorder', element: <ReorderScreen /> },

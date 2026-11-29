@@ -7,7 +7,7 @@ import { loadSampleData } from './sampleData';
 import { ensureSeeded } from './seed';
 import { getCurrentWeek, updateSettings } from './settings';
 import { resetDb, snapshot } from './testUtils';
-import { addPick, clearNight, removePick, setNight, setNightNote } from './week';
+import { addPick, clearNight, clearWeek, removePick, saveToMealPlan, setNight, setNightNote } from './week';
 
 const W = '2026-11-29T00:00';
 
@@ -145,5 +145,35 @@ describe('sample data', () => {
     expect((await db.nightNotes.toArray()).map((n) => `${n.night}:${n.text}`)).toEqual(['5:Birthday dinner out']);
     expect(picks.filter((p) => p.night === undefined)).toHaveLength(5);
     expect([...names.values()].filter((i) => i.isOneOff).map((i) => i.name)).toEqual(['Spinach Lasagna']);
+  });
+});
+
+describe('Clear Now and one-offs', () => {
+  it('clears picks, notes and unsaved one-offs; keeps Meal Plan items and other weeks', async () => {
+    const dinner = (await db.categories.filter((c) => c.isDinner).first())!.id;
+    const tacos = await createItem({ name: 'Chicken Tacos', categoryId: dinner });
+    const lasagna = await createItem({ name: 'Spinach Lasagna', categoryId: dinner, isOneOff: true, ingredients: ['Ricotta'] });
+    await setNight(W, 0, tacos.id);
+    await setNight(W, 4, lasagna.id);
+    await setNightNote(W, 5, 'Birthday dinner out');
+    await addPick('2026-12-06T00:00', tacos.id);
+
+    await clearWeek(W);
+
+    expect(await db.picks.where('weekStart').equals(W).count()).toBe(0);
+    expect(await db.nightNotes.count()).toBe(0);
+    expect(await db.items.get(lasagna.id)).toBeUndefined();
+    expect(await db.ingredients.where('itemId').equals(lasagna.id).count()).toBe(0);
+    expect(await db.items.get(tacos.id)).toBeDefined();
+    expect(await db.picks.count()).toBe(1); // next week's pick stays
+  });
+
+  it('a one-off saved to the Meal Plan survives Clear Now', async () => {
+    const dinner = (await db.categories.filter((c) => c.isDinner).first())!.id;
+    const lasagna = await createItem({ name: 'Spinach Lasagna', categoryId: dinner, isOneOff: true });
+    await setNight(W, 4, lasagna.id);
+    await saveToMealPlan(lasagna.id);
+    await clearWeek(W);
+    expect((await db.items.get(lasagna.id))!.isOneOff).toBe(false);
   });
 });

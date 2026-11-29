@@ -4,6 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
 import { useCategories } from '../../data/hooks';
 import { loadSampleData } from '../../data/sampleData';
+import { updateSettings, useSettings } from '../../data/settings';
+import { Switch } from '../../ui/Switch';
 import { categoryClass } from '../../domain/categoryColors';
 import { Icon, ScreenHeader } from '../../ui';
 import './settings.css';
@@ -11,10 +13,32 @@ import './settings.css';
 /** Settings tab (SPEC 5.10). Appearance, Dinner, Weekly Reset and Reminder come in M7. */
 export function SettingsScreen() {
   const categories = useCategories();
+  const settings = useSettings();
+  const dinnerName = categories?.find((c) => c.isDinner)?.name ?? 'Dinner';
   return (
     <main className="screen settings">
       <ScreenHeader title="Settings" />
       <div className="settings__body">
+        <section className="settings-section">
+          <h2 className="settings-section__label t-label-section">{dinnerName}</h2>
+          <div className="settings-group">
+            <div className="settings-row settings-row--tall">
+              <span className="settings-row__text">
+                <span className="t-body-item">Weekly dinner planner</span>
+                <span className="t-footer settings-row__help">Plan dinner night by night, Sunday to Saturday.</span>
+              </span>
+              <Switch
+                checked={settings?.weeklyDinnerPlanner ?? true}
+                label="Weekly dinner planner"
+                onChange={(on) => updateSettings({ weeklyDinnerPlanner: on })}
+              />
+            </div>
+          </div>
+          <p className="settings-section__footer t-footer">
+            On: {dinnerName} shows all 7 nights at the top of This Week and is pinned first on Meal Plan. Off: {dinnerName} works
+            like any other category.
+          </p>
+        </section>
         <section className="settings-section">
           <h2 className="settings-section__label t-label-section">Categories</h2>
           <div className="settings-group">

@@ -210,3 +210,54 @@
   background: var(--bg-surface);
   color: var(--text-secondary);
 }
+
+/* Search field */
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-input);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+.search-field__input {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--text-primary);
+  padding: 10px 0;
+}
+.search-field__input::placeholder {
+  color: var(--text-secondary);
+}
+.search-field:focus-within {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+/* One-off tag */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* Soft wide button (Add a one-off, Write a note, Save to my Meal Plan) */
+.soft-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-input);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}

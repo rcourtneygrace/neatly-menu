@@ -32,7 +32,9 @@ export type IconName =
   | 'trash'
   | 'basket'
   | 'minus'
-  | 'clipboard';
+  | 'clipboard'
+  | 'bookmark-plus'
+  | 'search';
 
 interface IconProps {
   name: IconName;

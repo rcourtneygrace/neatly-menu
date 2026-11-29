@@ -1,0 +1,31 @@
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 51px;
+  height: 31px;
+  border-radius: 16px;
+  background: var(--control-off);
+  transition: background-color 200ms var(--ease);
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  inset: -7px -2px;
+}
+.switch[aria-checked='true'] {
+  background: var(--accent-fill);
+}
+.switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+  transition: transform 200ms var(--ease);
+}
+.switch[aria-checked='true'] .switch__thumb {
+  transform: translateX(20px);
+}

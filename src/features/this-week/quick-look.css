@@ -1,0 +1,130 @@
+.quick-look-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(env(safe-area-inset-top), 20px) 20px max(env(safe-area-inset-bottom), 20px);
+}
+.quick-look-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  animation: ql-fade 180ms ease-out;
+}
+.quick-look {
+  position: relative;
+  width: min(100%, 420px);
+  max-height: 100%;
+  overflow-y: auto;
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--r-dinner);
+  border: 1px solid var(--border-divider);
+  background: var(--bg-page);
+  box-shadow: 0 20px 50px rgb(15 23 41 / 0.25);
+  outline: none;
+  animation: ql-in 200ms var(--ease);
+}
+.quick-look__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.quick-look__titles {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.quick-look__eyebrow {
+  color: var(--cat-accent, var(--accent-text));
+}
+.quick-look__tag {
+  margin-top: 4px;
+}
+.quick-look__close {
+  width: var(--tap);
+  height: var(--tap);
+  margin: -8px -8px 0 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.quick-look__close-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.quick-look__body {
+  display: grid;
+  gap: 4px;
+  color: var(--text-primary);
+}
+.quick-look__ingredients {
+  margin: 0;
+  padding-left: 24px;
+}
+.quick-look__muted {
+  color: var(--text-secondary);
+}
+.quick-look__center {
+  text-align: center;
+}
+.quick-look__actions {
+  display: grid;
+  gap: 10px;
+}
+.quick-look__save {
+  min-height: 52px;
+  border-radius: 14px;
+}
+.quick-look__saved {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  color: var(--accent-text);
+}
+.quick-look__night {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+}
+.quick-look__clear {
+  color: var(--danger-text);
+}
+.quick-look__done {
+  min-height: 52px;
+  border-radius: 14px;
+  background: var(--border-divider);
+  color: var(--text-primary);
+}
+@keyframes ql-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ql-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-look {
+    animation-name: ql-fade;
+  }
+}

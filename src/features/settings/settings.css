@@ -26,6 +26,21 @@
   color: var(--text-primary);
   text-decoration: none;
 }
+.settings-row--tall {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.settings-row__text {
+  display: grid;
+  gap: 2px;
+}
+.settings-row__help,
+.settings-section__footer {
+  color: var(--text-secondary);
+}
+.settings-section__footer {
+  padding: 0 4px;
+}
 .settings-row__value {
   display: inline-flex;
   align-items: center;
