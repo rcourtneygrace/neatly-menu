@@ -35,9 +35,19 @@ src/assets/icons Figma Components → Icon/* as SVG
 3. Meal Plan and items ✅
 4. This Week ✅
 5. Shopping List ✅
-6. Ingredients input (+ recipe Worker)
+6. Ingredients input (+ recipe Worker) ✅ (Worker needs one deploy, see below)
 7. Reset, reminder, settings
 8. Polish
+
+## Recipe Worker (Get from recipe)
+
+`recipe-worker/` is a tiny Cloudflare Worker: `GET /?url=<recipe page>` returns the page's HTML so the app can read its
+JSON-LD ingredient list (browsers can't read other sites directly). It only answers the app's own origins
+(rcourtneygrace.github.io and local dev), refuses private addresses, 10 s timeout, 5 MB cap, stores nothing.
+
+- Deploy: `cd recipe-worker && npx wrangler@4 deploy` → https://neatly-menu-recipe.neatly-household.workers.dev
+- Local testing: `npx wrangler@4 dev --port 8787` in `recipe-worker/`, and `VITE_RECIPE_WORKER_URL=http://localhost:8787` in `.env.local`.
+- Some sites (e.g. Budget Bytes) block automated requests; the app then says it couldn't find a list and offers Paste a list.
 
 ## Decisions
 
@@ -59,7 +69,7 @@ src/assets/icons Figma Components → Icon/* as SVG
 - Night picker (Meal Plan › Dinner + with the planner on; not in Figma): "Which night?" sheet with 7 chips in a 4-column grid; taken nights show their dinner or note in italics and are replaced, with undo.
 - Delete Category with items opens a second step in the sheet: pick a category to move them to, or delete them too (not drawn in Figma).
 - Notes editor uses the browser's editing commands; pasted text comes in as plain text. Links are added with a small field under the toolbar. Only http(s) links are kept.
-- Ingredients field: Paste a list, Get from recipe and drag-to-reorder come in M6 (buttons hidden until then).
+- Ingredients: a small drag handle on each row (not in Figma) for reordering; screen readers get Move up / Move down buttons. Paste prefills from the clipboard when the browser allows it.
 - New category tiles pick the first color not used yet.
 - This Week: Dinner card eyebrow uses Figma's "This week's plan" (SPEC said "MAIN MEAL"). Only categories with picks are shown.
 - Add to ‹Category›: changes apply as you tap; Cancel puts This Week back as it was when the sheet opened.

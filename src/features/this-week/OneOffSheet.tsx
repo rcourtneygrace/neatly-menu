@@ -93,7 +93,7 @@ export function OneOffSheet({ categoryId, night, onClose }: { categoryId?: strin
           />
         </Field>
         <Field label="Ingredients" note={`(optional)${count ? ` · ${count}` : ''}`}>
-          <IngredientsField rows={rows} onChange={setRows} />
+          <IngredientsField rows={rows} onChange={setRows} recipeUrl={recipeUrl} recipeInputId="oneoff-recipe" />
         </Field>
         <Field label="Notes" note="(optional)">
           <RichTextEditor onChange={setNotes} label="Notes" />

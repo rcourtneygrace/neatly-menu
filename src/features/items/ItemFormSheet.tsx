@@ -116,7 +116,7 @@ function ItemForm({
           </Field>
 
           <Field label="Ingredients" note={`(optional)${ingredientCount ? ` · ${ingredientCount}` : ''}`}>
-            <IngredientsField rows={rows} onChange={setRows} />
+            <IngredientsField rows={rows} onChange={setRows} recipeUrl={recipeUrl} recipeInputId="item-recipe" />
           </Field>
 
           <Field label="Notes" note="(optional)">

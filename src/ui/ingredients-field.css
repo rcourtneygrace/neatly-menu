@@ -38,3 +38,37 @@
   padding-left: 14px;
   color: var(--accent-text);
 }
+.ingredients-field {
+  display: grid;
+  gap: 8px;
+}
+.ingredients-field__buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ingredients-field__help {
+  color: var(--text-secondary);
+}
+.ingredients-field__warn {
+  color: var(--danger-text);
+}
+.ingredients__handle {
+  width: 28px;
+  height: var(--tap);
+  margin-left: -10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--border-strong);
+  touch-action: none;
+  cursor: grab;
+}
+.ingredients__row {
+  position: relative;
+}
+.ingredients__row--dragging {
+  z-index: 2;
+  box-shadow: 0 8px 20px rgb(15 23 41 / 0.18);
+}

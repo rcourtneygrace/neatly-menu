@@ -1,0 +1,71 @@
+.import {
+  display: grid;
+  gap: 18px;
+}
+.import__field {
+  display: grid;
+  gap: 8px;
+}
+.import__label {
+  color: var(--text-secondary);
+  margin: 0;
+}
+.import__text {
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  border: 0;
+  border-radius: var(--r-group);
+  padding: 14px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  outline: none;
+}
+.import__text:focus {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+.import__preview {
+  display: grid;
+  gap: 8px;
+}
+.import__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: var(--r-group);
+  overflow: hidden;
+  background: var(--border-divider);
+}
+.import__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 16px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.import__line .icon {
+  color: var(--accent-text);
+}
+.import__help,
+.import__status {
+  color: var(--text-secondary);
+}
+.import__failed {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 16px;
+  border-radius: var(--r-group);
+  background: var(--bg-surface);
+}
+.import .primary-button {
+  min-height: 52px;
+  border-radius: 14px;
+}
