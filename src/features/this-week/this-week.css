@@ -240,18 +240,6 @@
   background: var(--accent-soft);
 }
 
-/* Show notes: white box under the row */
-.row-notes {
-  margin: 0 12px 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--bg-raised);
-  color: var(--text-primary);
-  border: 1px solid var(--border-divider);
-}
-.row .row-notes {
-  margin-top: 0;
-}
 .row {
   background: var(--bg-surface);
 }

@@ -189,7 +189,7 @@ export function ColorPicker({ value, onChange }: { value: CategoryColorKey; onCh
 /** Tinted header bar for a category (Edit Category preview, This Week groups). */
 export function CategoryHeaderPreview({ name, colorKey, mode }: { name: string; colorKey: CategoryColorKey; mode: 'light' | 'dark' }) {
   return (
-    <div className={`cat-preview ${categoryClass(colorKey)}`} style={{ colorScheme: mode }}>
+    <div className={`cat-preview theme-${mode} ${categoryClass(colorKey)}`}>
       <span className="cat-preview__name t-heading-group">{name || 'Category'}</span>
       <span className="cat-preview__mode t-caption-strong">{mode === 'light' ? 'Light mode' : 'Dark mode'}</span>
     </div>

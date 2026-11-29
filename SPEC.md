@@ -103,7 +103,6 @@ reminderEnabled: boolean                  // default false
 reminderWeekday: number                   // default: day before resetWeekday
 reminderTime: string                      // default "09:00"
 lastReminderShownAt?: number
-showNotesOnThisWeek: boolean              // default false
 hideCheckedOnShoppingList: boolean        // default false
 ```
 
@@ -121,7 +120,7 @@ Screen names match the Figma frames. "Sheet" = bottom sheet with grabber; dismis
 
 ### 5.1 This Week (tab 1)
 
-**Header (fixed while the list scrolls):** centered wordmark "NEATLY. MENU" · title "This Week" · **Show notes / Hide notes** pill (right) · subtitle "Resets Sunday" (uses the reset weekday name) · **Clear Now** text button (right).
+**Header (fixed while the list scrolls):** centered wordmark "NEATLY. MENU" · title "This Week" · subtitle "Resets Sunday" (uses the reset weekday name) · **Clear Now** text button (right).
 
 **Body scrolls as one page.** Category groups never scroll on their own and are never clipped.
 
@@ -145,7 +144,7 @@ Screen names match the Figma frames. "Sheet" = bottom sheet with grabber; dismis
 - **Swipe left on a filled night** → "Clear" action. Clears the night (the pick is removed from This Week, or the note deleted). Show the undo banner.
 
 #### 5.1.2 Show notes
-When on, each item that has notes shows them expanded in a white box under its row (rich text preserved). Persist the choice.
+Removed (owner decision 2026-11-29). Notes are seen in Quick-look.
 
 #### 5.1.3 Other category groups
 Group = rounded card. Header bar in the category's tint with name (19 pt bold), count, and **+ Add** pill. Rows: item name (and "One-off" tag if applicable). Tap row → Quick-look. Swipe left → Remove from This Week (undo banner). **+ Add** → **Add to ‹Category› sheet** (5.4).

@@ -1,16 +1,12 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useWeekData } from '../../data/hooks';
-import { updateSettings } from '../../data/settings';
 import type { Category, Item, WeeklyPick } from '../../data/types';
 import { clearWeek, clearNight, removePick } from '../../data/week';
 import { categoryClass } from '../../domain/categoryColors';
-import { isRichTextEmpty } from '../../domain/richText';
 import { buildThisWeek, type NightSlot } from '../../domain/thisWeek';
 import { nightDate } from '../../domain/week';
 import { Icon, Wordmark } from '../../ui';
-import { Pill } from '../../ui/controls';
-import { RichTextView } from '../../ui/RichText';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { useUndo } from '../../ui/undoContext';
 import { nightLabels, weekdayName } from '../meal-plan/nights';
@@ -51,7 +47,6 @@ export function ThisWeekScreen() {
     notes: data.notes,
     planner: settings.weeklyDinnerPlanner,
   });
-  const showNotes = settings.showNotesOnThisWeek;
   const resetDay = weekdayName(settings.resetWeekday);
 
   const remove = (item: Item) => undo.run(`Removed ${item.name}`, () => removePick(week, item.id));
@@ -62,9 +57,6 @@ export function ThisWeekScreen() {
         <Wordmark />
         <div className="this-week__title-row">
           <h1 className="t-title-screen">This Week</h1>
-          <Pill icon="notes" pressed={showNotes} onClick={() => updateSettings({ showNotesOnThisWeek: !showNotes })}>
-            {showNotes ? 'Hide notes' : 'Show notes'}
-          </Pill>
         </div>
         <div className="this-week__subtitle-row">
           <p className="t-caption this-week__subtitle">Resets {resetDay}</p>
@@ -95,7 +87,6 @@ export function ThisWeekScreen() {
                   key={slot.night}
                   slot={slot}
                   week={week}
-                  showNotes={showNotes}
                   onOpen={() => setOverlay({ kind: 'night', night: slot.night })}
                   onLook={(itemId) => setOverlay({ kind: 'look', itemId, night: slot.night })}
                   onNote={() => setOverlay({ kind: 'note', night: slot.night })}
@@ -115,8 +106,7 @@ export function ThisWeekScreen() {
                       key={pick.id}
                       item={item}
                       pick={pick}
-                      showNotes={showNotes}
-                      onLook={() => setOverlay({ kind: 'look', itemId: item.id })}
+                          onLook={() => setOverlay({ kind: 'look', itemId: item.id })}
                       onRemove={() => remove(item)}
                     />
                   ))}
@@ -138,7 +128,6 @@ export function ThisWeekScreen() {
             key={group.category.id}
             category={group.category}
             rows={group.rows}
-            showNotes={showNotes}
             onAdd={() => setOverlay({ kind: 'add', categoryId: group.category.id })}
             onLook={(itemId) => setOverlay({ kind: 'look', itemId })}
             onRemove={remove}
@@ -186,15 +175,6 @@ export function ThisWeekScreen() {
   );
 }
 
-function ItemNotes({ item }: { item: Item }) {
-  if (isRichTextEmpty(item.notes)) return null;
-  return (
-    <div className="row-notes">
-      <RichTextView value={item.notes!} />
-    </div>
-  );
-}
-
 function OneOffTag() {
   return <span className="tag t-tag">One-off</span>;
 }
@@ -202,7 +182,6 @@ function OneOffTag() {
 function NightRow({
   slot,
   week,
-  showNotes,
   onOpen,
   onLook,
   onNote,
@@ -210,7 +189,6 @@ function NightRow({
 }: {
   slot: NightSlot<Item, WeeklyPick, { id: string; night: number; text: string }>;
   week: string;
-  showNotes: boolean;
   onOpen: () => void;
   onLook: (itemId: string) => void;
   onNote: () => void;
@@ -263,7 +241,6 @@ function NightRow({
           )}
         </button>
       </SwipeRow>
-      {showNotes && slot.kind === 'dish' && <ItemNotes item={slot.item} />}
     </li>
   );
 }
@@ -271,13 +248,11 @@ function NightRow({
 function PlanRow({
   item,
   pick,
-  showNotes,
   onLook,
   onRemove,
 }: {
   item: Item;
   pick: WeeklyPick;
-  showNotes: boolean;
   onLook: () => void;
   onRemove: () => void;
 }) {
@@ -289,7 +264,6 @@ function PlanRow({
           {item.isOneOff && <OneOffTag />}
         </button>
       </SwipeRow>
-      {showNotes && <ItemNotes item={item} />}
     </li>
   );
 }
@@ -297,14 +271,12 @@ function PlanRow({
 function CategoryGroup({
   category,
   rows,
-  showNotes,
   onAdd,
   onLook,
   onRemove,
 }: {
   category: Category;
   rows: { item: Item; pick: WeeklyPick }[];
-  showNotes: boolean;
   onAdd: () => void;
   onLook: (itemId: string) => void;
   onRemove: (item: Item) => void;
@@ -325,7 +297,6 @@ function CategoryGroup({
             key={pick.id}
             item={item}
             pick={pick}
-            showNotes={showNotes}
             onLook={() => onLook(item.id)}
             onRemove={() => onRemove(item)}
           />

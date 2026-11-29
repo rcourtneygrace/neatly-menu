@@ -52,7 +52,7 @@ JSON-LD ingredient list (browsers can't read other sites directly). It only answ
 ## Decisions
 
 - Built as a PWA instead of the SwiftUI app the original spec described (owner's choice, 2026-11-29). SPEC.md and CLAUDE.md were updated to match.
-- Light/dark colors use CSS `light-dark()` driven by `color-scheme`, so each color is defined once. Needs iOS 17.5+ Safari.
+- Light/dark colors: light by default, dark under `prefers-color-scheme: dark` unless `<html data-theme="light">`, and always with `data-theme="dark"`. (An earlier `light-dark()` version didn't switch on iPhone Safari.) `.theme-light` / `.theme-dark` force one mode for previews.
 - Category colors: `.cat--<key>` sets `--cat-bg`, `--cat-header`, `--cat-accent`, `--cat-name`, `--cat-swatch`; records store only the key.
 - Footer captions (13 pt in SPEC 9.3) use a 13/18 line height; Figma gives no separate line height.
 - Wordmark uses the system font at weight 860 (SF Pro Heavy on Apple devices).
@@ -79,4 +79,6 @@ JSON-LD ingredient list (browsers can't read other sites directly). It only answ
 - Changing the reset day/time moves This Week's plan to the new week; dinners keep their calendar dates (a date outside the new week keeps the dinner under "No night yet"; a note there is dropped). The change shows an Undo banner. The reminder day follows the reset day while it is on its default (the day before).
 - Reminder is an in-app banner above the tab bar (Open Meal Plan / ✕), once per week after the reminder day and time. Turning it on counts from that moment.
 - Settings pickers are the phone's own pickers laid invisibly over each row.
+- This Week has no Show notes button (owner decision); notes are in Quick-look.
+- Settings › Developer also has Clear everything (keeps Dinner and settings; undoable).
 - App icon is a placeholder (blue calendar check) until a real one exists.

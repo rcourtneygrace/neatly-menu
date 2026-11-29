@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../data/db';
 import { useCategories } from '../../data/hooks';
 import { changeResetSchedule } from '../../data/reset';
-import { loadSampleData } from '../../data/sampleData';
+import { clearAllData, loadSampleData } from '../../data/sampleData';
 import { updateSettings, useSettings } from '../../data/settings';
 import type { Appearance } from '../../data/types';
 import { categoryClass } from '../../domain/categoryColors';
@@ -175,23 +175,25 @@ export function SettingsScreen() {
   );
 }
 
-/** Temporary while building (removed in M8): sample data and the Style Guide. */
+/** Temporary while building (removed in M8): sample data, a fresh start, and the Style Guide. */
 function DeveloperSection() {
   const counts = useLiveQuery(async () => ({
     categories: await db.categories.count(),
     items: await db.items.count(),
     picks: await db.picks.count(),
   }));
-  const [confirming, setConfirming] = useState(false);
+  const undo = useUndo();
+  const [confirming, setConfirming] = useState<'sample' | 'clear' | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function load() {
+  async function run() {
     setBusy(true);
     try {
-      await loadSampleData();
+      if (confirming === 'sample') await undo.run('Loaded the sample meals', loadSampleData);
+      else await undo.run('Cleared everything', clearAllData);
     } finally {
       setBusy(false);
-      setConfirming(false);
+      setConfirming(null);
     }
   }
 
@@ -204,18 +206,32 @@ function DeveloperSection() {
         </p>
         {confirming ? (
           <div className="dev__row">
-            <span className="t-caption">Replace everything with the sample meals?</span>
-            <button type="button" className="dev__button t-caption-strong" onClick={load} disabled={busy}>
-              {busy ? 'Loading…' : 'Replace'}
+            <span className="t-caption">
+              {confirming === 'sample'
+                ? 'Replace everything with the sample meals?'
+                : 'Delete all your meals, categories and this week’s plan? Only Dinner stays. Settings are kept.'}
+            </span>
+            <button
+              type="button"
+              className={`dev__button t-caption-strong${confirming === 'clear' ? ' dev__button--danger' : ''}`}
+              onClick={run}
+              disabled={busy}
+            >
+              {busy ? 'Working…' : confirming === 'sample' ? 'Replace' : 'Clear everything'}
             </button>
-            <button type="button" className="dev__text t-caption-strong" onClick={() => setConfirming(false)}>
+            <button type="button" className="dev__text t-caption-strong" onClick={() => setConfirming(null)}>
               Cancel
             </button>
           </div>
         ) : (
-          <button type="button" className="dev__button t-caption-strong" onClick={() => setConfirming(true)}>
-            Load sample meals
-          </button>
+          <div className="dev__row">
+            <button type="button" className="dev__button t-caption-strong" onClick={() => setConfirming('sample')}>
+              Load sample meals
+            </button>
+            <button type="button" className="dev__button dev__button--danger t-caption-strong" onClick={() => setConfirming('clear')}>
+              Clear everything
+            </button>
+          </div>
         )}
         <Link to="/style-guide" className="dev__text t-caption-strong">
           Style Guide

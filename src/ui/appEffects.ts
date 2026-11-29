@@ -17,11 +17,15 @@ export function useWeeklyReset() {
   }, []);
 }
 
-/** Light / Dark / System (SPEC 5.10): sets color-scheme on <html>, which every color token follows. */
+/**
+ * Light / Dark / System (SPEC 5.10): sets <html data-theme="light|dark">, which tokens.css follows;
+ * System removes it so the phone's dark mode decides.
+ */
 export function useAppearance(appearance: Appearance | undefined) {
   useEffect(() => {
-    const value = appearance === 'light' ? 'light' : appearance === 'dark' ? 'dark' : 'light dark';
-    document.documentElement.style.colorScheme = value;
+    const root = document.documentElement;
+    if (appearance === 'light' || appearance === 'dark') root.dataset.theme = appearance;
+    else delete root.dataset.theme;
     for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
       if (appearance === 'light') meta.content = '#ffffff';
       else if (appearance === 'dark') meta.content = '#0f172a';

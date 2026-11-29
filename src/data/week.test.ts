@@ -177,3 +177,17 @@ describe('Clear Now and one-offs', () => {
     expect((await db.items.get(lasagna.id))!.isOneOff).toBe(false);
   });
 });
+
+describe('clear all (developer)', () => {
+  it('leaves just the Dinner category and keeps settings', async () => {
+    const { clearAllData } = await import('./sampleData');
+    await loadSampleData();
+    await updateSettings({ resetWeekday: 3 });
+    await clearAllData();
+    expect((await db.categories.toArray()).map((c) => [c.name, c.isDinner])).toEqual([['Dinner', true]]);
+    expect(await db.items.count()).toBe(0);
+    expect(await db.picks.count()).toBe(0);
+    expect(await db.nightNotes.count()).toBe(0);
+    expect((await db.settings.get('app'))!.resetWeekday).toBe(3);
+  });
+});

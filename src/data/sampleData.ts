@@ -109,3 +109,11 @@ export async function loadSampleData(): Promise<void> {
   }
   for (const name of ALSO_THIS_WEEK) await addPick(week, itemIds.get(name)!);
 }
+
+/** Developer: empty the Meal Plan and This Week, back to a fresh start (just the Dinner category). Settings stay. */
+export async function clearAllData(): Promise<void> {
+  await db.transaction('rw', [db.categories, db.items, db.ingredients, db.picks, db.nightNotes], async () => {
+    await Promise.all([db.categories.clear(), db.items.clear(), db.ingredients.clear(), db.picks.clear(), db.nightNotes.clear()]);
+  });
+  await ensureSeeded();
+}

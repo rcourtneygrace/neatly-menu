@@ -75,11 +75,11 @@ const ICONS: IconName[] = [
 function Modes({ children }: { children: React.ReactNode }) {
   return (
     <div className="sg__modes">
-      <div className="sg__mode sg__mode--light">
+      <div className="sg__mode theme-light">
         <span className="t-label-section">Light</span>
         {children}
       </div>
-      <div className="sg__mode sg__mode--dark">
+      <div className="sg__mode theme-dark">
         <span className="t-label-section">Dark</span>
         {children}
       </div>

@@ -148,3 +148,7 @@
   font-weight: 600;
   box-shadow: 0 1px 3px rgb(15 23 41 / 0.12);
 }
+.dev__button--danger {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}

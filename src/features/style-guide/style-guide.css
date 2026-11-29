@@ -32,12 +32,7 @@
   gap: 8px;
   align-content: start;
 }
-.sg__mode--light {
-  color-scheme: light;
-}
-.sg__mode--dark {
-  color-scheme: dark;
-}
+
 .sg__token {
   display: flex;
   align-items: center;
