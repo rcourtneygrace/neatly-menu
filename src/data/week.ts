@@ -91,7 +91,7 @@ export async function removePick(weekStart: string, itemId: string): Promise<voi
 
 /**
  * Clear Now (SPEC 5.1.4): removes the week's picks and notes (and with them the Shopping List checks).
- * One-offs are kept; they show under Past one-offs.
+ * One-offs are kept; they live in Meal History.
  */
 export async function clearWeek(weekStart: string): Promise<void> {
   await db.transaction('rw', db.picks, db.nightNotes, async () => {

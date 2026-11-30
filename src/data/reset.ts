@@ -6,7 +6,7 @@ import { getSettings, updateSettings } from './settings';
 /**
  * Weekly reset (SPEC 6.1): runs when the app opens, comes back to the screen, and every minute while open.
  * Deletes picks and notes from earlier weeks and clears checks (they live on the picks). Items are never
- * deleted: one-offs stay out of the Meal Plan and show under Past one-offs. Returns true when it reset.
+ * deleted: one-offs stay out of the Meal Plan and live in Meal History. Returns true when it reset.
  */
 export async function runResetIfDue(now = new Date()): Promise<boolean> {
   const s = await getSettings();
