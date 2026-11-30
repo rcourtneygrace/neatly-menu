@@ -1,18 +1,18 @@
-/* Past one-offs (no Figma frame; built from the category screen's add rows) */
-.past-row {
+/* Meal History (no Figma frame; built from the category screen's add rows) */
+.history-row {
   background: var(--bg-surface);
 }
-.past-row__name {
+.history-row__name {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 2px;
   padding: 8px 0;
 }
-.past-row__meta {
+.history-row__meta {
   color: var(--text-secondary);
 }
-.past-row__save {
+.history-row__save {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -21,13 +21,13 @@
   padding: 0 12px;
   color: var(--accent-text);
 }
-.past-hint {
+.history-hint {
   color: var(--text-secondary);
   padding: 0 4px;
 }
 
 /* Meal Plan link */
-.past-link {
+.history-link {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -38,20 +38,20 @@
   color: var(--text-primary);
   text-decoration: none;
 }
-.past-link__icon {
+.history-link__icon {
   color: var(--accent-text);
   flex-shrink: 0;
 }
-.past-link__text {
+.history-link__text {
   flex: 1 1 0;
   min-width: 0;
   display: grid;
   gap: 2px;
 }
-.past-link__sub {
+.history-link__sub {
   color: var(--text-secondary);
 }
-.past-link__chevron {
+.history-link__chevron {
   color: var(--text-secondary);
   flex-shrink: 0;
 }

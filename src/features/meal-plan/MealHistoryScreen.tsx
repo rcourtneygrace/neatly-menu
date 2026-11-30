@@ -1,39 +1,42 @@
 import { useState } from 'react';
 import { useCatalog } from '../../data/hooks';
-import { deleteOneOff, saveOneOff } from '../../data/oneOffs';
+import { deleteFromHistory, saveFromHistory } from '../../data/history';
 import { useSettings } from '../../data/settings';
 import type { Item } from '../../data/types';
 import { addPick, removePick } from '../../data/week';
-import { pastOneOffs } from '../../domain/pastOneOffs';
+import { historyTime, mealHistory } from '../../domain/mealHistory';
+import { matchesSearch } from '../../domain/search';
 import { Icon } from '../../ui';
-import { PushHeader, SectionLabel } from '../../ui/controls';
+import { PushHeader, SearchField, SectionLabel } from '../../ui/controls';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { useUndo } from '../../ui/undoContext';
-import { NotesSheet } from '../items/NotesSheet';
 import { ItemFormSheet } from '../items/ItemFormSheet';
+import { NotesSheet } from '../items/NotesSheet';
 import { NightPickerSheet } from './NightPickerSheet';
 import './category-screen.css';
-import './past-one-offs.css';
+import './meal-history.css';
 
 const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 
 type SheetState = { kind: 'notes'; itemId: string } | { kind: 'edit'; itemId: string } | { kind: 'night'; item: Item } | null;
 
 /**
- * Past one-offs: dishes written in for a week. Save a good one to the Meal Plan, or put it back on This Week.
- * Swipe left to delete.
+ * Meal History: every dish that isn't on the Meal Plan (one-offs and removed meals).
+ * + puts it on This Week, Save puts it back on the Meal Plan, swipe left deletes it for good.
  */
-export function PastOneOffsScreen() {
+export function MealHistoryScreen() {
   const catalog = useCatalog();
   const settings = useSettings();
   const undo = useUndo();
+  const [query, setQuery] = useState('');
   const [sheet, setSheet] = useState<SheetState>(null);
   // Dishes put on This Week from here stay in the list (with a check) until you leave.
   const [justAdded, setJustAdded] = useState<Set<string>>(new Set());
 
   if (!catalog || !settings) return <main className="screen" />;
   const week = catalog.week;
-  const list = pastOneOffs([...catalog.itemsById.values()], (id) => catalog.picksByItem.has(id) && !justAdded.has(id));
+  const all = mealHistory([...catalog.itemsById.values()], (i) => catalog.picksByItem.has(i.id) && !justAdded.has(i.id));
+  const list = all.filter(({ item }) => matchesSearch(item.name, query));
   const categoryOf = (id: string) => catalog.categories.find((c) => c.id === id);
 
   async function toggle(item: Item) {
@@ -54,24 +57,26 @@ export function PastOneOffsScreen() {
       <PushHeader
         backTo="/meal-plan"
         backLabel="Meal Plan"
-        title="Past one-offs"
-        subtitle="Dishes you wrote in for a week. Liked one? Save it to your Meal Plan."
+        title="Meal History"
+        subtitle="Dishes you’ve written in or taken off your Meal Plan. Add one to this week, or save it back to your Meal Plan."
       />
 
       <div className="category-screen__content">
+        {all.length > 0 && <SearchField value={query} onChange={setQuery} placeholder="Search your history" />}
         <section className="add-list">
-          <SectionLabel>Newest first</SectionLabel>
+          {all.length > 0 && <SectionLabel>{query ? `${list.length} found` : 'Newest first'}</SectionLabel>}
           {list.length > 0 ? (
             <ul className="add-rows">
               {list.map(({ item, olderIds }) => {
                 const added = catalog.picksByItem.has(item.id);
                 const category = categoryOf(item.categoryId);
+                const when = `${item.removedAt ? 'Removed' : 'Added'} ${shortDate.format(historyTime(item))}`;
                 return (
-                  <li key={item.id} className="past-row">
+                  <li key={item.id} className="history-row">
                     <SwipeRow
                       actionLabel="Delete"
-                      actionA11yLabel={`Delete ${item.name}`}
-                      onAction={() => undo.run(`Deleted ${item.name}`, () => deleteOneOff(item.id, olderIds))}
+                      actionA11yLabel={`Delete ${item.name} for good`}
+                      onAction={() => undo.run(`Deleted ${item.name}`, () => deleteFromHistory(item.id, olderIds))}
                     >
                       <div className="add-row">
                         <button
@@ -86,20 +91,21 @@ export function PastOneOffsScreen() {
                         </button>
                         <button
                           type="button"
-                          className="add-row__name past-row__name"
+                          className="add-row__name history-row__name"
                           onClick={() => setSheet({ kind: 'notes', itemId: item.id })}
                         >
                           <span className="t-body-item">{item.name}</span>
-                          <span className="t-footer past-row__meta">
-                            {category?.name ?? 'No category'} · {shortDate.format(item.createdAt)}
-                            {added ? ' · On This Week' : ''}
+                          <span className="t-footer history-row__meta">
+                            {category?.name ?? 'No category'} · {added ? 'On This Week' : when}
                           </span>
                         </button>
                         <button
                           type="button"
-                          className="past-row__save t-caption-strong"
+                          className="history-row__save t-caption-strong"
                           aria-label={`Save ${item.name} to your Meal Plan`}
-                          onClick={() => undo.run(`${item.name} saved to ${category?.name ?? 'your Meal Plan'}`, () => saveOneOff(item.id, olderIds))}
+                          onClick={() =>
+                            undo.run(`${item.name} saved to ${category?.name ?? 'your Meal Plan'}`, () => saveFromHistory(item.id, olderIds))
+                          }
                         >
                           <Icon name="bookmark-plus" size={18} />
                           Save
@@ -112,10 +118,12 @@ export function PastOneOffsScreen() {
             </ul>
           ) : (
             <p className="add-list__empty t-caption">
-              No past one-offs yet. When you add a one-off to This Week, it shows up here after the week is over.
+              {query
+                ? 'Nothing in your history matches.'
+                : 'Nothing here yet. One-offs you add to This Week, and meals you remove from your Meal Plan, show up here.'}
             </p>
           )}
-          {list.length > 0 && <p className="past-hint t-footer">Tap + to put one on This Week. Swipe left to delete.</p>}
+          {list.length > 0 && <p className="history-hint t-footer">+ adds to This Week · Save puts it back on your Meal Plan · Swipe left to delete</p>}
         </section>
       </div>
 

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { createCategory } from '../../data/categories';
 import { useCatalog, useItem } from '../../data/hooks';
-import { createItem, deleteItem, updateItem } from '../../data/items';
+import { deleteFromHistory, moveToHistory } from '../../data/history';
+import { createItem, updateItem } from '../../data/items';
 import type { Ingredient, Item, RichText } from '../../data/types';
 import { suggestColor, type CategoryColorKey } from '../../domain/categoryColors';
 import { isRichTextEmpty, normalizeRichText } from '../../domain/richText';
@@ -75,9 +76,15 @@ function ItemForm({
     onClose();
   }
 
+  // Removing keeps the dish in Meal History; only a dish already there is deleted for good.
+  const inHistory = !!existing?.item.isOneOff && !!itemId && !catalog?.picksByItem.has(itemId);
+  const removeLabel = !existing ? '' : !existing.item.isOneOff ? 'Remove from Meal Plan' : inHistory ? 'Delete forever' : 'Remove from This Week';
+
   async function remove() {
     if (!itemId || !existing) return;
-    await undo.run(`Deleted ${existing.item.name}`, () => deleteItem(itemId));
+    const name = existing.item.name;
+    if (inHistory) await undo.run(`Deleted ${name}`, () => deleteFromHistory(itemId));
+    else await undo.run(`${name} moved to Meal History`, () => moveToHistory(itemId));
     onClose();
   }
 
@@ -123,7 +130,14 @@ function ItemForm({
             <RichTextEditor initial={notes} onChange={setNotes} label="Notes" />
           </Field>
 
-          {itemId && <DangerButton onClick={remove}>Delete Item</DangerButton>}
+          {itemId && (
+            <div className="item-form__remove">
+              <DangerButton onClick={remove}>{removeLabel}</DangerButton>
+              <p className="t-footer item-form__remove-note">
+                {inHistory ? 'Removes it from Meal History too.' : 'It stays in Meal History, so you can add it again later.'}
+              </p>
+            </div>
+          )}
         </div>
       )}
     </Sheet>

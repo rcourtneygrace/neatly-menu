@@ -20,9 +20,11 @@ export interface Item {
   categoryId: string;
   recipeUrl?: string;
   notes?: RichText;
-  /** true = this week only, hidden from Meal Plan. */
+  /** true = not on the Meal Plan: a one-off for a week, or in Meal History. */
   isOneOff: boolean;
   createdAt: number;
+  /** When it was removed from the Meal Plan into Meal History. */
+  removedAt?: number;
 }
 
 export interface Ingredient {

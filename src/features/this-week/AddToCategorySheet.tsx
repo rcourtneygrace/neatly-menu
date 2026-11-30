@@ -7,6 +7,7 @@ import { Icon } from '../../ui';
 import { SearchField, SectionLabel } from '../../ui/controls';
 import { Sheet, SheetAction } from '../../ui/Sheet';
 import '../meal-plan/category-screen.css';
+import { HISTORY_PREVIEW, sheetHistory } from './sheetHistory';
 import './this-week-sheets.css';
 
 /**
@@ -16,6 +17,7 @@ import './this-week-sheets.css';
 export function AddToCategorySheet({ categoryId, onClose, onOneOff }: { categoryId: string; onClose: () => void; onOneOff: () => void }) {
   const catalog = useCatalog();
   const [query, setQuery] = useState('');
+  const [showAllHistory, setShowAllHistory] = useState(false);
   const before = useRef<Snapshot | null>(null);
   const changed = useRef(false);
 
@@ -30,11 +32,34 @@ export function AddToCategorySheet({ categoryId, onClose, onOneOff }: { category
   const shown = items.filter((i) => matchesSearch(i.name, query));
   const added = items.filter((i) => catalog.picksByItem.has(i.id)).length;
   const noun = category.name.toLowerCase();
+  const history = sheetHistory(catalog, category.id, query);
+  const historyShown = showAllHistory || query ? history : history.slice(0, HISTORY_PREVIEW);
 
   async function toggle(itemId: string) {
     changed.current = true;
     if (catalog!.picksByItem.has(itemId)) await removePick(catalog!.week, itemId);
     else await addPick(catalog!.week, itemId);
+  }
+
+  function row(item: { id: string; name: string }) {
+    const on = catalog!.picksByItem.has(item.id);
+    return (
+      <li key={item.id} className="add-row">
+        <button
+          type="button"
+          className={`add-row__toggle${on ? ' add-row__toggle--added' : ''}`}
+          aria-label={on ? `Remove ${item.name} from This Week` : `Add ${item.name} to This Week`}
+          onClick={() => toggle(item.id)}
+        >
+          <span className="add-row__circle">
+            <Icon name={on ? 'check' : 'plus'} size={14} />
+          </span>
+        </button>
+        <button type="button" className="add-row__name t-body-item" onClick={() => toggle(item.id)} tabIndex={-1} aria-hidden>
+          {item.name}
+        </button>
+      </li>
+    );
   }
 
   async function cancel() {
@@ -59,31 +84,23 @@ export function AddToCategorySheet({ categoryId, onClose, onOneOff }: { category
         </SectionLabel>
         {shown.length ? (
           <ul className="add-rows">
-            {shown.map((item) => {
-              const on = catalog.picksByItem.has(item.id);
-              return (
-                <li key={item.id} className="add-row">
-                  <button
-                    type="button"
-                    className={`add-row__toggle${on ? ' add-row__toggle--added' : ''}`}
-                    aria-label={on ? `Remove ${item.name} from This Week` : `Add ${item.name} to This Week`}
-                    onClick={() => toggle(item.id)}
-                  >
-                    <span className="add-row__circle">
-                      <Icon name={on ? 'check' : 'plus'} size={14} />
-                    </span>
-                  </button>
-                  <button type="button" className="add-row__name t-body-item" onClick={() => toggle(item.id)} tabIndex={-1} aria-hidden>
-                    {item.name}
-                  </button>
-                </li>
-              );
-            })}
+            {shown.map(row)}
           </ul>
         ) : (
           <p className="tw-sheet__empty t-caption">
-            {query ? `No ${noun} match.` : `No ${noun} on your Meal Plan yet. Add a one-off, or add some on Meal Plan.`}
+            {query ? `No ${noun} on your Meal Plan match.` : `No ${noun} on your Meal Plan yet. Add a one-off, or add some on Meal Plan.`}
           </p>
+        )}
+        {history.length > 0 && (
+          <>
+            <SectionLabel aside={<span className="t-footer tw-sheet__help">Not on your Meal Plan</span>}>From your history</SectionLabel>
+            <ul className="add-rows">{historyShown.map(row)}</ul>
+            {historyShown.length < history.length && (
+              <button type="button" className="text-button t-caption-strong tw-sheet__more" onClick={() => setShowAllHistory(true)}>
+                Show all {history.length}
+              </button>
+            )}
+          </>
         )}
       </div>
     </Sheet>

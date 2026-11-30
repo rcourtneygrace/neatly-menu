@@ -22,3 +22,12 @@
 .item-form__new-cat-actions .pill:disabled {
   opacity: 0.5;
 }
+
+.item-form__remove {
+  display: grid;
+  gap: 8px;
+}
+.item-form__remove-note {
+  color: var(--text-secondary);
+  text-align: center;
+}

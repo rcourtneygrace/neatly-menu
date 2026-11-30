@@ -7,6 +7,8 @@ import { SearchField, SectionLabel } from '../../ui/controls';
 import { Sheet } from '../../ui/Sheet';
 import { useUndo } from '../../ui/undoContext';
 import { nightLabels } from '../meal-plan/nights';
+import { HISTORY_PREVIEW, sheetHistory } from './sheetHistory';
+import type { Item } from '../../data/types';
 import './this-week-sheets.css';
 
 /** Night sheet (SPEC 5.2): one-off / note buttons, search, and the Dinner menu. Tap a dinner to set it. */
@@ -24,11 +26,33 @@ export function NightSheet({
   const catalog = useCatalog();
   const undo = useUndo();
   const [query, setQuery] = useState('');
+  const [showAllHistory, setShowAllHistory] = useState(false);
   if (!catalog) return null;
   const { week } = catalog;
   const labels = nightLabels(week, night);
   const dinner = catalog.categories.find((c) => c.isDinner);
   const menu = (dinner ? (catalog.itemsByCategory.get(dinner.id) ?? []) : []).filter((i) => matchesSearch(i.name, query));
+  const history = dinner ? sheetHistory(catalog, dinner.id, query) : [];
+  const historyShown = showAllHistory || query ? history : history.slice(0, HISTORY_PREVIEW);
+
+  function row(item: Item) {
+    const pick = catalog!.picksByItem.get(item.id);
+    const other = pick?.night !== undefined && pick.night !== night ? nightLabels(week, pick.night).short : undefined;
+    return (
+      <li key={item.id}>
+        <button
+          type="button"
+          className={`pick-list__row t-body-item${other ? ' pick-list__row--muted' : ''}`}
+          aria-label={other ? `${item.name}, on ${nightLabels(week, pick!.night!).long}. Move to ${labels.long}` : item.name}
+          onClick={() => (pick?.night === night ? onClose() : void choose(item.id, item.name))}
+        >
+          <span className="pick-list__name">{item.name}</span>
+          {other && <span className="pick-list__meta t-footer">on {other}</span>}
+          {pick?.night === night && <Icon name="check" size={18} />}
+        </button>
+      </li>
+    );
+  }
 
   async function choose(itemId: string, name: string) {
     await undo.run(`${name} on ${labels.long}`, () => setNight(week, night, itemId));
@@ -52,29 +76,23 @@ export function NightSheet({
         <SectionLabel>From your menu</SectionLabel>
         {menu.length ? (
           <ul className="pick-list">
-            {menu.map((item) => {
-              const pick = catalog.picksByItem.get(item.id);
-              const other = pick?.night !== undefined && pick.night !== night ? nightLabels(week, pick.night).short : undefined;
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className={`pick-list__row t-body-item${other ? ' pick-list__row--muted' : ''}`}
-                    aria-label={other ? `${item.name}, on ${nightLabels(week, pick!.night!).long}. Move to ${labels.long}` : item.name}
-                    onClick={() => (pick?.night === night ? onClose() : void choose(item.id, item.name))}
-                  >
-                    <span className="pick-list__name">{item.name}</span>
-                    {other && <span className="pick-list__meta t-footer">on {other}</span>}
-                    {pick?.night === night && <Icon name="check" size={18} />}
-                  </button>
-                </li>
-              );
-            })}
+            {menu.map(row)}
           </ul>
         ) : (
           <p className="tw-sheet__empty t-caption">
-            {query ? 'No dinners match.' : 'No dinners on your Meal Plan yet. Add a one-off, or add dinners on Meal Plan.'}
+            {query ? 'No dinners on your Meal Plan match.' : 'No dinners on your Meal Plan yet. Add a one-off, or add dinners on Meal Plan.'}
           </p>
+        )}
+        {history.length > 0 && (
+          <>
+            <SectionLabel aside={<span className="t-footer tw-sheet__help">Not on your Meal Plan</span>}>From your history</SectionLabel>
+            <ul className="pick-list">{historyShown.map(row)}</ul>
+            {historyShown.length < history.length && (
+              <button type="button" className="text-button t-caption-strong tw-sheet__more" onClick={() => setShowAllHistory(true)}>
+                Show all {history.length}
+              </button>
+            )}
+          </>
         )}
       </div>
     </Sheet>

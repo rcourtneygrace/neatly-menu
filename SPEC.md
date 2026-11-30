@@ -150,7 +150,7 @@ Removed (owner decision 2026-11-29). Notes are seen in Quick-look.
 Group = rounded card. Header bar in the category's tint with name (19 pt bold), count, and **+ Add** pill. Rows: item name (and "One-off" tag if applicable). Tap row → Quick-look. Swipe left → Remove from This Week (undo banner). **+ Add** → **Add to ‹Category› sheet** (5.4).
 
 #### 5.1.4 Clear Now
-Removes all picks and notes for the current week and clears Shopping List checks. One-offs are kept (Past one-offs, 6.4). Shows the undo banner (undo restores everything exactly).
+Removes all picks and notes for the current week and clears Shopping List checks. One-offs are kept (Meal History, 6.4.1). Shows the undo banner (undo restores everything exactly).
 
 #### 5.1.5 Undo banner
 Dark rounded banner above the tab bar for ~5 s: message + **Undo**. Used for: clear a night, remove a pick, delete an item, Clear Now, set a night ("Shrimp Stir-Fry on Tuesday"), add a one-off ("Spinach Lasagna added for this week").
@@ -251,7 +251,7 @@ Sections, in order:
 
 ### 6.1 Week and weekly reset
 - `weekStart` = most recent occurrence of `resetWeekday` at `resetTime`, local time zone. Nights 0–6 are offsets from `weekStart` (default Sun–Sat).
-- At reset: delete all `WeeklyPick`s and `NightNote`s of the previous week and clear Shopping List state. Items are never deleted; unsaved one-offs stay hidden from Meal Plan and show under Past one-offs (6.4).
+- At reset: delete all `WeeklyPick`s and `NightNote`s of the previous week and clear Shopping List state. Items are never deleted; unsaved one-offs stay hidden from Meal Plan and live in Meal History (6.4.1).
 - Run the reset on launch, on every return to the app (`visibilitychange` → visible), and once a minute while open: if `now >= nextReset(after: lastResetAt)`, reset and set `lastResetAt`. There is no background task on the web.
 - Changing reset day/time recomputes `weekStart` for display; it does not trigger a reset by itself.
 
@@ -267,7 +267,15 @@ Sections, in order:
 ### 6.4 One-offs
 - Created only from "Add a one-off". Show the "One-off" tag everywhere on This Week, Quick-look and Shopping List.
 - "Save to my Meal Plan" (switch at creation or button in Quick-look) sets `isOneOff = false`; it then appears in Meal Plan under its category.
-- Unsaved one-offs are kept (not deleted at the reset or by Clear Now). **Past one-offs** (Meal Plan → link under the category grid, shown when there are any; route `#/meal-plan/one-offs`) lists one-offs not on This Week, newest first, with category and date. Per row: **+** puts it back on This Week (Night picker for Dinner when the planner is on), **Save** sets `isOneOff = false` (undo banner), tap opens its notes, swipe left deletes (undo banner). The same name written in more than once in a category shows once (newest); Save/Delete also remove the older copies. A name already saved in that category is left out.
+- Unsaved one-offs are kept (not deleted at the reset or by Clear Now); they live in Meal History (6.4.1).
+
+### 6.4.1 Meal History
+A record of every dish that isn't on the Meal Plan: one-offs, and meals removed from the Meal Plan. Nothing is deleted unless deleted from Meal History itself.
+- **Removing** an item (Edit Item → **Remove from Meal Plan**, or **Remove from This Week** for a one-off on This Week) takes it off the Meal Plan and This Week, sets `isOneOff = true` and `removedAt`, and keeps its ingredients and notes. Undo banner. For a dish already in history the button is **Delete forever**.
+- **Screen:** Meal Plan → **Meal History** row under the category grid (always shown, with a count) → `#/meal-plan/history`. Search; rows newest first (by `removedAt`, else `createdAt`) with category and "Added ‹date›" / "Removed ‹date›". Per row: **+** puts it on This Week (Night picker for Dinner when the planner is on), **Save** puts it back on the Meal Plan (`isOneOff = false`, undo banner), tap opens notes, swipe left deletes for good (undo banner). Dishes on This Week are left out (except ones added from this screen, until you leave).
+- **Add sheets:** Add to ‹Category› and the Night sheet show **From your history** under "From your menu": that category's history, 5 newest plus **Show all N**, all matches while searching. Picking one adds it to This Week without putting it back on the Meal Plan. One-offs written this week aren't listed there.
+- The same name in the same category shows once (newest); Save/Delete also remove the older copies. A name already on the Meal Plan in that category is left out.
+- Deleting a category without moving its items still deletes them (history needs a category).
 
 ### 6.5 Ingredient paste parser (pure function, unit tested)
 `parseIngredientLines(text: string): string[]`

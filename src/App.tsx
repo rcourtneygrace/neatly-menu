@@ -10,7 +10,7 @@ import { ShoppingScreen } from './features/shopping/ShoppingScreen';
 import { MealPlanScreen } from './features/meal-plan/MealPlanScreen';
 import { CategoryScreen } from './features/meal-plan/CategoryScreen';
 import { ReorderScreen } from './features/meal-plan/ReorderScreen';
-import { PastOneOffsScreen } from './features/meal-plan/PastOneOffsScreen';
+import { MealHistoryScreen } from './features/meal-plan/MealHistoryScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { CategoriesScreen } from './features/settings/CategoriesScreen';
 import { JoinScreen } from './features/settings/JoinScreen';
@@ -50,7 +50,8 @@ const router = createHashRouter([
       { path: '/meal-plan', element: <MealPlanScreen /> },
       { path: '/meal-plan/reorder', element: <ReorderScreen /> },
       { path: '/meal-plan/category/:id', element: <CategoryScreen /> },
-      { path: '/meal-plan/one-offs', element: <PastOneOffsScreen /> },
+      { path: '/meal-plan/history', element: <MealHistoryScreen /> },
+      { path: '/meal-plan/one-offs', element: <Navigate to="/meal-plan/history" replace /> },
       { path: '/settings', element: <SettingsScreen /> },
       { path: '/settings/categories', element: <CategoriesScreen /> },
     ],

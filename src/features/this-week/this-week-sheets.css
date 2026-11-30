@@ -98,3 +98,7 @@
 .keep-row__help {
   color: var(--text-secondary);
 }
+.tw-sheet__more {
+  justify-self: start;
+  padding: 4px;
+}
