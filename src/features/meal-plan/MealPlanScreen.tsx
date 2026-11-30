@@ -3,12 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCatalog } from '../../data/hooks';
 import { useSettings } from '../../data/settings';
 import { categoryClass } from '../../domain/categoryColors';
+import { pastOneOffs } from '../../domain/pastOneOffs';
 import { Icon, Wordmark } from '../../ui';
 import { Pill } from '../../ui/controls';
 import { CategoryFormSheet } from '../categories/CategoryFormSheet';
 import { ItemFormSheet } from '../items/ItemFormSheet';
 import { plannedNights } from './nights';
 import './meal-plan.css';
+import './past-one-offs.css';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -25,6 +27,7 @@ export function MealPlanScreen() {
   const tiles = catalog.categories.filter((c) => !(planner && c.isDinner));
   const dinnerPicks = dinner ? (catalog.pickedByCategory.get(dinner.id) ?? []) : [];
   const nights = plannedNights(dinnerPicks, catalog.notes);
+  const pastCount = pastOneOffs([...catalog.itemsById.values()], (id) => catalog.picksByItem.has(id)).length;
 
   return (
     <main className="screen meal-plan">
@@ -86,6 +89,19 @@ export function MealPlanScreen() {
             <span className="t-caption-strong">New category</span>
           </button>
         </div>
+
+        {pastCount > 0 && (
+          <Link to="/meal-plan/one-offs" className="past-link">
+            <Icon name="calendar" size={22} className="past-link__icon" />
+            <span className="past-link__text">
+              <span className="t-body-item">Past one-offs</span>
+              <span className="t-footer past-link__sub">
+                {pastCount} {pastCount === 1 ? 'dish' : 'dishes'} you wrote in. Save the good ones.
+              </span>
+            </span>
+            <Icon name="chevron-right" size={20} className="past-link__chevron" />
+          </Link>
+        )}
       </div>
 
       <button type="button" className="fab" aria-label="New item" onClick={() => setSheet('item')}>

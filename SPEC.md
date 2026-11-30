@@ -150,7 +150,7 @@ Removed (owner decision 2026-11-29). Notes are seen in Quick-look.
 Group = rounded card. Header bar in the category's tint with name (19 pt bold), count, and **+ Add** pill. Rows: item name (and "One-off" tag if applicable). Tap row → Quick-look. Swipe left → Remove from This Week (undo banner). **+ Add** → **Add to ‹Category› sheet** (5.4).
 
 #### 5.1.4 Clear Now
-Removes all picks, notes and unsaved one-offs for the current week and clears Shopping List checks. Shows the undo banner (undo restores everything exactly).
+Removes all picks and notes for the current week and clears Shopping List checks. One-offs are kept (Past one-offs, 6.4). Shows the undo banner (undo restores everything exactly).
 
 #### 5.1.5 Undo banner
 Dark rounded banner above the tab bar for ~5 s: message + **Undo**. Used for: clear a night, remove a pick, delete an item, Clear Now, set a night ("Shrimp Stir-Fry on Tuesday"), add a one-off ("Spinach Lasagna added for this week").
@@ -251,7 +251,7 @@ Sections, in order:
 
 ### 6.1 Week and weekly reset
 - `weekStart` = most recent occurrence of `resetWeekday` at `resetTime`, local time zone. Nights 0–6 are offsets from `weekStart` (default Sun–Sat).
-- At reset: delete all `WeeklyPick`s and `NightNote`s of the previous week, delete one-off items that were not saved (`isOneOff == true`), clear Shopping List state. Meal Plan items are never deleted.
+- At reset: delete all `WeeklyPick`s and `NightNote`s of the previous week and clear Shopping List state. Items are never deleted; unsaved one-offs stay hidden from Meal Plan and show under Past one-offs (6.4).
 - Run the reset on launch, on every return to the app (`visibilitychange` → visible), and once a minute while open: if `now >= nextReset(after: lastResetAt)`, reset and set `lastResetAt`. There is no background task on the web.
 - Changing reset day/time recomputes `weekStart` for display; it does not trigger a reset by itself.
 
@@ -267,7 +267,7 @@ Sections, in order:
 ### 6.4 One-offs
 - Created only from "Add a one-off". Show the "One-off" tag everywhere on This Week, Quick-look and Shopping List.
 - "Save to my Meal Plan" (switch at creation or button in Quick-look) sets `isOneOff = false`; it then appears in Meal Plan under its category.
-- Unsaved one-offs are deleted at the weekly reset.
+- Unsaved one-offs are kept (not deleted at the reset or by Clear Now). **Past one-offs** (Meal Plan → link under the category grid, shown when there are any; route `#/meal-plan/one-offs`) lists one-offs not on This Week, newest first, with category and date. Per row: **+** puts it back on This Week (Night picker for Dinner when the planner is on), **Save** sets `isOneOff = false` (undo banner), tap opens its notes, swipe left deletes (undo banner). The same name written in more than once in a category shows once (newest); Save/Delete also remove the older copies. A name already saved in that category is left out.
 
 ### 6.5 Ingredient paste parser (pure function, unit tested)
 `parseIngredientLines(text: string): string[]`

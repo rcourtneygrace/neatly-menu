@@ -76,6 +76,7 @@ with `VITE_SYNC_URL=http://localhost:8787` in `.env.local`.
 
 ## Decisions
 
+- Past one-offs (owner request, 2026-11-29): one-offs are no longer deleted at the weekly reset or by Clear Now, so you can look back and save a good one to the Meal Plan. No Figma frame; the screen reuses the category screen's rows. One-offs from before this change were already deleted.
 - Built as a PWA instead of the SwiftUI app the original spec described (owner's choice, 2026-11-29). SPEC.md and CLAUDE.md were updated to match.
 - Light/dark colors: light by default, dark under `prefers-color-scheme: dark` unless `<html data-theme="light">`, and always with `data-theme="dark"`. (An earlier `light-dark()` version didn't switch on iPhone Safari.) `.theme-light` / `.theme-dark` force one mode for previews.
 - Category colors: `.cat--<key>` sets `--cat-bg`, `--cat-header`, `--cat-accent`, `--cat-name`, `--cat-swatch`; records store only the key.

@@ -149,7 +149,7 @@ describe('sample data', () => {
 });
 
 describe('Clear Now and one-offs', () => {
-  it('clears picks, notes and unsaved one-offs; keeps Meal Plan items and other weeks', async () => {
+  it('clears picks and notes; keeps every item (one-offs too) and other weeks', async () => {
     const dinner = (await db.categories.filter((c) => c.isDinner).first())!.id;
     const tacos = await createItem({ name: 'Chicken Tacos', categoryId: dinner });
     const lasagna = await createItem({ name: 'Spinach Lasagna', categoryId: dinner, isOneOff: true, ingredients: ['Ricotta'] });
@@ -162,8 +162,8 @@ describe('Clear Now and one-offs', () => {
 
     expect(await db.picks.where('weekStart').equals(W).count()).toBe(0);
     expect(await db.nightNotes.count()).toBe(0);
-    expect(await db.items.get(lasagna.id)).toBeUndefined();
-    expect(await db.ingredients.where('itemId').equals(lasagna.id).count()).toBe(0);
+    expect((await db.items.get(lasagna.id))!.isOneOff).toBe(true);
+    expect(await db.ingredients.where('itemId').equals(lasagna.id).count()).toBe(1);
     expect(await db.items.get(tacos.id)).toBeDefined();
     expect(await db.picks.count()).toBe(1); // next week's pick stays
   });

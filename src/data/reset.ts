@@ -5,20 +5,16 @@ import { getSettings, updateSettings } from './settings';
 
 /**
  * Weekly reset (SPEC 6.1): runs when the app opens, comes back to the screen, and every minute while open.
- * Deletes picks and notes from earlier weeks, deletes one-offs that were never saved, and clears checks
- * (they live on the picks). Meal Plan items are never deleted. Returns true when it reset.
+ * Deletes picks and notes from earlier weeks and clears checks (they live on the picks). Items are never
+ * deleted: one-offs stay out of the Meal Plan and show under Past one-offs. Returns true when it reset.
  */
 export async function runResetIfDue(now = new Date()): Promise<boolean> {
   const s = await getSettings();
   if (!isResetDue(now, new Date(s.lastResetAt), s.resetWeekday, s.resetTime)) return false;
   const week = currentWeekKey(now, s.resetWeekday, s.resetTime);
-  await db.transaction('rw', [db.picks, db.nightNotes, db.items, db.ingredients, db.settings, db.household], async () => {
+  await db.transaction('rw', [db.picks, db.nightNotes, db.settings, db.household], async () => {
     await db.picks.where('weekStart').notEqual(week).delete();
     await db.nightNotes.where('weekStart').notEqual(week).delete();
-    const stillPicked = new Set((await db.picks.toArray()).map((p) => p.itemId));
-    const oneOffs = (await db.items.filter((i) => i.isOneOff && !stillPicked.has(i.id)).toArray()).map((i) => i.id);
-    await db.ingredients.where('itemId').anyOf(oneOffs).delete();
-    await db.items.bulkDelete(oneOffs);
     await updateSettings({ lastResetAt: now.getTime() });
   });
   return true;

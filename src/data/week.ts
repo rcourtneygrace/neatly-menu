@@ -90,19 +90,13 @@ export async function removePick(weekStart: string, itemId: string): Promise<voi
 }
 
 /**
- * Clear Now (SPEC 5.1.4): removes the week's picks and notes (and with them the Shopping List checks),
- * and deletes one-offs that were never saved to the Meal Plan.
+ * Clear Now (SPEC 5.1.4): removes the week's picks and notes (and with them the Shopping List checks).
+ * One-offs are kept; they show under Past one-offs.
  */
 export async function clearWeek(weekStart: string): Promise<void> {
-  await db.transaction('rw', [db.picks, db.nightNotes, db.items, db.ingredients], async () => {
-    const picks = await db.picks.where('weekStart').equals(weekStart).toArray();
-    const oneOffIds = (await db.items.bulkGet(picks.map((p) => p.itemId)))
-      .filter((i) => i?.isOneOff)
-      .map((i) => i!.id);
-    await db.picks.bulkDelete(picks.map((p) => p.id));
+  await db.transaction('rw', db.picks, db.nightNotes, async () => {
+    await db.picks.where('weekStart').equals(weekStart).delete();
     await db.nightNotes.where('weekStart').equals(weekStart).delete();
-    await db.ingredients.where('itemId').anyOf(oneOffIds).delete();
-    await db.items.bulkDelete(oneOffIds);
   });
 }
 

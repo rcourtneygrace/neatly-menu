@@ -29,7 +29,7 @@ describe('runResetIfDue', () => {
     expect(await db.picks.count()).toBe(1);
   });
 
-  it('clears last week, deletes unsaved one-offs, keeps Meal Plan items and saved one-offs', async () => {
+  it('clears last week and keeps every item, one-offs included', async () => {
     const d = await dinner();
     const tacos = await createItem({ name: 'Tacos', categoryId: d, ingredients: ['Limes'] });
     const lasagna = await createItem({ name: 'Lasagna', categoryId: d, isOneOff: true, ingredients: ['Ricotta'] });
@@ -46,8 +46,9 @@ describe('runResetIfDue', () => {
 
     expect(await db.picks.count()).toBe(0);
     expect(await db.nightNotes.count()).toBe(0);
-    expect((await db.items.toArray()).map((i) => i.name).sort()).toEqual(['Curry', 'Tacos']);
-    expect(await db.ingredients.count()).toBe(1);
+    expect((await db.items.toArray()).map((i) => i.name).sort()).toEqual(['Curry', 'Lasagna', 'Tacos']);
+    expect((await db.items.get(lasagna.id))!.isOneOff).toBe(true);
+    expect(await db.ingredients.count()).toBe(2);
     expect((await getSettings()).lastResetAt).toBe(now.getTime());
     expect(await runResetIfDue(new Date(2026, 11, 6, 8, 0))).toBe(false); // only once
   });
