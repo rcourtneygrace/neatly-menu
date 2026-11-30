@@ -7,7 +7,8 @@ import { Icon } from '../../ui';
 import { SearchField, SectionLabel } from '../../ui/controls';
 import { Sheet, SheetAction } from '../../ui/Sheet';
 import '../meal-plan/category-screen.css';
-import { HISTORY_PREVIEW, sheetHistory } from './sheetHistory';
+import { HistoryPickerSheet } from './HistoryPickerSheet';
+import { sheetHistory } from './sheetHistory';
 import './this-week-sheets.css';
 
 /**
@@ -17,7 +18,7 @@ import './this-week-sheets.css';
 export function AddToCategorySheet({ categoryId, onClose, onOneOff }: { categoryId: string; onClose: () => void; onOneOff: () => void }) {
   const catalog = useCatalog();
   const [query, setQuery] = useState('');
-  const [showAllHistory, setShowAllHistory] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const before = useRef<Snapshot | null>(null);
   const changed = useRef(false);
 
@@ -32,8 +33,7 @@ export function AddToCategorySheet({ categoryId, onClose, onOneOff }: { category
   const shown = items.filter((i) => matchesSearch(i.name, query));
   const added = items.filter((i) => catalog.picksByItem.has(i.id)).length;
   const noun = category.name.toLowerCase();
-  const history = sheetHistory(catalog, category.id, query);
-  const historyShown = showAllHistory || query ? history : history.slice(0, HISTORY_PREVIEW);
+  const historyCount = sheetHistory(catalog, category.id, '').length;
 
   async function toggle(itemId: string) {
     changed.current = true;
@@ -68,41 +68,46 @@ export function AddToCategorySheet({ categoryId, onClose, onOneOff }: { category
   }
 
   return (
-    <Sheet
-      title={`Add to ${category.name}`}
-      onClose={cancel}
-      trailing={<SheetAction onClick={onClose}>Done</SheetAction>}
-    >
-      <div className="tw-sheet">
-        <SearchField value={query} onChange={setQuery} placeholder={`Search your ${noun}`} />
-        <button type="button" className="soft-button t-caption-strong" onClick={onOneOff}>
-          <Icon name="plus" size={16} />
-          Add a one-off {noun}
-        </button>
-        <SectionLabel aside={<span className="t-footer tw-sheet__help">{added} added · {items.length - added} not picked</span>}>
-          From your menu
-        </SectionLabel>
-        {shown.length ? (
-          <ul className="add-rows">
-            {shown.map(row)}
-          </ul>
-        ) : (
-          <p className="tw-sheet__empty t-caption">
-            {query ? `No ${noun} on your Meal Plan match.` : `No ${noun} on your Meal Plan yet. Add a one-off, or add some on Meal Plan.`}
-          </p>
-        )}
-        {history.length > 0 && (
-          <>
-            <SectionLabel aside={<span className="t-footer tw-sheet__help">Not on your Meal Plan</span>}>From your history</SectionLabel>
-            <ul className="add-rows">{historyShown.map(row)}</ul>
-            {historyShown.length < history.length && (
-              <button type="button" className="text-button t-caption-strong tw-sheet__more" onClick={() => setShowAllHistory(true)}>
-                Show all {history.length}
-              </button>
-            )}
-          </>
-        )}
-      </div>
-    </Sheet>
+    <>
+      <Sheet
+        title={`Add to ${category.name}`}
+        onClose={cancel}
+        trailing={<SheetAction onClick={onClose}>Done</SheetAction>}
+      >
+        <div className="tw-sheet">
+          <SearchField value={query} onChange={setQuery} placeholder={`Search your ${noun}`} />
+          <button type="button" className="soft-button t-caption-strong" onClick={onOneOff}>
+            <Icon name="plus" size={16} />
+            Add a one-off {noun}
+          </button>
+          <SectionLabel aside={<span className="t-footer tw-sheet__help">{added} added · {items.length - added} not picked</span>}>
+            From your menu
+          </SectionLabel>
+          {shown.length ? (
+            <ul className="add-rows">
+              {shown.map(row)}
+            </ul>
+          ) : (
+            <p className="tw-sheet__empty t-caption">
+              {query ? `No ${noun} on your Meal Plan match.` : `No ${noun} on your Meal Plan yet. Add a one-off, or add some on Meal Plan.`}
+            </p>
+          )}
+          {historyCount > 0 && (
+            <button type="button" className="soft-button t-caption-strong tw-sheet__history" onClick={() => setHistoryOpen(true)}>
+              <Icon name="calendar" size={16} />
+              Add a meal from your history
+            </button>
+          )}
+        </div>
+      </Sheet>
+      {historyOpen && (
+        <HistoryPickerSheet
+          categoryId={category.id}
+          isOn={(item) => catalog.picksByItem.has(item.id)}
+          onPick={(item) => void toggle(item.id)}
+          onClose={() => setHistoryOpen(false)}
+        />
+      )}
+    </>
   );
 }

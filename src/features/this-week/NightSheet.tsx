@@ -7,7 +7,8 @@ import { SearchField, SectionLabel } from '../../ui/controls';
 import { Sheet } from '../../ui/Sheet';
 import { useUndo } from '../../ui/undoContext';
 import { nightLabels } from '../meal-plan/nights';
-import { HISTORY_PREVIEW, sheetHistory } from './sheetHistory';
+import { HistoryPickerSheet } from './HistoryPickerSheet';
+import { sheetHistory } from './sheetHistory';
 import type { Item } from '../../data/types';
 import './this-week-sheets.css';
 
@@ -26,14 +27,13 @@ export function NightSheet({
   const catalog = useCatalog();
   const undo = useUndo();
   const [query, setQuery] = useState('');
-  const [showAllHistory, setShowAllHistory] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   if (!catalog) return null;
   const { week } = catalog;
   const labels = nightLabels(week, night);
   const dinner = catalog.categories.find((c) => c.isDinner);
   const menu = (dinner ? (catalog.itemsByCategory.get(dinner.id) ?? []) : []).filter((i) => matchesSearch(i.name, query));
-  const history = dinner ? sheetHistory(catalog, dinner.id, query) : [];
-  const historyShown = showAllHistory || query ? history : history.slice(0, HISTORY_PREVIEW);
+  const historyCount = dinner ? sheetHistory(catalog, dinner.id, '').length : 0;
 
   function row(item: Item) {
     const pick = catalog!.picksByItem.get(item.id);
@@ -60,41 +60,46 @@ export function NightSheet({
   }
 
   return (
-    <Sheet title={`${labels.long}, ${labels.date}`} onClose={onClose}>
-      <div className="tw-sheet">
-        <div className="tw-sheet__buttons">
-          <button type="button" className="soft-button t-caption-strong" onClick={onOneOff}>
-            <Icon name="plus" size={16} />
-            Add a one-off
-          </button>
-          <button type="button" className="soft-button t-caption-strong" onClick={onNote}>
-            <Icon name="pencil" size={16} />
-            Write a note
-          </button>
+    <>
+      <Sheet title={`${labels.long}, ${labels.date}`} onClose={onClose}>
+        <div className="tw-sheet">
+          <div className="tw-sheet__buttons">
+            <button type="button" className="soft-button t-caption-strong" onClick={onOneOff}>
+              <Icon name="plus" size={16} />
+              Add a one-off
+            </button>
+            <button type="button" className="soft-button t-caption-strong" onClick={onNote}>
+              <Icon name="pencil" size={16} />
+              Write a note
+            </button>
+          </div>
+          <SearchField value={query} onChange={setQuery} placeholder={`Search your ${dinner?.name.toLowerCase() ?? 'dinners'}`} />
+          <SectionLabel>From your menu</SectionLabel>
+          {menu.length ? (
+            <ul className="pick-list">
+              {menu.map(row)}
+            </ul>
+          ) : (
+            <p className="tw-sheet__empty t-caption">
+              {query ? 'No dinners on your Meal Plan match.' : 'No dinners on your Meal Plan yet. Add a one-off, or add dinners on Meal Plan.'}
+            </p>
+          )}
+          {historyCount > 0 && (
+            <button type="button" className="soft-button t-caption-strong tw-sheet__history" onClick={() => setHistoryOpen(true)}>
+              <Icon name="calendar" size={16} />
+              Add a meal from your history
+            </button>
+          )}
         </div>
-        <SearchField value={query} onChange={setQuery} placeholder={`Search your ${dinner?.name.toLowerCase() ?? 'dinners'}`} />
-        <SectionLabel>From your menu</SectionLabel>
-        {menu.length ? (
-          <ul className="pick-list">
-            {menu.map(row)}
-          </ul>
-        ) : (
-          <p className="tw-sheet__empty t-caption">
-            {query ? 'No dinners on your Meal Plan match.' : 'No dinners on your Meal Plan yet. Add a one-off, or add dinners on Meal Plan.'}
-          </p>
-        )}
-        {history.length > 0 && (
-          <>
-            <SectionLabel aside={<span className="t-footer tw-sheet__help">Not on your Meal Plan</span>}>From your history</SectionLabel>
-            <ul className="pick-list">{historyShown.map(row)}</ul>
-            {historyShown.length < history.length && (
-              <button type="button" className="text-button t-caption-strong tw-sheet__more" onClick={() => setShowAllHistory(true)}>
-                Show all {history.length}
-              </button>
-            )}
-          </>
-        )}
-      </div>
-    </Sheet>
+      </Sheet>
+      {historyOpen && dinner && (
+        <HistoryPickerSheet
+          categoryId={dinner.id}
+          isOn={(item) => catalog.picksByItem.get(item.id)?.night === night}
+          onPick={(item) => (catalog.picksByItem.get(item.id)?.night === night ? onClose() : void choose(item.id, item.name))}
+          onClose={() => setHistoryOpen(false)}
+        />
+      )}
+    </>
   );
 }
