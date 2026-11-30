@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useItem } from '../../data/hooks';
 import { clearNight, saveToMealPlan } from '../../data/week';
 import { categoryClass } from '../../domain/categoryColors';
@@ -61,7 +62,8 @@ export function QuickLook({
     onClose();
   }
 
-  return (
+  // On <body>, so the tab bar never covers it (see Sheet).
+  return createPortal(
     <div className="quick-look-layer" role="presentation">
       <div className="quick-look-scrim" onClick={onClose} aria-hidden />
       <div
@@ -135,6 +137,7 @@ export function QuickLook({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

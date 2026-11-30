@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import './sheet.css';
 
 interface SheetProps {
@@ -54,7 +55,9 @@ export function Sheet({ onClose, title, leading, trailing, children }: SheetProp
     else panel.current.style.transform = '';
   }
 
-  return (
+  // Drawn on <body>, outside the scrolling page: iPhone Safari keeps anything fixed inside a
+  // scroll area under the tab bar, whatever its z-index.
+  return createPortal(
     <div className="sheet-layer" role="presentation">
       <div className="sheet-scrim" onClick={onClose} aria-hidden />
       <div ref={panel} className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
@@ -84,7 +87,8 @@ export function Sheet({ onClose, title, leading, trailing, children }: SheetProp
         </div>
         <div className="sheet__body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

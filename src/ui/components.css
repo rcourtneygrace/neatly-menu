@@ -52,12 +52,11 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
 }
 .screen {
   min-height: 100%;
   /* Room for the floating + and banners above the tab bar */
-  padding-bottom: 96px;
+  padding-bottom: 120px;
   background: var(--bg-page);
 }
 

@@ -63,7 +63,8 @@
 .sheet__body {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 10px var(--gutter) calc(32px + env(safe-area-inset-bottom));
+  /* Generous room under the last control so nothing sits at the very bottom edge */
+  padding: 10px var(--gutter) calc(56px + env(safe-area-inset-bottom));
 }
 @keyframes sheet-up {
   from {

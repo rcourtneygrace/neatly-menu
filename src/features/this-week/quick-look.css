@@ -5,7 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(env(safe-area-inset-top), 20px) 20px max(env(safe-area-inset-bottom), 20px);
+  padding: max(env(safe-area-inset-top), 20px) 20px calc(env(safe-area-inset-bottom) + 32px);
 }
 .quick-look-scrim {
   position: absolute;
