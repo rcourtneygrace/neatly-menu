@@ -23,5 +23,10 @@ export function mergeSpices(list: string[], more: string[]): string[] {
   return out.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 }
 
+/** The list with spices renamed (old name → new name). Blank names are ignored; a repeat becomes one. */
+export function renameInList(list: string[], renames: Map<string, string>): string[] {
+  return mergeSpices(list.map((s) => tidy(renames.get(s) ?? '') || s), []);
+}
+
 /** "Cumin, Paprika, Salt" */
 export const spiceLine = (spices: string[] | undefined) => mergeSpices(spices ?? [], []).join(', ');

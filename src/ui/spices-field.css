@@ -42,3 +42,50 @@
   background: var(--accent-fill);
   color: var(--accent-on);
 }
+.spices-sheet__actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+}
+.spices-sheet__actions .soft-button {
+  min-height: 50px;
+}
+.spices-sheet__help {
+  color: var(--text-secondary);
+}
+.spice-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.spice-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  align-items: center;
+}
+.spice-row__delete {
+  width: var(--tap);
+  height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--danger-text);
+}
+.spice-row__confirm {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 4px;
+  color: var(--text-primary);
+}
+.spice-row__confirm > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.spice-row__yes {
+  color: var(--danger-text);
+}

@@ -10,6 +10,8 @@ interface SheetProps {
   leading?: ReactNode | null;
   /** Right nav button (Save, Done, Add). */
   trailing?: ReactNode;
+  /** Buttons that stay at the bottom while the content scrolls. */
+  footer?: ReactNode;
   children: ReactNode;
 }
 
@@ -17,7 +19,7 @@ interface SheetProps {
  * Bottom sheet (SPEC 5: grabber; dismiss by Cancel, swipe down, or tapping the dimmed area).
  * Rendered while open; unmount to close.
  */
-export function Sheet({ onClose, title, leading, trailing, children }: SheetProps) {
+export function Sheet({ onClose, title, leading, trailing, footer, children }: SheetProps) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const drag = useRef<{ startY: number; dy: number } | null>(null);
@@ -85,7 +87,8 @@ export function Sheet({ onClose, title, leading, trailing, children }: SheetProp
             <div className="sheet__nav-side sheet__nav-side--end">{trailing}</div>
           </div>
         </div>
-        <div className="sheet__body">{children}</div>
+        <div className={`sheet__body${footer ? ' sheet__body--with-footer' : ''}`}>{children}</div>
+        {footer && <div className="sheet__footer">{footer}</div>}
       </div>
     </div>,
     document.body,

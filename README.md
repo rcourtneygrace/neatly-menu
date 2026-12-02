@@ -76,7 +76,7 @@ with `VITE_SYNC_URL=http://localhost:8787` in `.env.local`.
 
 ## Decisions
 
-- Spices (owner request, 2026-12-02): one list per household, stored on the shared household row (30 to start, add-only); a dish stores the names. Shown as a reminder line, never checked off. No Figma frame.
+- Spices (owner request, 2026-12-02): one list per household, stored on the shared household row (30 to start; add, rename, delete — renames and deletes apply to every dish using the spice); a dish stores the names. Shown as a reminder line, never checked off. No Figma frame.
 - Meal History (owner request, 2026-11-29): one-offs are no longer deleted at the weekly reset or by Clear Now, and removing a Meal Plan item moves it to Meal History (`isOneOff = true`, `removedAt`) instead of deleting it. Only deleting from Meal History is permanent. No Figma frame; the screen reuses the category screen's rows. Dishes deleted before this change are gone. Deleting a category without moving its items still deletes them.
 - Built as a PWA instead of the SwiftUI app the original spec described (owner's choice, 2026-11-29). SPEC.md and CLAUDE.md were updated to match.
 - Light/dark colors: light by default, dark under `prefers-color-scheme: dark` unless `<html data-theme="light">`, and always with `data-theme="dark"`. (An earlier `light-dark()` version didn't switch on iPhone Safari.) `.theme-light` / `.theme-dark` force one mode for previews.

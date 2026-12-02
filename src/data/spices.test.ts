@@ -4,7 +4,7 @@ import { db } from './db';
 import { createItem, updateItem } from './items';
 import { ensureSeeded } from './seed';
 import { getSettings, updateSettings } from './settings';
-import { addSpice } from './spices';
+import { addSpice, deleteSpice, renameSpices } from './spices';
 import { resetDb } from './testUtils';
 
 beforeEach(async () => {
@@ -22,6 +22,19 @@ describe('spices', () => {
     expect(s.spices).toHaveLength(31);
     expect(s.spices).toContain('Sumac');
     expect(s.householdName).toBe('Raphael household');
+  });
+
+  it('renaming and deleting reach the list and every dish', async () => {
+    const categoryId = (await db.categories.toArray())[0].id;
+    const item = await createItem({ name: 'Tacos', categoryId, spices: ['Cumin', 'Salt'] });
+    await renameSpices(new Map([['Salt', 'Sea salt']]));
+    expect((await db.items.get(item.id))!.spices).toEqual(['Cumin', 'Sea salt']);
+    expect((await getSettings()).spices).toContain('Sea salt');
+    expect((await getSettings()).spices).not.toContain('Salt');
+
+    await deleteSpice('Cumin');
+    expect((await db.items.get(item.id))!.spices).toEqual(['Sea salt']);
+    expect((await getSettings()).spices).not.toContain('Cumin');
   });
 
   it('a dish keeps its spices and can change them', async () => {
