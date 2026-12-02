@@ -103,6 +103,7 @@ export function TextInput({
   type = 'text',
   inputMode,
   onEnter,
+  label,
 }: {
   id?: string;
   value: string;
@@ -114,12 +115,15 @@ export function TextInput({
   type?: 'text' | 'url' | 'search';
   inputMode?: 'url' | 'text' | 'search';
   onEnter?: () => void;
+  /** For screen readers, when there is no visible label. */
+  label?: string;
 }) {
   return (
     <div className="text-input">
       {icon && <Icon name={icon} size={18} className="text-input__icon" />}
       <input
         id={id}
+        aria-label={label}
         className="text-input__control t-input"
         type={type}
         inputMode={inputMode}

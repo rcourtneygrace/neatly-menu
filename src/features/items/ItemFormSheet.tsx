@@ -11,6 +11,7 @@ import { Icon } from '../../ui/Icon';
 import { newIngredientRow, type IngredientRow } from '../../ui/ingredientRows';
 import { IngredientsField } from '../../ui/IngredientsField';
 import { RichTextEditor } from '../../ui/RichText';
+import { SpicesField } from '../../ui/SpicesField';
 import { Sheet, SheetAction } from '../../ui/Sheet';
 import { useUndo } from '../../ui/undoContext';
 import './item-form.css';
@@ -55,6 +56,7 @@ function ItemForm({
   const [categoryId, setCategoryId] = useState(existing?.item.categoryId ?? defaultCategoryId);
   const [recipeUrl, setRecipeUrl] = useState(existing?.item.recipeUrl ?? '');
   const [rows, setRows] = useState<IngredientRow[]>(() => existing?.ingredients.map((i) => newIngredientRow(i.text, i.id)) ?? []);
+  const [spices, setSpices] = useState<string[]>(existing?.item.spices ?? []);
   const [notes, setNotes] = useState<RichText | undefined>(existing?.item.notes);
 
   const canSave = name.trim().length > 0 && !!categoryId;
@@ -69,9 +71,10 @@ function ItemForm({
         recipeUrl,
         notes: cleanNotes,
         ingredients: rows.map((r) => ({ id: r.id, text: r.text })),
+        spices,
       });
     } else {
-      await createItem({ name, categoryId, recipeUrl, notes: cleanNotes, ingredients: rows.map((r) => r.text) });
+      await createItem({ name, categoryId, recipeUrl, notes: cleanNotes, ingredients: rows.map((r) => r.text), spices });
     }
     onClose();
   }
@@ -124,6 +127,10 @@ function ItemForm({
 
           <Field label="Ingredients" note={`(optional)${ingredientCount ? ` · ${ingredientCount}` : ''}`}>
             <IngredientsField rows={rows} onChange={setRows} recipeUrl={recipeUrl} recipeInputId="item-recipe" />
+          </Field>
+
+          <Field label="Spices" note={`(optional)${spices.length ? ` · ${spices.length}` : ''}`}>
+            <SpicesField value={spices} onChange={setSpices} />
           </Field>
 
           <Field label="Notes" note="(optional)">

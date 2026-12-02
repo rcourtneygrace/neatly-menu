@@ -20,6 +20,8 @@ export interface Item {
   categoryId: string;
   recipeUrl?: string;
   notes?: RichText;
+  /** Spice names, picked from the household's list. */
+  spices?: string[];
   /** true = not on the Meal Plan: a one-off for a week, or in Meal History. */
   isOneOff: boolean;
   createdAt: number;
@@ -85,6 +87,8 @@ export interface Household {
   resetWeekday: number;
   /** "HH:mm", 24-hour. */
   resetTime: string;
+  /** Every spice the household uses, alphabetical. */
+  spices: string[];
 }
 
 /** What screens read: this phone's settings plus the household's. */

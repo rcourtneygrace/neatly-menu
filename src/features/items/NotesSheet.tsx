@@ -3,6 +3,7 @@ import { useCatalog, useItem } from '../../data/hooks';
 import { categoryClass } from '../../domain/categoryColors';
 import { recipeDomain, recipeHref } from '../../domain/recipe';
 import { isRichTextEmpty } from '../../domain/richText';
+import { spiceLine } from '../../domain/spices';
 import { Icon } from '../../ui/Icon';
 import { RichTextView } from '../../ui/RichText';
 import { Sheet, SheetAction } from '../../ui/Sheet';
@@ -76,6 +77,13 @@ export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClos
             </section>
           )}
 
+          {!!data.item.spices?.length && (
+            <section className="notes-view__section">
+              <h4 className="t-label-section notes-view__label">Spices</h4>
+              <p className="t-body">{spiceLine(data.item.spices)}</p>
+            </section>
+          )}
+
           {!isRichTextEmpty(data.item.notes) && (
             <section className="notes-view__section">
               <h4 className="t-label-section notes-view__label">Notes</h4>
@@ -83,7 +91,7 @@ export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClos
             </section>
           )}
 
-          {!data.item.recipeUrl && data.ingredients.length === 0 && isRichTextEmpty(data.item.notes) && (
+          {!data.item.recipeUrl && data.ingredients.length === 0 && !data.item.spices?.length && isRichTextEmpty(data.item.notes) && (
             <p className="t-caption notes-view__empty">No notes, ingredients or recipe link yet. Tap Edit to add them.</p>
           )}
         </div>

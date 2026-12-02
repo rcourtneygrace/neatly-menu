@@ -1,0 +1,27 @@
+/** Spices: one list the household keeps reusing; each dish stores the names picked for it. */
+
+export const DEFAULT_SPICES = [
+  'Allspice', 'Basil', 'Bay leaves', 'Black pepper', 'Cardamom', 'Cayenne', 'Chili powder', 'Cinnamon', 'Cloves', 'Coriander',
+  'Cumin', 'Curry powder', 'Dill', 'Garam masala', 'Garlic powder', 'Ginger', 'Italian seasoning', 'Nutmeg', 'Onion powder', 'Oregano',
+  'Paprika', 'Parsley', 'Red pepper flakes', 'Rosemary', 'Sage', 'Salt', 'Smoked paprika', 'Taco seasoning', 'Thyme', 'Turmeric',
+];
+
+const same = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
+
+const tidy = (name: string) => name.trim().replace(/\s+/g, ' ');
+
+/** The name as the list already spells it, or the tidied new name. Empty when nothing was typed. */
+export function matchSpice(list: string[], name: string): string {
+  const clean = tidy(name);
+  return list.find((s) => same(s, clean)) ?? clean;
+}
+
+/** Both lists together, no repeats (ignoring case), alphabetical. */
+export function mergeSpices(list: string[], more: string[]): string[] {
+  const out: string[] = [];
+  for (const name of [...list, ...more].map(tidy)) if (name && !out.some((s) => same(s, name))) out.push(name);
+  return out.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
+/** "Cumin, Paprika, Salt" */
+export const spiceLine = (spices: string[] | undefined) => mergeSpices(spices ?? [], []).join(', ');

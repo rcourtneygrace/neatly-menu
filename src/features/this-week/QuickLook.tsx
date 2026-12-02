@@ -4,6 +4,7 @@ import { useItem } from '../../data/hooks';
 import { clearNight, saveToMealPlan } from '../../data/week';
 import { categoryClass } from '../../domain/categoryColors';
 import { isRichTextEmpty } from '../../domain/richText';
+import { spiceLine } from '../../domain/spices';
 import { Icon } from '../../ui';
 import { RichTextView } from '../../ui/RichText';
 import { useUndo } from '../../ui/undoContext';
@@ -98,7 +99,12 @@ export function QuickLook({
               ))}
             </ul>
           )}
-          {isRichTextEmpty(item.notes) && ingredients.length === 0 && !item.recipeUrl && (
+          {!!item.spices?.length && (
+            <p className="t-body">
+              <strong>Spices:</strong> {spiceLine(item.spices)}
+            </p>
+          )}
+          {isRichTextEmpty(item.notes) && ingredients.length === 0 && !item.spices?.length && !item.recipeUrl && (
             <p className="t-caption quick-look__muted">No notes or ingredients.</p>
           )}
         </div>

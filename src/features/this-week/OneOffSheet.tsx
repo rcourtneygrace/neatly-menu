@@ -10,6 +10,7 @@ import { CategoryPill, Field, TextInput } from '../../ui/controls';
 import type { IngredientRow } from '../../ui/ingredientRows';
 import { IngredientsField } from '../../ui/IngredientsField';
 import { RichTextEditor } from '../../ui/RichText';
+import { SpicesField } from '../../ui/SpicesField';
 import { Sheet, SheetAction } from '../../ui/Sheet';
 import { Switch } from '../../ui/Switch';
 import { useUndo } from '../../ui/undoContext';
@@ -26,6 +27,7 @@ export function OneOffSheet({ categoryId, night, onClose }: { categoryId?: strin
   const [category, setCategory] = useState(categoryId);
   const [recipeUrl, setRecipeUrl] = useState('');
   const [rows, setRows] = useState<IngredientRow[]>([]);
+  const [spices, setSpices] = useState<string[]>([]);
   const [notes, setNotes] = useState<RichText>();
   const [keep, setKeep] = useState(false);
   if (!catalog || !settings) return null;
@@ -45,6 +47,7 @@ export function OneOffSheet({ categoryId, night, onClose }: { categoryId?: strin
         recipeUrl,
         notes: notes && !isRichTextEmpty(notes) ? normalizeRichText(notes) : undefined,
         ingredients: rows.map((r) => r.text),
+        spices,
         isOneOff: !keep,
       });
       if (useNight) await setNight(catalog!.week, night!, item.id);
@@ -94,6 +97,9 @@ export function OneOffSheet({ categoryId, night, onClose }: { categoryId?: strin
         </Field>
         <Field label="Ingredients" note={`(optional)${count ? ` · ${count}` : ''}`}>
           <IngredientsField rows={rows} onChange={setRows} recipeUrl={recipeUrl} recipeInputId="oneoff-recipe" />
+        </Field>
+        <Field label="Spices" note={`(optional)${spices.length ? ` · ${spices.length}` : ''}`}>
+          <SpicesField value={spices} onChange={setSpices} />
         </Field>
         <Field label="Notes" note="(optional)">
           <RichTextEditor onChange={setNotes} label="Notes" />

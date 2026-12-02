@@ -1,0 +1,44 @@
+/* Spices (no Figma frame; chips follow the category pills) */
+.spices-field {
+  display: grid;
+  gap: 10px;
+}
+.spices-field__line {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  padding-left: 4px;
+}
+.spices-sheet {
+  display: grid;
+  gap: 16px;
+}
+.spices-sheet__add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.spices-sheet__add .soft-button:disabled {
+  opacity: 0.5;
+}
+.spices-sheet__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.spice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  max-width: 100%;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.spice-chip--on {
+  background: var(--accent-fill);
+  color: var(--accent-on);
+}

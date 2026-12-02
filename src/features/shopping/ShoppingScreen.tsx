@@ -6,6 +6,7 @@ import { setPickChecks, uncheckAll } from '../../data/shopping';
 import type { Category, Item, WeeklyPick } from '../../data/types';
 import { categoryClass } from '../../domain/categoryColors';
 import { buildShoppingList, toggleDish, toggleIngredient, type DishState, type ShopDish } from '../../domain/shopping';
+import { spiceLine } from '../../domain/spices';
 import { nightDate } from '../../domain/week';
 import { Icon, Wordmark } from '../../ui';
 import { Pill } from '../../ui/controls';
@@ -205,6 +206,7 @@ function DishBlock({
         >
           <span className="dish__name">{item.name}</span>
           <span className="dish__progress t-footer">{progress}</span>
+          {!!item.spices?.length && <span className="dish__progress t-footer">Spices: {spiceLine(item.spices)}</span>}
         </div>
         {hasIngredients && rows.length > 0 && (
           <button

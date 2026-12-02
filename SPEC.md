@@ -65,6 +65,7 @@ interface Item {
   categoryId: string;
   recipeUrl?: string;
   notes?: RichText;         // small JSON doc: paragraphs/bullets with bold, italic, links
+  spices?: string[];        // spice names picked from the household's list
   isOneOff: boolean;        // true = this week only, hidden from Meal Plan
   createdAt: number;
 }
@@ -104,6 +105,7 @@ reminderWeekday: number                   // default: day before resetWeekday
 reminderTime: string                      // default "09:00"
 lastReminderShownAt?: number
 hideCheckedOnShoppingList: boolean        // default false
+spices: string[]                          // household's spice list, shared; starts with 30 (src/domain/spices.ts)
 ```
 
 Invariants:
@@ -228,6 +230,7 @@ When the planner is off, Dinner is a normal tile in the grid in its category ord
 **New Item** (from Meal Plan +) and **Edit Item** (from pencil or Notes view → Edit): sheets with
 - Name (required) · Category pills + "+ New category" (inline: name + color, created and selected in one step) · Recipe link (optional, link icon) · **Ingredients (optional)** · Notes (optional, rich text) · Edit only: **Delete Item** (red; undo banner).
 - **Ingredients field:** list of rows (text + ✕ remove), "+ Add ingredient" row (adds an editable row, return key adds the next), then two buttons: **Paste a list** and **Get from recipe**, helper text "Paste a list and each line becomes an ingredient, or copy the ingredient list from your recipe link. Add as many or as few as you like." Rows are reorderable by drag.
+- **Spices (optional):** below Ingredients in New Item, Edit Item and Add a one-off. Picked spices show as one line with commas; **Add spices** / **Change spices** opens a sheet of chips (tap to pick or unpick) with an "Add another spice" box. New spices join the household's list and are picked for the dish. Notes view, Quick-look and the Shopping List dish row show the line; spices are not checked off and don't count in progress.
 - **Notes rich text:** formatting bar with Bold, Italic, Bulleted list, Link. Store as the `RichText` JSON (never raw HTML); render without `dangerouslySetInnerHTML`.
 
 **Notes view** (tap item name in Meal Plan): Edit · Notes · Done; item name (30 pt), category pill, "On This Week" if picked, **Open Recipe** button, "INGREDIENTS · 4" bulleted list with hint "Check these off on your Shopping List.", then notes.

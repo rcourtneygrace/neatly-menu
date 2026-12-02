@@ -8,6 +8,7 @@ export interface NewItem {
   notes?: RichText;
   isOneOff?: boolean;
   ingredients?: string[];
+  spices?: string[];
 }
 
 function cleanUrl(url?: string): string | undefined {
@@ -22,6 +23,7 @@ export async function createItem(input: NewItem): Promise<Item> {
     categoryId: input.categoryId,
     recipeUrl: cleanUrl(input.recipeUrl),
     notes: input.notes,
+    spices: input.spices,
     isOneOff: input.isOneOff ?? false,
     createdAt: Date.now(),
   };
@@ -44,6 +46,7 @@ export interface ItemEdit {
   notes?: RichText;
   /** The full list in order. Rows with an id keep it (so Shopping List checks survive). */
   ingredients: { id?: string; text: string }[];
+  spices?: string[];
 }
 
 /** Saves an edited item. Removed ingredients also lose their Shopping List checks (SPEC 5.7). */
@@ -54,6 +57,7 @@ export async function updateItem(id: string, edit: ItemEdit): Promise<void> {
       categoryId: edit.categoryId,
       recipeUrl: cleanUrl(edit.recipeUrl),
       notes: edit.notes,
+      spices: edit.spices,
     });
     const rows = edit.ingredients
       .map((r) => ({ ...r, text: r.text.trim() }))
