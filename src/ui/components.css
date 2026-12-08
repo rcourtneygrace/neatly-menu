@@ -1,14 +1,19 @@
-/* Wordmark (Figma Components → Wordmark) */
+/* Wordmark: TF monogram 28 tall + "Menu", 7 apart, centered (SPEC 7) */
 .wordmark {
   display: flex;
   justify-content: center;
-  gap: 0.4375rem;
+  align-items: center;
+  gap: 7px;
   /* Clear of the iPhone status bar and its blur (same spacing as Neatly Household) */
   padding-top: calc(env(safe-area-inset-top) + 28px);
   padding-bottom: 4px;
 }
-.wordmark__neatly {
-  color: var(--accent-fill);
+.wordmark__monogram {
+  display: block;
+  height: 1.75rem; /* 28 at the default text size; grows with the wordmark text */
+  width: auto;
+  aspect-ratio: 146 / 100;
+  flex: none;
 }
 .wordmark__menu {
   color: var(--text-primary);

@@ -143,8 +143,8 @@ export function StyleGuideScreen() {
             </div>
           ))}
           <div>
-            <div className="t-wordmark">NEATLY. MENU</div>
-            <div className="sg__type-meta t-footer">.t-wordmark · System Heavy 15/18, 20% tracking</div>
+            <div className="t-wordmark">Menu</div>
+            <div className="sg__type-meta t-footer">.t-wordmark · Fraunces SemiBold 19/24, −1%</div>
           </div>
         </div>
       </section>

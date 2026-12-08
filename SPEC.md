@@ -122,7 +122,7 @@ Screen names match the Figma frames. "Sheet" = bottom sheet with grabber; dismis
 
 ### 5.1 This Week (tab 1)
 
-**Header (fixed while the list scrolls):** centered wordmark "NEATLY. MENU" · title "This Week" · subtitle "Resets Sunday" (uses the reset weekday name) · **Clear Now** text button (right).
+**Header (fixed while the list scrolls):** centered wordmark (TF monogram + "Menu") · title "This Week" · subtitle "Resets Sunday" (uses the reset weekday name) · **Clear Now** text button (right).
 
 **Body scrolls as one page.** Category groups never scroll on their own and are never clipped.
 
@@ -328,7 +328,7 @@ Keep the last undoable action in memory with a ~5 s expiry; undo restores the af
 
 | Component | Figma name | Notes |
 |---|---|---|
-| Wordmark | Wordmark | "NEATLY." accent fill blue + "MENU" primary text; system font weight 800, 15, 20% tracking; centered. |
+| Wordmark | Wordmark | Tidy Folk TF monogram (28 tall, ~41 wide) + "Menu" (Brand/Wordmark, text/primary), 7 apart, centered. Monogram layers: T text/primary, F accent/text, leaf brand/leaf, so it follows dark mode. One accessible name: "Menu by Tidy Folk". Source SVGs in `branding/`. |
 | Tab bar | Tab bar | Fixed bottom bar with safe-area padding; match Figma colors/labels/icons. |
 | Dinner card | Dinner (main) · Sun–Sat | Outline in Dinner accent, shadow, eyebrow, 7 night rows. |
 | Night row | Night · ‹Day› · … | Day column 46 pt + content; states: dish, one-off, note, open, highlighted. |

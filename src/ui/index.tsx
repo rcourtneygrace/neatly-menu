@@ -1,20 +1,19 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
+import { Monogram } from './Monogram';
 import './components.css';
 
 export { Icon } from './Icon';
 export type { IconName } from './Icon';
 
-/** "NEATLY. MENU", centered at the top of each tab screen. */
+/** TF monogram + "Menu", centered at the top of each tab screen (SPEC 7). */
 export function Wordmark() {
   return (
-    <div className="wordmark t-wordmark" role="img" aria-label="Neatly Menu">
-      <span className="wordmark__neatly" aria-hidden>
-        NEATLY.
-      </span>
-      <span className="wordmark__menu" aria-hidden>
-        MENU
+    <div className="wordmark" role="img" aria-label="Menu by Tidy Folk">
+      <Monogram className="wordmark__monogram" />
+      <span className="wordmark__menu t-wordmark" aria-hidden>
+        Menu
       </span>
     </div>
   );
