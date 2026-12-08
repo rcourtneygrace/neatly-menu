@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { appBuild, appBuiltAt, checkForUpdate, type UpdateResult } from '../../appUpdate';
 import { db } from '../../data/db';
 import { useCategories } from '../../data/hooks';
 import { changeResetSchedule } from '../../data/reset';
@@ -172,9 +173,50 @@ export function SettingsScreen() {
           </Link>
         </Section>
 
+        <VersionSection />
+
         <DeveloperSection />
       </div>
     </main>
+  );
+}
+
+const builtAt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/** Which version this phone runs, and a manual update check (Home Screen apps can hold on to an old copy). */
+function VersionSection() {
+  const [state, setState] = useState<'idle' | 'checking' | UpdateResult>('idle');
+  async function check() {
+    setState('checking');
+    try {
+      setState(await checkForUpdate());
+    } catch {
+      setState('offline');
+    }
+  }
+  const status = {
+    idle: undefined,
+    checking: 'Checking…',
+    reloading: 'Updating…',
+    current: 'You have the newest version.',
+    offline: 'Couldn’t check. Are you online?',
+  }[state];
+  return (
+    <Section label="App version" footer={status}>
+      <div className="settings-row">
+        <span className="settings-row__label t-body-item">
+          {appBuild} · {builtAt.format(appBuiltAt)}
+        </span>
+        <button
+          type="button"
+          className="text-button t-caption-strong"
+          onClick={check}
+          disabled={state === 'checking' || state === 'reloading'}
+        >
+          Check for updates
+        </button>
+      </div>
+    </Section>
   );
 }
 

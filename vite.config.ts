@@ -2,10 +2,24 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { execSync } from 'node:child_process';
+
+// Shown in Settings so you can tell which version a phone is running.
+function buildId(): string {
+  try {
+    return execSync('git rev-parse --short HEAD').toString().trim();
+  } catch {
+    return 'dev';
+  }
+}
 
 export default defineConfig({
   // Relative base so the same build works at https://<user>.github.io/<repo>/ and locally.
   base: './',
+  define: {
+    __APP_BUILD__: JSON.stringify(buildId()),
+    __APP_BUILT_AT__: JSON.stringify(new Date().toISOString()),
+  },
   server: { host: true },
   plugins: [
     react(),

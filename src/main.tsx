@@ -6,6 +6,7 @@ import './styles/tokens.css';
 import './styles/type.css';
 import './styles/base.css';
 import { registerSW } from 'virtual:pwa-register';
+import { setRegistration } from './appUpdate';
 import App from './App';
 import { db } from './data/db';
 import { ensureSeeded } from './data/seed';
@@ -17,6 +18,7 @@ registerSW({
   immediate: true,
   onRegisteredSW(_url, registration) {
     if (!registration) return;
+    setRegistration(registration);
     const check = () => {
       if (navigator.onLine) registration.update().catch(() => {});
     };
