@@ -1,3 +1,4 @@
+import type { RecipeSort } from '../domain/recipeBox';
 import type { CategoryColorKey } from '../domain/categoryColors';
 import type { RichText } from '../domain/richText';
 
@@ -78,6 +79,8 @@ export interface DeviceSettings {
   reminderTime: string;
   lastReminderShownAt?: number;
   hideCheckedOnShoppingList: boolean;
+  /** How the Recipe Box is sorted on this phone (default: by tag). */
+  recipeBoxSort?: RecipeSort;
 }
 
 /** The household's shared settings: one row, synced to every phone in the household. */

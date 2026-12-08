@@ -23,7 +23,7 @@ export interface HistoryEntry<T extends ItemLike> {
 const keyOf = (i: ItemLike) => `${i.categoryId}\u0000${i.name.trim().toLocaleLowerCase()}`;
 
 /** When it went into history: removed from the Meal Plan, or written in. */
-export const historyTime = (i: ItemLike) => i.removedAt ?? i.createdAt;
+export const historyTime = (i: { createdAt: number; removedAt?: number }) => i.removedAt ?? i.createdAt;
 
 export function mealHistory<T extends ItemLike>(items: T[], hide: (item: T) => boolean = () => false): HistoryEntry<T>[] {
   const saved = new Set(items.filter((i) => !i.isOneOff).map(keyOf));

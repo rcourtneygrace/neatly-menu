@@ -26,32 +26,35 @@
   padding: 0 4px;
 }
 
-/* Tag filter: All · Spring · Fall … · Edit tags. Scrolls sideways when there are many. */
-.tag-filter {
+/* Sort dropdown + Edit tags. The native select sits invisibly over the pill (iPhone shows its own picker). */
+.recipe-tools {
   display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  margin: 0 calc(-1 * var(--gutter));
-  padding: 2px var(--gutter);
-  scrollbar-width: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.tag-chip {
-  flex-shrink: 0;
+.sort-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-height: 36px;
   padding: 0 14px;
   border-radius: 999px;
   background: var(--bg-surface);
   color: var(--text-primary);
-  white-space: nowrap;
 }
-.tag-chip[aria-pressed='true'] {
-  background: var(--accent-fill);
-  color: var(--accent-on);
+.sort-pill__select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px; /* keeps iOS from zooming */
 }
-.tag-chip--edit {
-  background: none;
-  color: var(--accent-text);
+.recipe-tools__tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
