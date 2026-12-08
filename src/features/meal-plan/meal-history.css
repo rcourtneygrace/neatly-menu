@@ -1,4 +1,4 @@
-/* Meal History (no Figma frame; built from the category screen's add rows) */
+/* Recipe Box (no Figma frame; built from the category screen's add rows) */
 .history-row {
   background: var(--bg-surface);
 }
@@ -24,4 +24,34 @@
 .history-hint {
   color: var(--text-secondary);
   padding: 0 4px;
+}
+
+/* Tag filter: All · Spring · Fall … · Edit tags. Scrolls sideways when there are many. */
+.tag-filter {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 2px var(--gutter);
+  scrollbar-width: none;
+}
+.tag-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.tag-chip[aria-pressed='true'] {
+  background: var(--accent-fill);
+  color: var(--accent-on);
+}
+.tag-chip--edit {
+  background: none;
+  color: var(--accent-text);
 }

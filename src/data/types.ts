@@ -22,10 +22,12 @@ export interface Item {
   notes?: RichText;
   /** Spice names, picked from the household's list. */
   spices?: string[];
-  /** true = not on the Meal Plan: a one-off for a week, or in Meal History. */
+  /** Tag names (e.g. seasons), picked from the household's list. Used to sort the Recipe Box. */
+  tags?: string[];
+  /** true = not on the Meal Plan: a one-off for a week, or in the Recipe Box. */
   isOneOff: boolean;
   createdAt: number;
-  /** When it was removed from the Meal Plan into Meal History. */
+  /** When it was removed from the Meal Plan into the Recipe Box. */
   removedAt?: number;
 }
 
@@ -89,6 +91,8 @@ export interface Household {
   resetTime: string;
   /** Every spice the household uses, alphabetical. */
   spices: string[];
+  /** Every tag the household uses (Spring, Fall…), alphabetical. */
+  tags: string[];
 }
 
 /** What screens read: this phone's settings plus the household's. */

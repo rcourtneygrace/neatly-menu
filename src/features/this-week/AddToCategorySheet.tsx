@@ -95,7 +95,7 @@ export function AddToCategorySheet({ categoryId, onClose, onOneOff }: { category
           {historyCount > 0 && (
             <button type="button" className="soft-button t-caption-strong tw-sheet__history" onClick={() => setHistoryOpen(true)}>
               <Icon name="calendar" size={16} />
-              Add a meal from your history
+              Add from your Recipe Box
             </button>
           )}
         </div>

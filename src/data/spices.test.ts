@@ -4,7 +4,7 @@ import { db } from './db';
 import { createItem, updateItem } from './items';
 import { ensureSeeded } from './seed';
 import { getSettings, updateSettings } from './settings';
-import { addSpice, deleteSpice, renameSpices } from './spices';
+import { addName, addSpice, deleteName, deleteSpice, renameNames, renameSpices } from './spices';
 import { resetDb } from './testUtils';
 
 beforeEach(async () => {
@@ -43,5 +43,27 @@ describe('spices', () => {
     expect((await db.items.get(item.id))!.spices).toEqual(['Cumin']);
     await updateItem(item.id, { name: 'Tacos', categoryId, ingredients: [], spices: ['Salt'] });
     expect((await db.items.get(item.id))!.spices).toEqual(['Salt']);
+  });
+});
+
+describe('tags', () => {
+  it('start with the four seasons; adding, renaming and deleting reach every dish', async () => {
+    expect((await getSettings()).tags).toEqual(['Fall', 'Spring', 'Summer', 'Winter']);
+    const categoryId = (await db.categories.toArray())[0].id;
+    const item = await createItem({ name: 'Chili', categoryId, tags: ['Fall', 'Winter'] });
+    await addName('tags', 'Game day');
+    expect((await getSettings()).tags).toContain('Game day');
+    await renameNames('tags', new Map([['Fall', 'Autumn']]));
+    expect((await db.items.get(item.id))!.tags).toEqual(['Autumn', 'Winter']);
+    await deleteName('tags', 'Winter');
+    expect((await db.items.get(item.id))!.tags).toEqual(['Autumn']);
+    expect((await getSettings()).tags).toEqual(['Autumn', 'Game day', 'Spring', 'Summer']);
+  });
+
+  it('editing a dish without tags leaves its tags alone', async () => {
+    const categoryId = (await db.categories.toArray())[0].id;
+    const item = await createItem({ name: 'Soup', categoryId, tags: ['Winter'] });
+    await updateItem(item.id, { name: 'Soup', categoryId, ingredients: [] });
+    expect((await db.items.get(item.id))!.tags).toEqual(['Winter']);
   });
 });

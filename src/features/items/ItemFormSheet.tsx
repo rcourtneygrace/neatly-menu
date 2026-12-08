@@ -11,7 +11,7 @@ import { Icon } from '../../ui/Icon';
 import { newIngredientRow, type IngredientRow } from '../../ui/ingredientRows';
 import { IngredientsField } from '../../ui/IngredientsField';
 import { RichTextEditor } from '../../ui/RichText';
-import { SpicesField } from '../../ui/SpicesField';
+import { SpicesField, TagsField } from '../../ui/SpicesField';
 import { Sheet, SheetAction } from '../../ui/Sheet';
 import { useUndo } from '../../ui/undoContext';
 import './item-form.css';
@@ -57,6 +57,7 @@ function ItemForm({
   const [recipeUrl, setRecipeUrl] = useState(existing?.item.recipeUrl ?? '');
   const [rows, setRows] = useState<IngredientRow[]>(() => existing?.ingredients.map((i) => newIngredientRow(i.text, i.id)) ?? []);
   const [spices, setSpices] = useState<string[]>(existing?.item.spices ?? []);
+  const [tags, setTags] = useState<string[]>(existing?.item.tags ?? []);
   const [notes, setNotes] = useState<RichText | undefined>(existing?.item.notes);
 
   const canSave = name.trim().length > 0 && !!categoryId;
@@ -72,14 +73,15 @@ function ItemForm({
         notes: cleanNotes,
         ingredients: rows.map((r) => ({ id: r.id, text: r.text })),
         spices,
+        tags,
       });
     } else {
-      await createItem({ name, categoryId, recipeUrl, notes: cleanNotes, ingredients: rows.map((r) => r.text), spices });
+      await createItem({ name, categoryId, recipeUrl, notes: cleanNotes, ingredients: rows.map((r) => r.text), spices, tags });
     }
     onClose();
   }
 
-  // Removing keeps the dish in Meal History; only a dish already there is deleted for good.
+  // Removing keeps the dish in the Recipe Box; only a dish already there is deleted for good.
   const inHistory = !!existing?.item.isOneOff && !!itemId && !catalog?.picksByItem.has(itemId);
   const removeLabel = !existing ? '' : !existing.item.isOneOff ? 'Remove from Meal Plan' : inHistory ? 'Delete forever' : 'Remove from This Week';
 
@@ -87,7 +89,7 @@ function ItemForm({
     if (!itemId || !existing) return;
     const name = existing.item.name;
     if (inHistory) await undo.run(`Deleted ${name}`, () => deleteFromHistory(itemId));
-    else await undo.run(`${name} moved to Meal History`, () => moveToHistory(itemId));
+    else await undo.run(`${name} moved to your Recipe Box`, () => moveToHistory(itemId));
     onClose();
   }
 
@@ -137,11 +139,15 @@ function ItemForm({
             <RichTextEditor initial={notes} onChange={setNotes} label="Notes" />
           </Field>
 
+          <Field label="Tags" note={tags.length ? `· ${tags.length}` : '(optional) · e.g. Fall, to sort your Recipe Box'}>
+            <TagsField value={tags} onChange={setTags} />
+          </Field>
+
           {itemId && (
             <div className="item-form__remove">
               <DangerButton onClick={remove}>{removeLabel}</DangerButton>
               <p className="t-footer item-form__remove-note">
-                {inHistory ? 'Removes it from Meal History too.' : 'It stays in Meal History, so you can add it again later.'}
+                {inHistory ? 'Removes it from your Recipe Box too.' : 'It stays in your Recipe Box, so you can add it again later.'}
               </p>
             </div>
           )}

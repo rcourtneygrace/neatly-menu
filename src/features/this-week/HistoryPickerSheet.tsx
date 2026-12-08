@@ -9,7 +9,7 @@ import '../meal-plan/category-screen.css';
 import './this-week-sheets.css';
 
 /**
- * "Add a meal from your history": opens over an add sheet. Lists the category's Meal History with search.
+ * "Add from your Recipe Box": opens over an add sheet. Lists the category’s Recipe Box with search.
  * `isOn` marks what's already on This Week (or this night); tapping a row calls `onPick`.
  * Picking adds it to This Week only; it doesn't go back on the Meal Plan.
  */
@@ -31,10 +31,10 @@ export function HistoryPickerSheet({
   const shown = sheetHistory(catalog, categoryId, query);
 
   return (
-    <Sheet title="Your history" leading={null} onClose={onClose} trailing={<SheetAction onClick={onClose}>Done</SheetAction>}>
+    <Sheet title="Recipe Box" leading={null} onClose={onClose} trailing={<SheetAction onClick={onClose}>Done</SheetAction>}>
       <div className="tw-sheet">
         <p className="t-caption tw-sheet__help">Meals you’ve had before that aren’t on your Meal Plan. Adding one won’t put it back on your Meal Plan.</p>
-        {all.length > 0 && <SearchField value={query} onChange={setQuery} placeholder="Search your history" />}
+        {all.length > 0 && <SearchField value={query} onChange={setQuery} placeholder="Search your Recipe Box" />}
         {shown.length > 0 ? (
           <ul className="add-rows">
             {shown.map((item) => {
@@ -60,7 +60,7 @@ export function HistoryPickerSheet({
           </ul>
         ) : (
           <p className="tw-sheet__empty t-caption">
-            {query ? 'Nothing in your history matches.' : 'Nothing here yet. One-offs and meals you remove from your Meal Plan show up here.'}
+            {query ? 'Nothing in your Recipe Box matches.' : 'Nothing here yet. One-offs and meals you remove from your Meal Plan show up here.'}
           </p>
         )}
       </div>

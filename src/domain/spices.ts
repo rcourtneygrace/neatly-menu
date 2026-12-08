@@ -1,4 +1,10 @@
-/** Spices: one list the household keeps reusing; each dish stores the names picked for it. */
+/**
+ * Spices and tags: lists the household keeps reusing; each dish stores the names picked for it.
+ * The helpers below work for both.
+ */
+
+/** Starting tags for sorting the Recipe Box. */
+export const DEFAULT_TAGS = ['Fall', 'Spring', 'Summer', 'Winter'];
 
 export const DEFAULT_SPICES = [
   'Allspice', 'Basil', 'Bay leaves', 'Black pepper', 'Cardamom', 'Cayenne', 'Chili powder', 'Cinnamon', 'Cloves', 'Coriander',

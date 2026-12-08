@@ -1,89 +1,118 @@
 import { useState } from 'react';
 import { useSettings } from '../data/settings';
-import { addSpice, deleteSpice, renameSpices } from '../data/spices';
+import { addName, deleteName, renameNames, type NameList } from '../data/spices';
 import { matchSpice, mergeSpices, renameInList, spiceLine } from '../domain/spices';
 import { TextInput } from './controls';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import './spices-field.css';
 
-/** Spices on a dish: the picked ones as a list with commas, and a sheet to tap them. */
-export function SpicesField({ value, onChange }: { value: string[]; onChange: (spices: string[]) => void }) {
+/** Words for each household list. */
+const WORDS: Record<NameList, { one: string; many: string; Many: string }> = {
+  spices: { one: 'spice', many: 'spices', Many: 'Spices' },
+  tags: { one: 'tag', many: 'tags', Many: 'Tags' },
+};
+
+/** Names on a dish (spices or tags): the picked ones as a list with commas, and a sheet to tap them. */
+function NamesField({ list, value, onChange }: { list: NameList; value: string[]; onChange: (names: string[]) => void }) {
   const [open, setOpen] = useState(false);
+  const w = WORDS[list];
   return (
     <div className="spices-field">
       {value.length > 0 && <p className="t-body spices-field__line">{spiceLine(value)}</p>}
       <button type="button" className="soft-button t-caption-strong" onClick={() => setOpen(true)}>
         <Icon name={value.length ? 'pencil' : 'plus'} size={16} />
-        {value.length ? 'Change spices' : 'Add spices'}
+        {value.length ? `Change ${w.many}` : `Add ${w.many}`}
       </button>
-      {open && <SpicesSheet value={value} onChange={onChange} onClose={() => setOpen(false)} />}
+      {open && <NamesSheet list={list} value={value} onChange={onChange} onClose={() => setOpen(false)} />}
     </div>
   );
 }
 
-function SpicesSheet({
-  value,
+export const SpicesField = (p: { value: string[]; onChange: (spices: string[]) => void }) => <NamesField list="spices" {...p} />;
+export const TagsField = (p: { value: string[]; onChange: (tags: string[]) => void }) => <NamesField list="tags" {...p} />;
+
+/**
+ * The sheet: tap names onto the dish, add more, and Edit to rename or delete.
+ * Without value/onChange it only manages the list (opens in Edit, with the add box).
+ */
+export function NamesSheet({
+  list,
+  value = [],
   onChange,
   onClose,
 }: {
-  value: string[];
-  onChange: (spices: string[]) => void;
+  list: NameList;
+  value?: string[];
+  onChange?: (names: string[]) => void;
   onClose: () => void;
 }) {
+  const w = WORDS[list];
+  const manageOnly = !onChange;
+  const change = onChange ?? (() => {});
   const settings = useSettings();
   const [name, setName] = useState('');
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(manageOnly);
   // Names being changed, by their current name; saved together when editing ends.
   const [drafts, setDrafts] = useState<Map<string, string>>(new Map());
   // Deleting asks once (no undo: an open form would save over it).
   const [confirming, setConfirming] = useState<string | null>(null);
   if (!settings) return null;
-  const all = mergeSpices(settings.spices, value);
+  const all = mergeSpices(settings[list], value);
 
   function toggle(spice: string) {
-    onChange(value.includes(spice) ? value.filter((s) => s !== spice) : [...value, spice]);
+    change(value.includes(spice) ? value.filter((s) => s !== spice) : [...value, spice]);
   }
 
   async function add() {
     const spice = matchSpice(all, name);
     if (!spice) return;
     setName('');
-    if (!value.includes(spice)) onChange([...value, spice]);
-    await addSpice(spice);
+    if (!manageOnly && !value.includes(spice)) change([...value, spice]);
+    await addName(list, spice);
   }
 
   function saveNames() {
     const renames = new Map([...drafts].filter(([from, to]) => to.trim() && to.trim() !== from));
     setDrafts(new Map());
     if (!renames.size) return;
-    onChange(renameInList(value, renames));
-    void renameSpices(renames);
+    change(renameInList(value, renames));
+    void renameNames(list, renames);
   }
 
   async function remove(spice: string) {
     setDrafts((d) => new Map([...d].filter(([from]) => from !== spice)));
-    onChange(value.filter((s) => s !== spice));
+    change(value.filter((s) => s !== spice));
     setConfirming(null);
-    await deleteSpice(spice);
+    await deleteName(list, spice);
   }
 
   function close() {
     // Names still being changed, or typed but not added yet, still count.
     if (editing) saveNames();
-    else void add();
+    void add();
     onClose();
   }
 
   function stopEditing() {
     saveNames();
+    if (manageOnly) return close();
     setConfirming(null);
     setEditing(false);
   }
 
+  const addBox = (
+    <div className="spices-sheet__add">
+      <TextInput value={name} onChange={setName} placeholder={`Add another ${w.one}`} maxLength={40} onEnter={add} label={`Add another ${w.one}`} />
+      <button type="button" className="soft-button t-caption-strong" onClick={add} disabled={!name.trim()}>
+        Add
+      </button>
+    </div>
+  );
+
   const footer = editing ? (
     <button type="button" className="primary-button t-nav-action-strong" onClick={stopEditing}>
-      Done editing
+      {manageOnly ? 'Done' : 'Done editing'}
     </button>
   ) : (
     <div className="spices-sheet__actions">
@@ -105,11 +134,12 @@ function SpicesSheet({
   );
 
   return (
-    <Sheet title={editing ? 'Edit spices' : 'Spices'} leading={null} onClose={close} footer={footer}>
+    <Sheet title={editing ? `Edit ${w.many}` : w.Many} leading={null} onClose={close} footer={footer}>
       <div className="spices-sheet">
         {editing ? (
           <>
-            <p className="t-caption spices-sheet__help">Changes show on every meal that uses the spice.</p>
+            {addBox}
+            <p className="t-caption spices-sheet__help">Changes show on every meal that uses the {w.one}.</p>
             <ul className="spice-rows">
               {all.map((spice) => (
                 <li key={spice} className="spice-row">
@@ -139,13 +169,8 @@ function SpicesSheet({
           </>
         ) : (
           <>
-            <div className="spices-sheet__add">
-              <TextInput value={name} onChange={setName} placeholder="Add another spice" maxLength={40} onEnter={add} label="Add another spice" />
-              <button type="button" className="soft-button t-caption-strong" onClick={add} disabled={!name.trim()}>
-                Add
-              </button>
-            </div>
-            <div className="spices-sheet__chips" role="group" aria-label="Spices">
+            {addBox}
+            <div className="spices-sheet__chips" role="group" aria-label={w.Many}>
               {all.map((spice) => {
                 const on = value.includes(spice);
                 return (
