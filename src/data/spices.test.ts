@@ -4,7 +4,7 @@ import { db } from './db';
 import { createItem, updateItem } from './items';
 import { ensureSeeded } from './seed';
 import { getSettings, updateSettings } from './settings';
-import { addName, addSpice, deleteName, deleteSpice, renameNames, renameSpices } from './spices';
+import { addName, addSpice, deleteName, deleteSpice, moveName, renameNames, renameSpices } from './spices';
 import { resetDb } from './testUtils';
 
 beforeEach(async () => {
@@ -58,7 +58,7 @@ describe('tags', () => {
     expect((await db.items.get(item.id))!.tags).toEqual(['Autumn', 'Winter']);
     await deleteName('tags', 'Winter');
     expect((await db.items.get(item.id))!.tags).toEqual(['Autumn']);
-    expect((await getSettings()).tags).toEqual(['Autumn', 'Game day', 'Spring', 'Summer']);
+    expect((await getSettings()).tags).toEqual(['Autumn', 'Spring', 'Summer', 'Game day']);
   });
 
   it('editing a dish without tags leaves its tags alone', async () => {
@@ -66,5 +66,17 @@ describe('tags', () => {
     const item = await createItem({ name: 'Soup', categoryId, tags: ['Winter'] });
     await updateItem(item.id, { name: 'Soup', categoryId, ingredients: [] });
     expect((await db.items.get(item.id))!.tags).toEqual(['Winter']);
+  });
+});
+
+describe('tag order', () => {
+  it('new tags go last, renames keep their place, and tags can be moved', async () => {
+    for (const t of ['Spring', 'Summer', 'Fall']) await addName('tags', t);
+    expect((await getSettings()).tags).toEqual(['Spring', 'Summer', 'Fall']);
+    await renameNames('tags', new Map([['Summer', 'BBQ']]));
+    expect((await getSettings()).tags).toEqual(['Spring', 'BBQ', 'Fall']);
+    await moveName('tags', 'Fall', -1);
+    await moveName('tags', 'Spring', -1); // already first
+    expect((await getSettings()).tags).toEqual(['Spring', 'Fall', 'BBQ']);
   });
 });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSettings } from '../data/settings';
-import { addName, deleteName, renameNames, type NameList } from '../data/spices';
+import { addName, deleteName, isAlphabetical, moveName, renameNames, type NameList } from '../data/spices';
 import { matchSpice, mergeSpices, renameInList, spiceLine } from '../domain/spices';
 import { TextInput } from './controls';
 import { Icon } from './Icon';
@@ -58,7 +58,8 @@ export function NamesSheet({
   // Deleting asks once (no undo: an open form would save over it).
   const [confirming, setConfirming] = useState<string | null>(null);
   if (!settings) return null;
-  const all = mergeSpices(settings[list], value);
+  const alphabetical = isAlphabetical(list);
+  const all = mergeSpices(settings[list], value, alphabetical);
 
   function toggle(spice: string) {
     change(value.includes(spice) ? value.filter((s) => s !== spice) : [...value, spice]);
@@ -149,17 +150,41 @@ export function NamesSheet({
           <>
             {addBox}
             <p className="t-caption spices-sheet__help">
-              {all.length ? `Changes show on every meal that uses the ${w.one}.` : `No ${w.many} yet. Type one above and tap Add.`}
+              {all.length
+                ? `Changes show on every meal that uses the ${w.one}.${alphabetical ? '' : ' Use the arrows to set the order of your Recipe Box sections.'}`
+                : `No ${w.many} yet. Type one above and tap Add.`}
             </p>
             <ul className="spice-rows">
-              {all.map((spice) => (
-                <li key={spice} className="spice-row">
+              {all.map((spice, index) => (
+                <li key={spice} className={`spice-row${alphabetical ? '' : ' spice-row--ordered'}`}>
                   <TextInput
                     value={drafts.get(spice) ?? spice}
                     onChange={(v) => setDrafts((d) => new Map(d).set(spice, v))}
                     maxLength={40}
                     label={`Name of ${spice}`}
                   />
+                  {!alphabetical && (
+                    <span className="spice-row__move">
+                      <button
+                        type="button"
+                        className="spice-row__arrow spice-row__arrow--up"
+                        aria-label={`Move ${spice} up`}
+                        disabled={index === 0}
+                        onClick={() => void moveName(list, spice, -1)}
+                      >
+                        <Icon name="chevron-down" size={18} />
+                      </button>
+                      <button
+                        type="button"
+                        className="spice-row__arrow"
+                        aria-label={`Move ${spice} down`}
+                        disabled={index === all.length - 1}
+                        onClick={() => void moveName(list, spice, 1)}
+                      >
+                        <Icon name="chevron-down" size={18} />
+                      </button>
+                    </span>
+                  )}
                   <button type="button" className="spice-row__delete" aria-label={`Delete ${spice}`} onClick={() => setConfirming(spice)}>
                     <Icon name="trash" size={20} />
                   </button>

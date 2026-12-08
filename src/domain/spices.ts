@@ -22,16 +22,26 @@ export function matchSpice(list: string[], name: string): string {
   return list.find((s) => same(s, clean)) ?? clean;
 }
 
-/** Both lists together, no repeats (ignoring case), alphabetical. */
-export function mergeSpices(list: string[], more: string[]): string[] {
+/** Both lists together, no repeats (ignoring case); alphabetical, or in the given order (tags). */
+export function mergeSpices(list: string[], more: string[], alphabetical = true): string[] {
   const out: string[] = [];
   for (const name of [...list, ...more].map(tidy)) if (name && !out.some((s) => same(s, name))) out.push(name);
-  return out.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+  return alphabetical ? out.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })) : out;
 }
 
 /** The list with spices renamed (old name → new name). Blank names are ignored; a repeat becomes one. */
-export function renameInList(list: string[], renames: Map<string, string>): string[] {
-  return mergeSpices(list.map((s) => tidy(renames.get(s) ?? '') || s), []);
+export function renameInList(list: string[], renames: Map<string, string>, alphabetical = true): string[] {
+  return mergeSpices(list.map((s) => tidy(renames.get(s) ?? '') || s), [], alphabetical);
+}
+
+/** The list with one name moved up (-1) or down (+1); unchanged at either end. */
+export function moveInList(list: string[], name: string, delta: -1 | 1): string[] {
+  const from = list.indexOf(name);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= list.length) return list;
+  const out = [...list];
+  [out[from], out[to]] = [out[to], out[from]];
+  return out;
 }
 
 /** "Cumin, Paprika, Salt" */

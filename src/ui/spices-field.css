@@ -66,6 +66,27 @@
   gap: 4px;
   align-items: center;
 }
+.spice-row--ordered {
+  grid-template-columns: 1fr auto auto;
+}
+/* Tags: up/down arrows to set the order of Recipe Box sections. */
+.spice-row__move {
+  display: flex;
+}
+.spice-row__arrow {
+  width: 36px;
+  height: var(--tap);
+  display: grid;
+  place-items: center;
+  color: var(--accent-text);
+}
+.spice-row__arrow:disabled {
+  color: var(--text-secondary);
+  opacity: 0.4;
+}
+.spice-row__arrow--up > * {
+  transform: rotate(180deg);
+}
 .spice-row__delete {
   width: var(--tap);
   height: var(--tap);

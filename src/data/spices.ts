@@ -1,14 +1,17 @@
-import { mergeSpices, renameInList } from '../domain/spices';
+import { mergeSpices, moveInList, renameInList } from '../domain/spices';
 import { db } from './db';
 import { getSettings, updateSettings } from './settings';
 
 /** The household lists of names that dishes pick from. */
 export type NameList = 'spices' | 'tags';
 
+/** Spices stay alphabetical; tags keep the household's own order (it's the order of Recipe Box sections). */
+export const isAlphabetical = (list: NameList) => list === 'spices';
+
 /** Adds a name to the household's list. */
 export async function addName(list: NameList, name: string): Promise<void> {
   await db.transaction('rw', db.settings, db.household, async () => {
-    await updateSettings({ [list]: mergeSpices((await getSettings())[list], [name]) });
+    await updateSettings({ [list]: mergeSpices((await getSettings())[list], [name], isAlphabetical(list)) });
   });
 }
 
@@ -16,7 +19,7 @@ export async function addName(list: NameList, name: string): Promise<void> {
 export async function renameNames(list: NameList, renames: Map<string, string>): Promise<void> {
   if (!renames.size) return;
   await db.transaction('rw', db.settings, db.household, db.items, async () => {
-    await updateSettings({ [list]: renameInList((await getSettings())[list], renames) });
+    await updateSettings({ [list]: renameInList((await getSettings())[list], renames, isAlphabetical(list)) });
     await db.items
       .filter((i) => !!i[list]?.some((s) => renames.has(s)))
       .modify((i) => {
@@ -34,6 +37,13 @@ export async function deleteName(list: NameList, name: string): Promise<void> {
       .modify((i) => {
         i[list] = i[list]!.filter((s) => s !== name);
       });
+  });
+}
+
+/** Moves a name up (-1) or down (+1) in the household's list (tags). */
+export async function moveName(list: NameList, name: string, delta: -1 | 1): Promise<void> {
+  await db.transaction('rw', db.settings, db.household, async () => {
+    await updateSettings({ [list]: moveInList((await getSettings())[list], name, delta) });
   });
 }
 
