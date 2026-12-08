@@ -91,6 +91,7 @@
   --text-on-tint: #334155;
   --text-checked: #5e6e84;
   --accent-text: #2563eb;
+  --have-fill: #15803d; /* Shopping List "Have it" check */
   --accent-soft: #dbeafe;
   --banner-bg: #0f172a;
   --banner-text: #f1f5f9;
@@ -113,6 +114,8 @@
     --text-on-tint: #cbd5e1;
     --text-checked: #94a3b8;
     --accent-text: #60a5fa;
+  --have-fill: #16a34a;
+    --have-fill: #16a34a;
     --accent-soft: #1e3a8a;
     --banner-bg: #f1f5f9;
     --banner-text: #0f172a;

@@ -81,6 +81,8 @@ export interface DeviceSettings {
   reminderTime: string;
   lastReminderShownAt?: number;
   hideCheckedOnShoppingList: boolean;
+  /** Shopping List: what a tap marks — bought (default) or already have. */
+  shoppingCheckMode?: 'buy' | 'have';
   /** How the Recipe Box is sorted on this phone (default: by tag). */
   recipeBoxSort?: RecipeSort;
   /** Category screen: the On This Week box is folded (default open). */
