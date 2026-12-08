@@ -1,8 +1,8 @@
-# Neatly Menu
+# Menu by Tidy Folk
 
 A personal, on-device meal catalog for weekly grocery planning, built as an installable web app (PWA). Same setup as Neatly Household.
 
-- **Spec:** `SPEC.md` (behavior) · **Design:** Figma "Neatly Menu" (looks) · **Rules for Claude:** `CLAUDE.md`
+- **Spec:** `SPEC.md` (behavior) · **Design:** Figma "Neatly Menu" (looks; not yet updated for the Tidy Folk rebrand, so SPEC.md section 9 and `branding/` win for colors, type and logo) · **Rules for Claude:** `CLAUDE.md`
 - **Live:** https://rcourtneygrace.github.io/neatly-menu/
 
 ## Run it
@@ -72,7 +72,7 @@ with `VITE_SYNC_URL=http://localhost:8787` in `.env.local`.
 - Undo, Clear everything and Load sample meals delete by id, so other phones hear about them.
 - Invite link: `#/join/<key>`. On iPhone, Safari and the Home Screen app keep separate data, so the join page
   explains pasting the invite in Settings › Join someone else's household (as in Neatly Household).
-- "Send Neatly Menu to someone" shares the plain app link: they get their own blank copy.
+- "Send Menu by Tidy Folk to someone" shares the plain app link: they get their own blank copy.
 
 ## Decisions
 
@@ -82,7 +82,14 @@ with `VITE_SYNC_URL=http://localhost:8787` in `.env.local`.
 - Light/dark colors: light by default, dark under `prefers-color-scheme: dark` unless `<html data-theme="light">`, and always with `data-theme="dark"`. (An earlier `light-dark()` version didn't switch on iPhone Safari.) `.theme-light` / `.theme-dark` force one mode for previews.
 - Category colors: `.cat--<key>` sets `--cat-bg`, `--cat-header`, `--cat-accent`, `--cat-name`, `--cat-swatch`; records store only the key.
 - Footer captions (13 pt in SPEC 9.3) use a 13/18 line height; Figma gives no separate line height.
-- Wordmark uses the system font at weight 860 (SF Pro Heavy on Apple devices).
+- Tidy Folk rebrand (owner request, 2026-12-08), visual only. The brief was written for an iOS app; web equivalents:
+  - Name: install name "Menu by Tidy Folk", Home Screen label "Menu". User-facing "Neatly Menu" became "Menu by Tidy Folk" (or "Menu" where it means the Home Screen icon). Database name, sync server URL, package and repo names stay `neatly-menu` so phones keep their data and sharing keeps working.
+  - Fonts: Fraunces from `@fontsource-variable/fraunces` (the opsz axis, so optical size follows the text size) rather than static .ttf files; the OFL license ships in the package. Letter spacing in `em`; sizes stay in `rem` so text follows the phone's text size.
+  - Logo: the TF monogram is an inline SVG (`src/ui/Monogram.tsx`) with its three layers filled by tokens; the layer SVGs are in `branding/`. The F uses accent/text (#0C5388 light) as the brief says, not the #186AA6 of the source logo file.
+  - Section labels and eyebrows share one style, so form field labels ("Name", "Color", "Preview") are Fraunces Italic too.
+  - App icon: `branding/app-icon-menu.svg` rendered with square corners to 180/192/512 PNGs (`branding/AppIcon-1024.png` is the master). The 512 is also the Android maskable icon; its card reaches slightly past the round safe zone.
+  - Dinner brand color is a render-time rule (`displayColorKey` in `src/domain/categoryColors.ts`, `useCategoryColor` in `src/ui/`). With the color picker hidden, Dinner's Edit Category footer reads "Dinner can be renamed, but it can't be deleted."
+  - Neutral shadows use ink (#1C1E1B) through `--shadow-rgb`; the browser theme color in dark mode is #1C1E1B.
 - Figma icon exports included Figma's gray canvas square; it was removed so icons draw as masks in the text color.
 - Data: week keys are local "YYYY-MM-DDTHH:mm" strings (src/domain/week.ts). Unique indexes back up the rules: one pick per item per week, one note per night.
 - Setting a dinner or note on a taken night replaces what was there; the replaced dinner leaves This Week (SPEC 6.3).

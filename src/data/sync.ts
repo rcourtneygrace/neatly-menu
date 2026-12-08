@@ -250,6 +250,6 @@ export function startSyncLoop(): void {
 export const SYNC_ERRORS: Record<string, string> = {
   offline: "You're offline. Changes will sync when you're back online.",
   'not allowed': 'This invite no longer works. Ask for a new one.',
-  failed: "Couldn't sync just now. Neatly Menu will try again shortly.",
+  failed: "Couldn't sync just now. Menu will try again shortly.",
   empty: "That invite didn't lead to a household. Check the link and try again.",
 };
