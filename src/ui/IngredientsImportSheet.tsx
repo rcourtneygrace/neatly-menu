@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchRecipeIngredients, RecipeBlockedError } from '../data/recipeFetch';
+import { useSettings } from '../data/settings';
+import { ingredientName } from '../domain/ingredientName';
 import { parseIngredientLines } from '../domain/ingredients';
 import { recipeDomain, recipeHref } from '../domain/recipe';
 import { Icon } from './Icon';
@@ -14,6 +16,7 @@ type Props =
  * Paste ingredients (SPEC 5.9) and Get from recipe (SPEC 6.6): one preview, "WILL ADD · n ingredients".
  */
 export function IngredientsImportSheet(props: Props) {
+  const settings = useSettings();
   const [text, setText] = useState('');
   const [fetched, setFetched] = useState<{ lines: string[] } | { failed: true; blocked?: boolean } | null>(null);
 
@@ -40,7 +43,9 @@ export function IngredientsImportSheet(props: Props) {
     };
   }, [props.mode, url]);
 
-  const lines = props.mode === 'paste' ? parseIngredientLines(text) : fetched && 'lines' in fetched ? fetched.lines : [];
+  const raw = props.mode === 'paste' ? parseIngredientLines(text) : fetched && 'lines' in fetched ? fetched.lines : [];
+  // Settings › Add recipe amounts off: just the names ("Orzo").
+  const lines = settings?.recipeAmounts ? raw : raw.map(ingredientName);
   const n = lines.length;
   const add = () => n && props.onAdd(lines);
   const label = `Add ${n} ingredient${n === 1 ? '' : 's'}`;
@@ -112,9 +117,12 @@ export function IngredientsImportSheet(props: Props) {
 
         {props.mode === 'paste' && (
           <p className="t-footer import__help">
-            Bullets, numbers, headings like “Ingredients” and blank lines are removed. Each remaining line becomes one ingredient, word for
-            word.
+            Bullets, numbers, headings like “Ingredients” and blank lines are removed. Each remaining line becomes one ingredient
+            {settings?.recipeAmounts ? ', word for word.' : '; amounts and prep notes are left off (Settings › Add recipe amounts).'}
           </p>
+        )}
+        {props.mode === 'recipe' && !settings?.recipeAmounts && n > 0 && (
+          <p className="t-footer import__help">Amounts and prep notes are left off (Settings › Add recipe amounts).</p>
         )}
         {n > 0 && (
           <button type="button" className="primary-button t-nav-title" onClick={add}>

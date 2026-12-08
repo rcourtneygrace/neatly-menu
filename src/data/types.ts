@@ -90,6 +90,8 @@ export interface Household {
   id: 'household';
   name: string;
   weeklyDinnerPlanner: boolean;
+  /** Get from recipe / Paste keep amounts ("1½ cups orzo, uncooked"); off = just the name ("Orzo"). */
+  recipeAmounts: boolean;
   /** 0 = Sunday … 6 = Saturday (Date.getDay). */
   resetWeekday: number;
   /** "HH:mm", 24-hour. */

@@ -95,6 +95,23 @@ export function SettingsScreen() {
           </div>
         </Section>
 
+        <Section
+          label="Recipes"
+          footer="Off: “1½ cups orzo, uncooked” comes in as just “Orzo”. On: the whole line, amounts and all. For Get from recipe and Paste a list."
+        >
+          <div className="settings-row settings-row--tall">
+            <span className="settings-row__text">
+              <span className="t-body-item">Add recipe amounts</span>
+              <span className="t-footer settings-row__help">Keep amounts and prep notes on ingredients.</span>
+            </span>
+            <Switch
+              checked={settings.recipeAmounts}
+              label="Add recipe amounts"
+              onChange={(on) => updateSettings({ recipeAmounts: on })}
+            />
+          </div>
+        </Section>
+
         <Section label="Weekly Reset" footer="This Week clears automatically and everything goes back to your Meal Plan.">
           <PickerRow label="Reset day" value={weekdayName(settings.resetWeekday)}>
             <select
