@@ -67,25 +67,24 @@
   align-items: center;
 }
 .spice-row--ordered {
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: auto 1fr auto;
+  position: relative;
+  background: var(--bg-raised);
+  border-radius: 12px;
 }
-/* Tags: up/down arrows to set the order of Recipe Box sections. */
-.spice-row__move {
-  display: flex;
+/* Tags: drag ≡ to set the order of Recipe Box sections. */
+.spice-row--dragging {
+  z-index: 2;
+  box-shadow: 0 12px 28px rgb(15 23 41 / 0.22);
 }
-.spice-row__arrow {
-  width: 36px;
+.spice-row__handle {
+  width: var(--tap);
   height: var(--tap);
   display: grid;
   place-items: center;
-  color: var(--accent-text);
-}
-.spice-row__arrow:disabled {
   color: var(--text-secondary);
-  opacity: 0.4;
-}
-.spice-row__arrow--up > * {
-  transform: rotate(180deg);
+  touch-action: none;
+  cursor: grab;
 }
 .spice-row__delete {
   width: var(--tap);

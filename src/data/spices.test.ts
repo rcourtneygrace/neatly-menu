@@ -4,7 +4,7 @@ import { db } from './db';
 import { createItem, updateItem } from './items';
 import { ensureSeeded } from './seed';
 import { getSettings, updateSettings } from './settings';
-import { addName, addSpice, deleteName, deleteSpice, moveName, renameNames, renameSpices } from './spices';
+import { addName, addSpice, deleteName, deleteSpice, moveName, renameNames, renameSpices, reorderNames } from './spices';
 import { resetDb } from './testUtils';
 
 beforeEach(async () => {
@@ -78,5 +78,7 @@ describe('tag order', () => {
     await moveName('tags', 'Fall', -1);
     await moveName('tags', 'Spring', -1); // already first
     expect((await getSettings()).tags).toEqual(['Spring', 'Fall', 'BBQ']);
+    await reorderNames('tags', ['BBQ', 'Spring']); // Fall was left out: it stays, at the end
+    expect((await getSettings()).tags).toEqual(['BBQ', 'Spring', 'Fall']);
   });
 });

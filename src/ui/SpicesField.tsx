@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSettings } from '../data/settings';
-import { addName, deleteName, isAlphabetical, moveName, renameNames, type NameList } from '../data/spices';
+import { addName, deleteName, isAlphabetical, moveName, renameNames, reorderNames, type NameList } from '../data/spices';
 import { matchSpice, mergeSpices, renameInList, spiceLine } from '../domain/spices';
 import { TextInput } from './controls';
 import { Icon } from './Icon';
@@ -57,9 +57,46 @@ export function NamesSheet({
   const [drafts, setDrafts] = useState<Map<string, string>>(new Map());
   // Deleting asks once (no undo: an open form would save over it).
   const [confirming, setConfirming] = useState<string | null>(null);
+  // Dragging a tag by its handle (like Reorder): the order shown while dragging, saved on drop.
+  const [dragOrder, setDragOrder] = useState<string[] | null>(null);
+  const [dragging, setDragging] = useState<{ name: string; offset: number } | null>(null);
+  const drag = useRef<{ name: string; startY: number; startIndex: number; rowHeight: number } | null>(null);
   if (!settings) return null;
   const alphabetical = isAlphabetical(list);
   const all = mergeSpices(settings[list], value, alphabetical);
+  const rows = dragOrder ?? all;
+
+  function onDragStart(e: React.PointerEvent<HTMLButtonElement>, spice: string) {
+    const row = e.currentTarget.closest('li');
+    if (!row) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { name: spice, startY: e.clientY, startIndex: all.indexOf(spice), rowHeight: row.offsetHeight + 8 };
+    setDragOrder(all);
+    setDragging({ name: spice, offset: 0 });
+  }
+
+  function onDragMove(e: React.PointerEvent) {
+    const d = drag.current;
+    if (!d || !dragOrder) return;
+    const dy = e.clientY - d.startY;
+    const current = dragOrder.indexOf(d.name);
+    const wanted = Math.max(0, Math.min(dragOrder.length - 1, d.startIndex + Math.round(dy / d.rowHeight)));
+    if (wanted !== current) {
+      const next = [...dragOrder];
+      next.splice(current, 1);
+      next.splice(wanted, 0, d.name);
+      setDragOrder(next);
+    }
+    setDragging({ name: d.name, offset: dy - (wanted - d.startIndex) * d.rowHeight });
+  }
+
+  async function onDragEnd() {
+    if (!drag.current) return;
+    drag.current = null;
+    setDragging(null);
+    if (dragOrder) await reorderNames(list, dragOrder);
+    setDragOrder(null);
+  }
 
   function toggle(spice: string) {
     change(value.includes(spice) ? value.filter((s) => s !== spice) : [...value, spice]);
@@ -151,12 +188,30 @@ export function NamesSheet({
             {addBox}
             <p className="t-caption spices-sheet__help">
               {all.length
-                ? `Changes show on every meal that uses the ${w.one}.${alphabetical ? '' : ' Use the arrows to set the order of your Recipe Box sections.'}`
+                ? `Changes show on every meal that uses the ${w.one}.${alphabetical ? '' : ' Drag ≡ to set the order of your Recipe Box sections.'}`
                 : `No ${w.many} yet. Type one above and tap Add.`}
             </p>
             <ul className="spice-rows">
-              {all.map((spice, index) => (
-                <li key={spice} className={`spice-row${alphabetical ? '' : ' spice-row--ordered'}`}>
+              {rows.map((spice, index) => (
+                <li
+                  key={spice}
+                  className={`spice-row${alphabetical ? '' : ' spice-row--ordered'}${dragging?.name === spice ? ' spice-row--dragging' : ''}`}
+                  style={dragging?.name === spice ? { transform: `translateY(${dragging.offset}px)` } : undefined}
+                >
+                  {!alphabetical && (
+                    <button
+                      type="button"
+                      className="spice-row__handle"
+                      aria-hidden
+                      tabIndex={-1}
+                      onPointerDown={(e) => onDragStart(e, spice)}
+                      onPointerMove={onDragMove}
+                      onPointerUp={onDragEnd}
+                      onPointerCancel={onDragEnd}
+                    >
+                      <Icon name="drag" size={20} />
+                    </button>
+                  )}
                   <TextInput
                     value={drafts.get(spice) ?? spice}
                     onChange={(v) => setDrafts((d) => new Map(d).set(spice, v))}
@@ -164,26 +219,24 @@ export function NamesSheet({
                     label={`Name of ${spice}`}
                   />
                   {!alphabetical && (
-                    <span className="spice-row__move">
+                    <>
                       <button
                         type="button"
-                        className="spice-row__arrow spice-row__arrow--up"
-                        aria-label={`Move ${spice} up`}
+                        className="visually-hidden"
                         disabled={index === 0}
                         onClick={() => void moveName(list, spice, -1)}
                       >
-                        <Icon name="chevron-down" size={18} />
+                        Move {spice} up
                       </button>
                       <button
                         type="button"
-                        className="spice-row__arrow"
-                        aria-label={`Move ${spice} down`}
-                        disabled={index === all.length - 1}
+                        className="visually-hidden"
+                        disabled={index === rows.length - 1}
                         onClick={() => void moveName(list, spice, 1)}
                       >
-                        <Icon name="chevron-down" size={18} />
+                        Move {spice} down
                       </button>
-                    </span>
+                    </>
                   )}
                   <button type="button" className="spice-row__delete" aria-label={`Delete ${spice}`} onClick={() => setConfirming(spice)}>
                     <Icon name="trash" size={20} />

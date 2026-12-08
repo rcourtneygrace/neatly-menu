@@ -47,6 +47,15 @@ export async function moveName(list: NameList, name: string, delta: -1 | 1): Pro
   });
 }
 
+/** Saves a new order for the household's list (tags, after a drag). Names not in it keep their place at the end. */
+export async function reorderNames(list: NameList, order: string[]): Promise<void> {
+  await db.transaction('rw', db.settings, db.household, async () => {
+    const current = (await getSettings())[list];
+    const kept = order.filter((n) => current.includes(n));
+    await updateSettings({ [list]: [...kept, ...current.filter((n) => !kept.includes(n))] });
+  });
+}
+
 export const addSpice = (name: string) => addName('spices', name);
 export const renameSpices = (renames: Map<string, string>) => renameNames('spices', renames);
 export const deleteSpice = (name: string) => deleteName('spices', name);
