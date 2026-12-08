@@ -5,26 +5,15 @@
   z-index: 5;
   display: grid;
   gap: 12px;
-  padding: 0 var(--gutter);
+  padding: 0 var(--gutter) 12px;
   background: var(--bg-page);
   border-bottom: 1px solid var(--border-divider);
 }
-.shopping__title-row,
-.shopping__subtitle-row {
+.shopping__title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-.shopping__subtitle-row {
-  margin-top: -12px;
-}
-.shopping__subtitle {
-  color: var(--text-secondary);
-}
-.shopping__subtitle-row .text-button:disabled {
-  color: var(--text-secondary);
-  opacity: 0.5;
 }
 .shopping__list {
   display: grid;

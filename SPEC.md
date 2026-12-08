@@ -196,7 +196,7 @@ Opened by tapping any item row on This Week.
 - On Add: create `Item(isOneOff: !switch)`, create the `WeeklyPick` (with the night if opened from a night). Undo banner "‹Name› added for this week".
 
 ### 5.7 Shopping List (tab 2)
-**Header (fixed):** wordmark · "Shopping List" · **Hide checked** pill (toggle, persisted) · subtitle "8 of 24 checked · resets Sunday" · **Uncheck all** text button.
+**Header (fixed):** wordmark · "Shopping List" · **Hide checked** pill (toggle, persisted) · the Already have / Buying switch, with 12px below it before the divider. (The "8 of 24 checked · resets Sunday · Uncheck all" line was removed at the owner's request, 2026-12-07; checks still clear at the weekly reset.)
 
 **Buying / Already have** (owner request 2026-12-07; replaced a swipe version the same day): a switch under the header — **Already have** (green check, token `--have-fill`) first, then **Buying** (blue check), in the order you shop; saved per phone (`DeviceSettings.shoppingCheckMode`, default Buying). Tapping an ingredient checks it in the current mode; tapping a checked one (either color) unchecks it. The dish circle checks the rest in the current mode. Both count as done; the dish line adds "· n already have". Uncheck all clears both. Stored as `WeeklyPick.haveIngredientIds` (never also in `checkedIngredientIds`).
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useShoppingData } from '../../data/hooks';
 import { updateSettings } from '../../data/settings';
-import { setPickChecks, uncheckAll } from '../../data/shopping';
+import { setPickChecks } from '../../data/shopping';
 import type { Category, Item, WeeklyPick } from '../../data/types';
 import { categoryClass } from '../../domain/categoryColors';
 import { buildShoppingList, toggleDish, toggleIngredient, type CheckMode, type DishState, type ShopDish } from '../../domain/shopping';
@@ -10,8 +10,7 @@ import { spiceLine } from '../../domain/spices';
 import { nightDate } from '../../domain/week';
 import { Icon, Wordmark } from '../../ui';
 import { Pill } from '../../ui/controls';
-import { useUndo } from '../../ui/undoContext';
-import { nightLabels, weekdayName } from '../meal-plan/nights';
+import { nightLabels } from '../meal-plan/nights';
 import './shopping.css';
 
 type Dish = ShopDish<Item, WeeklyPick>;
@@ -27,7 +26,6 @@ function isToday(week: string, night: number) {
 /** Shopping List tab (SPEC 5.7): the only place things get checked off. */
 export function ShoppingScreen() {
   const data = useShoppingData();
-  const undo = useUndo();
   // Collapse choices per dish, remembered only for the state they were made in (all-checked dishes fold by themselves).
   const [folds, setFolds] = useState<Record<string, { collapsed: boolean; state: DishState }>>({});
   if (!data) return <main className="screen" />;
@@ -72,19 +70,6 @@ export function ShoppingScreen() {
           <Pill pressed={hideChecked} onClick={() => updateSettings({ hideCheckedOnShoppingList: !hideChecked })}>
             {hideChecked ? 'Show checked' : 'Hide checked'}
           </Pill>
-        </div>
-        <div className="shopping__subtitle-row">
-          <p className="t-caption shopping__subtitle">
-            {list.done} of {list.total} checked · resets {weekdayName(settings.resetWeekday)}
-          </p>
-          <button
-            type="button"
-            className="text-button t-caption-strong"
-            disabled={list.done === 0}
-            onClick={() => undo.run('Unchecked everything', () => uncheckAll(week))}
-          >
-            Uncheck all
-          </button>
         </div>
         {/* What a tap marks: bought (blue check) or already have (green check). */}
         <div className={`segmented shopping__mode shopping__mode--${mode}`} role="radiogroup" aria-label="Tap to mark">
