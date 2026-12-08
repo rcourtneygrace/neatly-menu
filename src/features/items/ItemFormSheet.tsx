@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { createCategory } from '../../data/categories';
 import { useCatalog, useItem } from '../../data/hooks';
-import { deleteFromHistory, moveToHistory } from '../../data/history';
+import { deleteFromHistory, moveToHistory, saveFromHistory } from '../../data/history';
 import { createItem, updateItem } from '../../data/items';
 import type { Ingredient, Item, RichText } from '../../data/types';
 import { suggestColor, type CategoryColorKey } from '../../domain/categoryColors';
+import { mealHistory } from '../../domain/mealHistory';
 import { isRichTextEmpty, normalizeRichText } from '../../domain/richText';
 import { CategoryPill, ColorPicker, DangerButton, Field, TextInput } from '../../ui/controls';
 import { Icon } from '../../ui/Icon';
@@ -75,8 +76,9 @@ function ItemForm({
 
   const canSave = name.trim().length > 0 && !!categoryId;
 
-  async function save() {
-    if (!canSave || !categoryId) return;
+  /** Writes the form; returns false when it can't be saved yet. */
+  async function persist(): Promise<boolean> {
+    if (!canSave || !categoryId) return false;
     const cleanNotes = notes && !isRichTextEmpty(notes) ? normalizeRichText(notes) : undefined;
     if (itemId) {
       await updateItem(itemId, {
@@ -100,6 +102,20 @@ function ItemForm({
         isOneOff: !!toRecipeBox,
       });
     }
+    return true;
+  }
+
+  async function save() {
+    if (await persist()) onClose();
+  }
+
+  /** Recipe Box → Staples: saves the edits, puts the meal on the Meal Plan, and tidies older copies of it. */
+  async function moveToStaples() {
+    if (!itemId || !catalog || !(await persist())) return;
+    const entry = mealHistory([...catalog.itemsById.values()]).find((e) => e.item.id === itemId || e.olderIds.includes(itemId));
+    const older = (entry ? [entry.item.id, ...entry.olderIds] : []).filter((id) => id !== itemId);
+    const where = catalog.categories.find((c) => c.id === categoryId)?.name ?? 'your staples';
+    await undo.run(`${name.trim()} moved to ${where} staples`, () => saveFromHistory(itemId, older));
     onClose();
   }
 
@@ -170,6 +186,16 @@ function ItemForm({
           <Field label="Tags" note={tags.length ? `· ${tags.length}` : '(optional) · e.g. Fall, to sort your Recipe Box'}>
             <TagsField value={tags} onChange={setTags} />
           </Field>
+
+          {inHistory && (
+            <div className="item-form__remove">
+              <button type="button" className="soft-button t-nav-title item-form__move" onClick={moveToStaples} disabled={!canSave}>
+                <Icon name="bookmark-plus" size={20} />
+                Move to Staples
+              </button>
+              <p className="t-footer item-form__remove-note">Puts it on your Meal Plan so it’s always there to pick.</p>
+            </div>
+          )}
 
           {itemId && (
             <div className="item-form__remove">

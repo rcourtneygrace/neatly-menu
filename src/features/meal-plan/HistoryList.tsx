@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../../data/db';
 import { useCatalog } from '../../data/hooks';
-import { deleteFromHistory, saveFromHistory } from '../../data/history';
+import { deleteFromHistory } from '../../data/history';
 import { updateSettings, useSettings } from '../../data/settings';
 import type { Item } from '../../data/types';
 import { addPick, removePick, setNight } from '../../data/week';
@@ -111,14 +111,11 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
             </button>
             <button
               type="button"
-              className="history-row__save t-caption-strong"
-              aria-label={`Save ${item.name} to your Meal Plan`}
-              onClick={() =>
-                undo.run(`${item.name} saved to ${category?.name ?? 'your Meal Plan'}`, () => saveFromHistory(item.id, olderIds))
-              }
+              className="add-row__edit"
+              aria-label={`Edit ${item.name}`}
+              onClick={() => setSheet({ kind: 'edit', itemId: item.id })}
             >
-              <Icon name="bookmark-plus" size={18} />
-              Save
+              <Icon name="pencil" size={19} />
             </button>
           </div>
         </SwipeRow>
@@ -184,9 +181,7 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
       )}
       <section className="add-list">
         {list.length > 0 && (
-          <p className="history-hint t-footer">
-            + adds to This Week · Save puts it back on your Meal Plan · Tap a meal, then Edit, to tag it · Swipe left to delete
-          </p>
+          <p className="history-hint t-footer">+ adds to This Week · ✎ to edit, tag, or move to Staples · Swipe left to delete</p>
         )}
       </section>
       {sheet?.kind === 'tags' && <NamesSheet list="tags" onClose={() => setSheet(null)} />}
