@@ -3,7 +3,7 @@ import { useCatalog } from '../../data/hooks';
 import { deleteFromHistory, saveFromHistory } from '../../data/history';
 import { useSettings } from '../../data/settings';
 import type { Item } from '../../data/types';
-import { addPick, removePick } from '../../data/week';
+import { addPick, removePick, setNight } from '../../data/week';
 import { historyTime, mealHistory } from '../../domain/mealHistory';
 import { matchesSearch } from '../../domain/search';
 import { Icon } from '../../ui';
@@ -13,6 +13,7 @@ import { useUndo } from '../../ui/undoContext';
 import { ItemFormSheet } from '../items/ItemFormSheet';
 import { NotesSheet } from '../items/NotesSheet';
 import { NightPickerSheet } from './NightPickerSheet';
+import { autoSlot } from './nights';
 import './category-screen.css';
 import './meal-history.css';
 
@@ -44,8 +45,11 @@ export function MealHistoryScreen() {
       await removePick(week, item.id);
       return;
     }
-    if (categoryOf(item.categoryId)?.isDinner && settings!.weeklyDinnerPlanner) {
-      setSheet({ kind: 'night', item });
+    if (categoryOf(item.categoryId)?.isDinner) {
+      const slot = autoSlot(catalog!, settings!.weeklyDinnerPlanner);
+      if (slot === undefined) return setSheet({ kind: 'night', item });
+      await setNight(week, slot, item.id);
+      setJustAdded((s) => new Set(s).add(item.id));
       return;
     }
     await addPick(week, item.id);

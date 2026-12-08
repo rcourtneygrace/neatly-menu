@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildThisWeek } from './thisWeek';
+import { buildThisWeek, firstOpenNight } from './thisWeek';
 
 const categories = [
   { id: 'snacks', name: 'Snacks', colorKey: 'mint', sortOrder: 2, isDinner: false },
@@ -18,15 +18,15 @@ const items = [
 const picks = [
   { id: 'p1', itemId: 'tacos', night: 0, addedAt: 5 },
   { id: 'p2', itemId: 'lasagna', night: 4, addedAt: 2 },
-  { id: 'p3', itemId: 'salmon', addedAt: 9 }, // added while the planner was off
+  { id: 'p3', itemId: 'salmon', addedAt: 9 }, // no slot (older versions of the app)
   { id: 'p4', itemId: 'yogurt', addedAt: 3 },
   { id: 'p5', itemId: 'trail', addedAt: 1 },
   { id: 'p6', itemId: 'wraps', addedAt: 4 },
 ];
 const notes = [{ id: 'n1', night: 5, text: 'Birthday dinner out' }];
 
-describe('buildThisWeek, planner on', () => {
-  const view = buildThisWeek({ categories, items, picks, notes, planner: true });
+describe('buildThisWeek', () => {
+  const view = buildThisWeek({ categories, items, picks, notes });
 
   it('fills the seven nights with dishes, notes and open nights', () => {
     expect(view.dinner!.nights.map((n) => n.kind)).toEqual(['dish', 'open', 'open', 'open', 'dish', 'note', 'open']);
@@ -47,21 +47,20 @@ describe('buildThisWeek, planner on', () => {
   });
 });
 
-describe('buildThisWeek, planner off', () => {
-  const view = buildThisWeek({ categories, items, picks, notes, planner: false });
-
-  it('has no Dinner card; Dinner is a normal group in its place and notes are hidden', () => {
-    expect(view.dinner).toBeNull();
-    expect(view.groups.map((g) => g.category.id)).toEqual(['dinner', 'lunch', 'snacks']);
-    expect(view.groups[0].rows.map((r) => r.item.id)).toEqual(['lasagna', 'tacos', 'salmon']);
-  });
-});
-
 describe('buildThisWeek, empty', () => {
   it('has seven open nights and no groups', () => {
-    const view = buildThisWeek({ categories, items, picks: [], notes: [], planner: true });
+    const view = buildThisWeek({ categories, items, picks: [], notes: [] });
     expect(view.dinner!.nights.every((n) => n.kind === 'open')).toBe(true);
     expect(view.groups).toEqual([]);
     expect(view.total).toBe(0);
+  });
+});
+
+describe('firstOpenNight', () => {
+  it('skips slots with a dinner or a note', () => {
+    expect(firstOpenNight([{ night: 0 }, { night: 2 }, {}], [{ night: 1 }])).toBe(3);
+  });
+  it('is undefined when all 7 are taken', () => {
+    expect(firstOpenNight([0, 1, 2, 3, 4].map((night) => ({ night })), [{ night: 5 }, { night: 6 }])).toBeUndefined();
   });
 });

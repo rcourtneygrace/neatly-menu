@@ -4,7 +4,7 @@ import { setNight } from '../../data/week';
 import { NIGHTS } from '../../domain/week';
 import { Sheet } from '../../ui/Sheet';
 import { useUndo } from '../../ui/undoContext';
-import { nightLabels } from './nights';
+import { useNightLabels } from './nights';
 import './night-picker.css';
 
 /**
@@ -14,6 +14,7 @@ import './night-picker.css';
 export function NightPickerSheet({ item, onClose, onPicked }: { item: Item; onClose: () => void; onPicked?: () => void }) {
   const catalog = useCatalog();
   const undo = useUndo();
+  const nightLabels = useNightLabels();
   if (!catalog) return null;
   const week = catalog.week;
 
@@ -24,25 +25,29 @@ export function NightPickerSheet({ item, onClose, onPicked }: { item: Item; onCl
   };
 
   async function pick(night: number) {
-    const { long } = nightLabels(week, night);
-    await undo.run(`${item.name} on ${long}`, () => setNight(week, night, item.id));
+    await undo.run(`${item.name} ${nightLabels(night).on}`, () => setNight(week, night, item.id));
     onPicked?.();
     onClose();
   }
 
+  const weekdays = !!nightLabels(0).date;
   return (
-    <Sheet title="Which night?" onClose={onClose}>
-      <p className="night-picker__help t-caption">Pick a night for {item.name}. A night that’s taken gets replaced.</p>
+    <Sheet title={weekdays ? 'Which night?' : 'Replace which dinner?'} onClose={onClose}>
+      <p className="night-picker__help t-caption">
+        {weekdays
+          ? `Pick a night for ${item.name}. A night that’s taken gets replaced.`
+          : `All 7 dinners are planned. Pick one to swap for ${item.name}.`}
+      </p>
       <div className="night-picker">
         {NIGHTS.map((night) => {
-          const { short, long, date } = nightLabels(week, night);
+          const { short, title, date } = nightLabels(night);
           const taken = onNight(night);
           return (
             <button
               key={night}
               type="button"
               className={`night-chip${taken ? ' night-chip--taken' : ''}`}
-              aria-label={taken ? `${long}, ${date}, replaces ${taken}` : `${long}, ${date}`}
+              aria-label={taken ? `${title}, replaces ${taken}` : title}
               onClick={() => pick(night)}
             >
               <span className="night-chip__day t-caption-strong">{short}</span>

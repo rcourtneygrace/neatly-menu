@@ -11,7 +11,7 @@ import './reorder.css';
 
 const plural = (n: number) => `${n} item${n === 1 ? '' : 's'}`;
 
-/** Reorder categories (SPEC 5.8). With the planner on, Dinner is locked first. Saved on every drop. */
+/** Reorder categories (SPEC 5.8). Dinner is locked first. Saved on every drop. */
 export function ReorderScreen() {
   const catalog = useCatalog();
   const settings = useSettings();
@@ -21,8 +21,7 @@ export function ReorderScreen() {
   const [announcement, setAnnouncement] = useState('');
   const drag = useRef<{ id: string; startY: number; startIndex: number; rowHeight: number } | null>(null);
 
-  const planner = settings?.weeklyDinnerPlanner ?? true;
-  const locked = planner ? catalog?.categories.find((c) => c.isDinner) : undefined;
+  const locked = catalog?.categories.find((c) => c.isDinner);
 
   useEffect(() => {
     if (catalog && !drag.current) setOrder(catalog.categories.filter((c) => c.id !== locked?.id));

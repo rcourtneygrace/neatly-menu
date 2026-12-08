@@ -109,7 +109,7 @@ spices: string[]                          // household's spice list, shared; sta
 ```
 
 Invariants:
-- Exactly one `Category` has `isDinner == true`. On first launch create it: name "Dinner", colorKey "pink", sortOrder 0. It can be renamed and recolored. It can never be deleted (owner decision 2026-11-29); with the planner off it behaves like any other category.
+- Exactly one `Category` has `isDinner == true`. On first launch create it: name "Dinner", colorKey "pink", sortOrder 0. It can be renamed and recolored. It can never be deleted (owner decision 2026-11-29). It always keeps its 7 dinner spots, with the planner on or off (owner decision 2026-12-07, see 6.2).
 - Per week, each night (0–6) holds **at most one** thing: either one Dinner `WeeklyPick` with that `night`, or one `NightNote`, or nothing.
 - An item is either on This Week (has a `WeeklyPick` for the current week) or not. Never two picks of the same item in one week.
 - One-off items (`isOneOff == true`) never appear in Meal Plan lists.
@@ -137,9 +137,9 @@ Screen names match the Figma frames. "Sheet" = bottom sheet with grabber; dismis
 3. **Section break:** a large gap (~50 pt), then "ALSO THIS WEEK" (bold, small caps style) followed by a full-width 2 pt line.
 4. **Other categories**, in the user's category order, as tinted groups (see 5.1.3).
 
-**When `weeklyDinnerPlanner` is off:** no Dinner card and no section break. Dinner is a normal tinted group in its category position, listing its picks (no nights, no notes).
+**When `weeklyDinnerPlanner` is off** (owner decision 2026-12-07): everything above still applies (Dinner card first, 7 rows, dishes, one-offs, notes, Night and Note sheets), but the rows have no weekdays: they are numbered 1–7 and called "Dinner 1"…"Dinner 7" in sheet titles and messages; the summary reads "2 of 7 dinners planned".
 
-#### 5.1.1 Night row interactions (planner on)
+#### 5.1.1 Night row interactions
 - **Tap an open night** → **Night sheet** (5.2) for that night.
 - **Tap a dish night** → **Quick-look** (5.5).
 - **Tap a note night** → **Note sheet** (5.3) prefilled, with a "Remove note" text button.
@@ -173,7 +173,7 @@ Opened from an open night (or from Quick-look → Change, see 5.5).
 - Footer: "Notes don't add anything to your Shopping List."
 - When editing an existing note, show a **Remove note** text button.
 
-### 5.4 Add to ‹Category› sheet (non-Dinner categories, and Dinner when the planner is off)
+### 5.4 Add to ‹Category› sheet (non-Dinner categories)
 - Nav: **Cancel** · "Add to ‹Category›" · **Done**.
 - Search field; **+ Add a one-off ‹category›** button; "FROM YOUR MENU" list of that category's items with a **+** per row.
 - Tap **+** → adds to This Week (the + fills and morphs into a check, ~450 ms). Tap again → removes. Multiple selections allowed. Counter "2 added · 9 not picked".
@@ -186,7 +186,7 @@ Opened by tapping any item row on This Week.
 - Notes (rich text), then ingredients as a bulleted list if any.
 - **Open Recipe** button if `recipeUrl` exists (shows domain; opens in a new tab).
 - If one-off: **Save to my Meal Plan** button (bookmark-plus icon) with helper "Adds it to ‹Category› so you can pick it again in future weeks." → sets `isOneOff = false`; button changes to a "Saved to Meal Plan" confirmation state.
-- For a Dinner night (planner on): **Change** (→ Night sheet for that night) and **Clear night** text buttons.
+- For a Dinner night: **Change** (→ Night sheet for that night) and **Clear night** text buttons.
 - **Done**.
 
 ### 5.6 Add a one-off sheet
@@ -198,7 +198,7 @@ Opened by tapping any item row on This Week.
 ### 5.7 Shopping List (tab 2)
 **Header (fixed):** wordmark · "Shopping List" · **Hide checked** pill (toggle, persisted) · subtitle "8 of 24 checked · resets Sunday" · **Uncheck all** text button.
 
-**Derivation:** from this week's `WeeklyPick`s. Same grouping and order as This Week (Dinner first in night order when the planner is on; otherwise category order). `NightNote`s are excluded.
+**Derivation:** from this week's `WeeklyPick`s. Same grouping and order as This Week (Dinner first in night order, then the other categories in category order). `NightNote`s are excluded.
 
 **Per category:** tinted header with name and "‹n› dishes" (no + Add).
 **Per dish:**
@@ -217,13 +217,14 @@ Checks are stored on the `WeeklyPick`. Editing an item's ingredients removes che
 
 **Scrolling area:** "OTHER MEALS" label, then a 2-column grid of category cards (tint background, left-aligned): name (20 pt bold) → "9 items" → status line always present ("✓ 2 this week" in accent or "None this week"). Last tile: dashed "New category". Floating **+** (58 pt) → New Item sheet.
 
-When the planner is off, Dinner is a normal tile in the grid in its category order.
+The pinned Dinner card shows with the planner on or off (off: "2 of 7 dinners planned").
 
-**Reorder screen:** list of categories as tinted rows with drag handles; **Done** pill. When the planner is on, Dinner is shown first, locked (white row, pink left bar, "Always first", no handle). Order drives Meal Plan, This Week and Shopping List.
+**Reorder screen:** list of categories as tinted rows with drag handles; **Done** pill. Dinner is always shown first, locked (white row, pink left bar, "Always first", no handle). Order drives Meal Plan, This Week and Shopping List.
 
 **Category screen** (tap a card): back "‹ Meal Plan", color stripe + category title, subtitle "12 to choose from · 3 this week".
 - "ON THIS WEEK" box: chips of this category's picks; tap a chip (with ✕) to remove it from This Week; **Clear** link removes all of this category's picks.
 - "ADD TO THIS WEEK" list: rows with **+** (add), tap row → Notes view, pencil → Edit Item.
+- Dinner with the planner off: tapping **+** puts it in the first open spot of the 7 (undo banner); if all 7 are taken, the picker below opens as "Replace which dinner?" with chips 1–7.
 - Dinner with the planner on: tapping **+** opens a compact night picker (7 night chips; taken nights show their dinner and are replaced on selection, with undo). This picker is **not yet drawn in Figma** — reuse the night-chip styling from the Figma "Which night?" history (chips 81×56, selected = accent fill).
 
 ### 5.9 Items — New Item / Edit Item / Notes view / Paste ingredients
@@ -240,7 +241,7 @@ When the planner is off, Dinner is a normal tile in the grid in its category ord
 ### 5.10 Settings (tab 4)
 Sections, in order:
 1. **Appearance** — segmented Light / Dark / System.
-2. **Dinner** — **Weekly dinner planner** switch with subtitle "Plan dinner night by night, Sunday to Saturday." Footer: "On: Dinner shows all 7 nights at the top of This Week and is pinned first on Meal Plan. Off: Dinner works like any other category."
+2. **Dinner** — **Weekly dinner planner** switch with subtitle "Plan dinner night by night, Sunday to Saturday." Footer: "Dinner always has 7 spots at the top of This Week, for dishes, one-offs or notes. On: each spot is a night, Sunday to Saturday. Off: just 7 dinners for the week, no days."
 3. **Weekly Reset** — Reset day (default Sunday), Reset time (default 12:00 AM). Footer: "This Week clears automatically and everything goes back to your Meal Plan."
 4. **Reminder** — Menu reminder switch (default off), Day (default the day before reset), Time (default 9:00 AM). Footer shows the reminder text and "Shows when you open Neatly Menu."
 5. **Categories** — "Manage categories" row with color stripes and count → Categories screen.
@@ -259,9 +260,11 @@ Sections, in order:
 - Changing reset day/time recomputes `weekStart` for display; it does not trigger a reset by itself.
 
 ### 6.2 Weekly dinner planner
-- On (default): Dinner rules in 5.1 apply; Dinner picks are expected to have a `night`.
-- Turning **off**: keep Dinner picks (they show as a normal list); nights and notes are kept in storage but hidden.
-- Turning **on** again in the same week: restore nights and notes. Dinner picks with no `night` (added while off) are listed under the Dinner card in a muted "No night yet" sub-list until assigned. (Not drawn in Figma; keep it minimal.)
+- Owner decision 2026-12-07: the switch only decides whether Dinner's 7 spots are weekdays. Dinner stays special either way (card first, 7 spots, one-offs, notes; never a normal category).
+- On (default): the spots are the nights of the week (Sun–Sat from the reset day).
+- Off: the same 7 spots, numbered "Dinner 1"–"Dinner 7", no days or dates, no "Today".
+- Switching keeps everything: spot n is night n in storage, so a dinner on Tuesday becomes Dinner 3 and back.
+- Dinner picks with no `night` (made by older versions, when off meant "normal category") are listed under the Dinner card in a muted "No night yet" ("Not in the 7 yet" when off) sub-list until assigned.
 
 ### 6.3 Nights
 - One thing per night. Assigning an item to a taken night replaces what was there (undo banner restores it).
@@ -275,7 +278,7 @@ Sections, in order:
 ### 6.4.1 Meal History
 A record of every dish that isn't on the Meal Plan: one-offs, and meals removed from the Meal Plan. Nothing is deleted unless deleted from Meal History itself.
 - **Removing** an item (Edit Item → **Remove from Meal Plan**, or **Remove from This Week** for a one-off on This Week) takes it off the Meal Plan and This Week, sets `isOneOff = true` and `removedAt`, and keeps its ingredients and notes. Undo banner. For a dish already in history the button is **Delete forever**.
-- **Screen:** Meal Plan → **Meal History** row under the category grid (always shown, with a count) → `#/meal-plan/history`. Search; rows newest first (by `removedAt`, else `createdAt`) with category and "Added ‹date›" / "Removed ‹date›". Per row: **+** puts it on This Week (Night picker for Dinner when the planner is on), **Save** puts it back on the Meal Plan (`isOneOff = false`, undo banner), tap opens notes, swipe left deletes for good (undo banner). Dishes on This Week are left out (except ones added from this screen, until you leave).
+- **Screen:** Meal Plan → **Meal History** row under the category grid (always shown, with a count) → `#/meal-plan/history`. Search; rows newest first (by `removedAt`, else `createdAt`) with category and "Added ‹date›" / "Removed ‹date›". Per row: **+** puts it on This Week (Dinner: Night picker when the planner is on, first open spot when off), **Save** puts it back on the Meal Plan (`isOneOff = false`, undo banner), tap opens notes, swipe left deletes for good (undo banner). Dishes on This Week are left out (except ones added from this screen, until you leave).
 - **Add sheets:** Add to ‹Category› and the Night sheet end with an **Add a meal from your history** button (shown when that category has history). It opens a "Your history" sheet on top: search plus that category's history, newest first. Tapping one adds it to This Week (Night sheet: sets the night and closes both) without putting it back on the Meal Plan. One-offs written this week aren't listed.
 - The same name in the same category shows once (newest); Save/Delete also remove the older copies. A name already on the Meal Plan in that category is left out.
 - Deleting a category without moving its items still deletes them (history needs a category).
@@ -463,7 +466,7 @@ Work through these in order. Finish each "Done when" list (including tests) befo
 
 ## 11. Empty states and copy
 - This Week, nothing planned (planner on): seven "+ Plan dinner" rows; "Also this week" hidden if no other picks.
-- This Week, nothing at all (planner off): "Nothing picked yet" · "Head to your Meal Plan to pick this week's meals." · **Open Meal Plan**.
+- This Week, nothing at all (no longer reachable since 2026-12-07: the Dinner card always shows): "Nothing picked yet" · "Head to your Meal Plan to pick this week's meals." · **Open Meal Plan**.
 - Shopping List empty: "Nothing to shop for yet" · "Plan a few meals on This Week and they'll show up here."
 - Category with every item picked: "Everything's on This Week! Add something new or check your list."
 - Meal Plan with only Dinner: the Dinner card plus the "New category" tile.

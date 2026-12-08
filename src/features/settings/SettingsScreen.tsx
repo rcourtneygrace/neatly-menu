@@ -79,7 +79,7 @@ export function SettingsScreen() {
 
         <Section
           label={dinnerName}
-          footer={`On: ${dinnerName} shows all 7 nights at the top of This Week and is pinned first on Meal Plan. Off: ${dinnerName} works like any other category.`}
+          footer={`${dinnerName} always has 7 spots at the top of This Week, for dishes, one-offs or notes. On: each spot is a night, ${weekRange(settings.resetWeekday)}. Off: just 7 dinners for the week, no days.`}
         >
           <div className="settings-row settings-row--tall">
             <span className="settings-row__text">

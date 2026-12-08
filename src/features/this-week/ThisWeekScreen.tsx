@@ -9,7 +9,7 @@ import { nightDate } from '../../domain/week';
 import { Icon, Wordmark } from '../../ui';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { useUndo } from '../../ui/undoContext';
-import { nightLabels, weekdayName } from '../meal-plan/nights';
+import { nightLabels, weekdayName, type NightLabels } from '../meal-plan/nights';
 import { AddToCategorySheet } from './AddToCategorySheet';
 import { NightSheet } from './NightSheet';
 import { NoteSheet } from './NoteSheet';
@@ -45,8 +45,9 @@ export function ThisWeekScreen() {
     items: data.items,
     picks: data.picks,
     notes: data.notes,
-    planner: settings.weeklyDinnerPlanner,
   });
+  const weekdays = settings.weeklyDinnerPlanner;
+  const labelsFor = (night: number) => nightLabels(week, night, weekdays);
   const resetDay = weekdayName(settings.resetWeekday);
 
   const remove = (item: Item) => undo.run(`Removed ${item.name}`, () => removePick(week, item.id));
@@ -79,34 +80,34 @@ export function ThisWeekScreen() {
               <h2 id="dinner-title" className="t-title-dinner">
                 {view.dinner.category.name}
               </h2>
-              <span className="t-caption dinner-card__summary">{view.dinner.planned} of 7 nights planned</span>
+              <span className="t-caption dinner-card__summary">{view.dinner.planned} of 7 {weekdays ? 'nights' : 'dinners'} planned</span>
             </div>
             <ul className="nights">
               {view.dinner.nights.map((slot) => (
                 <NightRow
                   key={slot.night}
                   slot={slot}
-                  week={week}
+                  labels={labelsFor(slot.night)}
+                  today={weekdays && isToday(week, slot.night)}
                   onOpen={() => setOverlay({ kind: 'night', night: slot.night })}
                   onLook={(itemId) => setOverlay({ kind: 'look', itemId, night: slot.night })}
                   onNote={() => setOverlay({ kind: 'note', night: slot.night })}
                   onClear={() => {
-                    const { long } = nightLabels(week, slot.night);
-                    return undo.run(`Cleared ${long}`, () => clearNight(week, slot.night));
+                    return undo.run(`Cleared ${labelsFor(slot.night).long}`, () => clearNight(week, slot.night));
                   }}
                 />
               ))}
             </ul>
             {view.dinner.noNight.length > 0 && (
               <div className="no-night">
-                <h3 className="t-label-section no-night__label">No night yet</h3>
+                <h3 className="t-label-section no-night__label">{weekdays ? 'No night yet' : 'Not in the 7 yet'}</h3>
                 <ul className="rows">
                   {view.dinner.noNight.map(({ item, pick }) => (
                     <PlanRow
                       key={pick.id}
                       item={item}
                       pick={pick}
-                          onLook={() => setOverlay({ kind: 'look', itemId: item.id })}
+                      onLook={() => setOverlay({ kind: 'look', itemId: item.id })}
                       onRemove={() => remove(item)}
                     />
                   ))}
@@ -181,32 +182,34 @@ function OneOffTag() {
 
 function NightRow({
   slot,
-  week,
+  labels,
+  today,
   onOpen,
   onLook,
   onNote,
   onClear,
 }: {
   slot: NightSlot<Item, WeeklyPick, { id: string; night: number; text: string }>;
-  week: string;
+  labels: NightLabels;
+  today: boolean;
   onOpen: () => void;
   onLook: (itemId: string) => void;
   onNote: () => void;
   onClear: () => void;
 }) {
-  const { short, long, date } = nightLabels(week, slot.night);
-  const today = isToday(week, slot.night);
+  const { short, long, date } = labels;
+  // Without weekdays the slot is just numbered.
   const day = (
-    <span className={`night__day${today ? ' night__day--today' : ''}`}>
+    <span className={`night__day${today ? ' night__day--today' : ''}${date ? '' : ' night__day--number'}`} aria-hidden={!date}>
       <span className="night__dow">{short}</span>
-      <span className="night__date">{today ? 'Today' : date}</span>
+      {date && <span className="night__date">{today ? 'Today' : date}</span>}
     </span>
   );
 
   if (slot.kind === 'open') {
     return (
       <li className="night">
-        <button type="button" className="night__button" aria-label={`${long}, ${date}, no dinner planned. Plan dinner.`} onClick={onOpen}>
+        <button type="button" className="night__button" aria-label={`${labels.title}, no dinner planned. Plan dinner.`} onClick={onOpen}>
           {day}
           <span className="night__plan t-caption-strong">
             <Icon name="plus" size={14} />

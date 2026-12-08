@@ -4,7 +4,7 @@ import { clearNight, setNightNote } from '../../data/week';
 import { SectionLabel, TextInput } from '../../ui/controls';
 import { Sheet, SheetAction } from '../../ui/Sheet';
 import { useUndo } from '../../ui/undoContext';
-import { nightLabels } from '../meal-plan/nights';
+import { useNightLabels } from '../meal-plan/nights';
 import './this-week-sheets.css';
 
 const QUICK_PICKS = ['Eating out', 'Takeout', 'Leftovers', 'Nothing planned'];
@@ -13,29 +13,30 @@ const QUICK_PICKS = ['Eating out', 'Takeout', 'Leftovers', 'Nothing planned'];
 export function NoteSheet({ night, onClose }: { night: number; onClose: () => void }) {
   const catalog = useCatalog();
   const undo = useUndo();
+  const nightLabels = useNightLabels();
   const existing = catalog?.notes.find((n) => n.night === night);
   const [text, setText] = useState<string | null>(null);
   if (!catalog) return null;
   const value = text ?? existing?.text ?? '';
-  const labels = nightLabels(catalog.week, night);
+  const labels = nightLabels(night);
 
   async function save() {
     if (!value.trim()) return;
     const taken = [...catalog!.picksByItem.values()].some((p) => p.night === night);
     const write = () => setNightNote(catalog!.week, night, value);
-    if (taken) await undo.run(`Note on ${labels.long}`, write);
+    if (taken) await undo.run(`Note ${labels.on}`, write);
     else await write();
     onClose();
   }
 
   async function remove() {
-    await undo.run(`Removed note on ${labels.long}`, () => clearNight(catalog!.week, night));
+    await undo.run(`Removed note ${labels.on}`, () => clearNight(catalog!.week, night));
     onClose();
   }
 
   return (
     <Sheet
-      title={`${labels.long}, ${labels.date}`}
+      title={labels.title}
       onClose={onClose}
       trailing={
         <SheetAction onClick={save} disabled={!value.trim()}>

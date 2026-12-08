@@ -32,9 +32,9 @@ const picks = [
 ];
 
 describe('buildShoppingList', () => {
-  const list = buildShoppingList({ categories, items, picks, ingredientsByItem, planner: true });
+  const list = buildShoppingList({ categories, items, picks, ingredientsByItem });
 
-  it('puts Dinner first in night order, then dinners without a night, then other categories', () => {
+  it('puts Dinner first in slot order, then dinners without a night, then other categories', () => {
     expect(list.groups.map((g) => g.category.id)).toEqual(['dinner', 'lunch']);
     expect(list.groups[0].dishes.map((d) => d.item.id)).toEqual(['salmon', 'tacos', 'burger']);
   });
@@ -47,11 +47,6 @@ describe('buildShoppingList', () => {
   it('counts checked out of total; a dish with no ingredients counts as one', () => {
     expect(list.total).toBe(4 + 2 + 1 + 1);
     expect(list.done).toBe(2 + 0 + 0 + 1);
-  });
-
-  it('uses category order when the planner is off', () => {
-    const off = buildShoppingList({ categories, items, picks, ingredientsByItem, planner: false });
-    expect(off.groups[0].dishes.map((d) => d.item.id)).toEqual(['tacos', 'salmon', 'burger']);
   });
 });
 

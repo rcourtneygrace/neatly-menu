@@ -38,7 +38,6 @@ export function ShoppingScreen() {
     items: data.items,
     picks: data.picks,
     ingredientsByItem: data.ingredientsByItem,
-    planner: settings.weeklyDinnerPlanner,
   });
   const hideChecked = settings.hideCheckedOnShoppingList;
 

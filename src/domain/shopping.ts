@@ -1,7 +1,7 @@
 /**
  * Shopping List (SPEC 5.7), as plain data, derived from This Week.
- * Same grouping and order as This Week: Dinner first in night order when the planner is on
- * (then dinners with no night), otherwise category order. Notes are left out.
+ * Same grouping and order as This Week: Dinner first in slot order (then dinners with no slot),
+ * then the other categories in category order. Notes are left out.
  * Identical ingredients are never merged: each dish keeps its own list.
  */
 import { buildThisWeek, type WeekCategory, type WeekItem, type WeekNote, type WeekPick } from './thisWeek';
@@ -52,7 +52,6 @@ export function buildShoppingList<C extends WeekCategory, I extends WeekItem, P 
   items: I[];
   picks: P[];
   ingredientsByItem: Map<string, ShopIngredient[]>;
-  planner: boolean;
 }): { groups: ShopGroup<C, I, P>[]; done: number; total: number } {
   const view = buildThisWeek<C, I, P, WeekNote>({ ...input, notes: [] });
   const dish = (item: I, pick: P) => makeDish(item, pick, input.ingredientsByItem.get(item.id) ?? []);

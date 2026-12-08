@@ -34,9 +34,9 @@ export function OneOffSheet({ categoryId, night, onClose }: { categoryId?: strin
 
   const canAdd = name.trim().length > 0 && !!category;
   const chosen = catalog.categories.find((c) => c.id === category);
-  // A night only applies to Dinner while the planner is on.
-  const useNight = night !== undefined && !!chosen?.isDinner && settings.weeklyDinnerPlanner;
-  const labels = night !== undefined ? nightLabels(catalog.week, night) : undefined;
+  // A slot only applies to Dinner.
+  const useNight = night !== undefined && !!chosen?.isDinner;
+  const labels = night !== undefined ? nightLabels(catalog.week, night, settings.weeklyDinnerPlanner) : undefined;
 
   async function add() {
     if (!canAdd || !category) return;
@@ -71,7 +71,7 @@ export function OneOffSheet({ categoryId, night, onClose }: { categoryId?: strin
       <div className="item-form">
         <p className="tw-sheet__help t-caption">
           {useNight && labels
-            ? `For ${labels.long}, ${labels.date} only, unless you save it to your Meal Plan.`
+            ? `${labels.date ? `For ${labels.title}` : `As ${labels.long.toLowerCase()}, this week`} only, unless you save it to your Meal Plan.`
             : 'Just for this week, unless you save it to your Meal Plan.'}
         </p>
         <Field label="Name" htmlFor="oneoff-name">

@@ -1,8 +1,8 @@
 /**
  * What This Week shows (SPEC 5.1), as plain data. Shopping List (M5) uses the same order.
- * - Planner on: a Dinner card with nights 0–6 (dish, note or open), Dinner picks without a night listed
- *   separately ("No night yet", SPEC 6.2), then the other categories that have picks, in category order.
- * - Planner off: every category with picks, in category order; Dinner is a normal group.
+ * A Dinner card with 7 slots, nights 0–6 (dish, note or open), Dinner picks without a slot listed separately
+ * (SPEC 6.2), then the other categories that have picks, in category order. The weekly planner switch only
+ * changes how the slots are labeled (weekdays or Dinner 1–7), so it isn't an input here.
  */
 
 export interface WeekCategory {
@@ -46,11 +46,11 @@ export interface WeekGroup<C extends WeekCategory, I extends WeekItem, P extends
 }
 
 export interface ThisWeekView<C extends WeekCategory, I extends WeekItem, P extends WeekPick, N extends WeekNote> {
-  /** Present when the planner is on. */
+  /** Present when there is a Dinner category. */
   dinner: {
     category: C;
     nights: NightSlot<I, P, N>[];
-    /** Dinner picks with no night (added while the planner was off). */
+    /** Dinner picks with no slot (added by older versions of the app). */
     noNight: WeekRow<I, P>[];
     planned: number;
   } | null;
@@ -64,7 +64,6 @@ export function buildThisWeek<C extends WeekCategory, I extends WeekItem, P exte
   items: I[];
   picks: P[];
   notes: N[];
-  planner: boolean;
 }): ThisWeekView<C, I, P, N> {
   const categories = [...input.categories].sort((a, b) => a.sortOrder - b.sortOrder);
   const itemsById = new Map(input.items.map((i) => [i.id, i]));
@@ -76,7 +75,7 @@ export function buildThisWeek<C extends WeekCategory, I extends WeekItem, P exte
 
   const dinnerCategory = categories.find((c) => c.isDinner);
   let dinner: ThisWeekView<C, I, P, N>['dinner'] = null;
-  if (input.planner && dinnerCategory) {
+  if (dinnerCategory) {
     const rows = rowsByCategory.get(dinnerCategory.id) ?? [];
     const nights: NightSlot<I, P, N>[] = [];
     for (let night = 0; night < 7; night++) {
@@ -100,4 +99,12 @@ export function buildThisWeek<C extends WeekCategory, I extends WeekItem, P exte
     .filter((g) => g.rows.length > 0);
 
   return { dinner, groups, total: input.picks.filter((p) => itemsById.has(p.itemId)).length };
+}
+
+/** First of nights 0–6 with no dinner and no note, or undefined when all 7 are taken. */
+export function firstOpenNight(picks: { night?: number }[], notes: { night: number }[]): number | undefined {
+  for (let night = 0; night < 7; night++) {
+    if (!picks.some((p) => p.night === night) && !notes.some((n) => n.night === night)) return night;
+  }
+  return undefined;
 }

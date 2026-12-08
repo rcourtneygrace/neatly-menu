@@ -95,6 +95,11 @@
 .night__day--today {
   color: var(--accent-text);
 }
+/* Planner off: Dinner 1–7, just a number. */
+.night__day--number {
+  width: 28px;
+  color: var(--text-secondary);
+}
 .night__day--today .night__dow {
   font-weight: 700;
 }

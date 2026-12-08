@@ -4,7 +4,7 @@ import { db } from '../../data/db';
 import { useCatalog } from '../../data/hooks';
 import { useSettings } from '../../data/settings';
 import type { Item } from '../../data/types';
-import { addPick, removePick } from '../../data/week';
+import { addPick, removePick, setNight } from '../../data/week';
 import { categoryClass } from '../../domain/categoryColors';
 import { Icon } from '../../ui';
 import { PushHeader, SectionLabel } from '../../ui/controls';
@@ -12,6 +12,7 @@ import { useUndo } from '../../ui/undoContext';
 import { ItemFormSheet } from '../items/ItemFormSheet';
 import { NotesSheet } from '../items/NotesSheet';
 import { NightPickerSheet } from './NightPickerSheet';
+import { autoSlot, nightLabels } from './nights';
 import './category-screen.css';
 
 type SheetState = { kind: 'new' } | { kind: 'edit'; itemId: string } | { kind: 'notes'; itemId: string } | { kind: 'night'; item: Item } | null;
@@ -30,7 +31,6 @@ export function CategoryScreen() {
   const category = catalog.categories.find((c) => c.id === id);
   if (!category) return <Navigate to="/meal-plan" replace />;
 
-  const usesNights = category.isDinner && settings.weeklyDinnerPlanner;
   const items = catalog.itemsByCategory.get(category.id) ?? [];
   const picks = catalog.pickedByCategory.get(category.id) ?? [];
   const pickedItems = picks
@@ -45,8 +45,11 @@ export function CategoryScreen() {
       await undo.run(`Removed ${item.name} from This Week`, () => removePick(week, item.id));
       return;
     }
-    if (usesNights) {
-      setSheet({ kind: 'night', item });
+    if (category!.isDinner) {
+      const slot = autoSlot(catalog!, settings!.weeklyDinnerPlanner);
+      if (slot === undefined) return setSheet({ kind: 'night', item });
+      await undo.run(`${item.name} ${nightLabels(week, slot, false).on}`, () => setNight(week, slot, item.id));
+      setJustAdded((s) => new Set(s).add(item.id));
       return;
     }
     await addPick(week, item.id);

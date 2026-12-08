@@ -9,7 +9,7 @@ import { Icon } from '../../ui';
 import { RichTextView } from '../../ui/RichText';
 import { useUndo } from '../../ui/undoContext';
 import { OpenRecipeButton } from '../items/NotesSheet';
-import { nightLabels } from '../meal-plan/nights';
+import { useNightLabels } from '../meal-plan/nights';
 import './quick-look.css';
 
 /**
@@ -24,13 +24,14 @@ export function QuickLook({
 }: {
   itemId: string;
   week: string;
-  /** Set when opened from a Dinner night (planner on). */
+  /** Set when opened from a Dinner slot. */
   night?: number;
   onClose: () => void;
   onChange?: () => void;
 }) {
   const data = useItem(itemId);
   const undo = useUndo();
+  const nightLabels = useNightLabels();
   const titleId = useId();
   const card = useRef<HTMLDivElement>(null);
   const [justSaved, setJustSaved] = useState(false);
@@ -48,8 +49,8 @@ export function QuickLook({
 
   if (!data) return null;
   const { item, ingredients, category } = data;
-  const labels = night !== undefined ? nightLabels(week, night) : undefined;
-  const eyebrow = labels ? `${category?.name ?? 'Dinner'} · ${labels.long}` : (category?.name ?? '');
+  const labels = night !== undefined ? nightLabels(night) : undefined;
+  const eyebrow = labels?.date ? `${category?.name ?? 'Dinner'} · ${labels.long}` : (category?.name ?? '');
   const showSave = item.isOneOff || justSaved;
 
   async function save() {

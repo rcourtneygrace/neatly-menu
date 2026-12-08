@@ -6,7 +6,7 @@ import { Icon } from '../../ui';
 import { SearchField, SectionLabel } from '../../ui/controls';
 import { Sheet } from '../../ui/Sheet';
 import { useUndo } from '../../ui/undoContext';
-import { nightLabels } from '../meal-plan/nights';
+import { useNightLabels } from '../meal-plan/nights';
 import { HistoryPickerSheet } from './HistoryPickerSheet';
 import { sheetHistory } from './sheetHistory';
 import type { Item } from '../../data/types';
@@ -26,28 +26,31 @@ export function NightSheet({
 }) {
   const catalog = useCatalog();
   const undo = useUndo();
+  const nightLabels = useNightLabels();
   const [query, setQuery] = useState('');
   const [historyOpen, setHistoryOpen] = useState(false);
   if (!catalog) return null;
   const { week } = catalog;
-  const labels = nightLabels(week, night);
+  const labels = nightLabels(night);
   const dinner = catalog.categories.find((c) => c.isDinner);
   const menu = (dinner ? (catalog.itemsByCategory.get(dinner.id) ?? []) : []).filter((i) => matchesSearch(i.name, query));
   const historyCount = dinner ? sheetHistory(catalog, dinner.id, '').length : 0;
 
   function row(item: Item) {
     const pick = catalog!.picksByItem.get(item.id);
-    const other = pick?.night !== undefined && pick.night !== night ? nightLabels(week, pick.night).short : undefined;
+    const otherLabels = pick?.night !== undefined && pick.night !== night ? nightLabels(pick.night) : undefined;
+    // "on Wed", or "Dinner 3" without weekdays.
+    const other = otherLabels && (otherLabels.date ? `on ${otherLabels.short}` : otherLabels.long);
     return (
       <li key={item.id}>
         <button
           type="button"
           className={`pick-list__row t-body-item${other ? ' pick-list__row--muted' : ''}`}
-          aria-label={other ? `${item.name}, on ${nightLabels(week, pick!.night!).long}. Move to ${labels.long}` : item.name}
+          aria-label={other ? `${item.name}, ${otherLabels!.on}. Move to ${labels.long}` : item.name}
           onClick={() => (pick?.night === night ? onClose() : void choose(item.id, item.name))}
         >
           <span className="pick-list__name">{item.name}</span>
-          {other && <span className="pick-list__meta t-footer">on {other}</span>}
+          {other && <span className="pick-list__meta t-footer">{other}</span>}
           {pick?.night === night && <Icon name="check" size={18} />}
         </button>
       </li>
@@ -55,13 +58,13 @@ export function NightSheet({
   }
 
   async function choose(itemId: string, name: string) {
-    await undo.run(`${name} on ${labels.long}`, () => setNight(week, night, itemId));
+    await undo.run(`${name} ${labels.on}`, () => setNight(week, night, itemId));
     onClose();
   }
 
   return (
     <>
-      <Sheet title={`${labels.long}, ${labels.date}`} onClose={onClose}>
+      <Sheet title={labels.title} onClose={onClose}>
         <div className="tw-sheet">
           <div className="tw-sheet__buttons">
             <button type="button" className="soft-button t-caption-strong" onClick={onOneOff}>

@@ -93,6 +93,7 @@ with `VITE_SYNC_URL=http://localhost:8787` in `.env.local`.
 - Undo copies the catalog tables before an action and puts them back exactly (src/data/undo.ts). Only the last action can be undone, for ~5 s.
 - Meal Plan Dinner card status uses SPEC wording ("✓ 6 of 7 nights planned"; a note counts as planned) rather than Figma's "7 on This Week".
 - Category screen: items you add stay in the list with a check until you leave the screen (as in Figma's "Burger Night" row); chips show this week's picks, one-offs included.
+- Planner off (owner request 2026-12-07): Dinner keeps its card and 7 spots, numbered 1–7 instead of weekdays. Same storage (`night` 0–6), so switching never loses anything. Adding a dinner from Meal Plan or Meal History fills the first open spot; when all 7 are full, the night picker opens as "Replace which dinner?". Messages say "Tacos for dinner 3"; the Night picker chips show 1–7.
 - Night picker (Meal Plan › Dinner + with the planner on; not in Figma): "Which night?" sheet with 7 chips in a 4-column grid; taken nights show their dinner or note in italics and are replaced, with undo.
 - Delete Category with items opens a second step in the sheet: pick a category to move them to, or delete them too (not drawn in Figma).
 - Notes editor uses the browser's editing commands; pasted text comes in as plain text. Links are added with a small field under the toolbar. Only http(s) links are kept.

@@ -22,9 +22,8 @@ export function MealPlanScreen() {
   const [sheet, setSheet] = useState<'item' | 'category' | null>(null);
   if (!catalog || !settings) return <main className="screen" />;
 
-  const planner = settings.weeklyDinnerPlanner;
   const dinner = catalog.categories.find((c) => c.isDinner);
-  const tiles = catalog.categories.filter((c) => !(planner && c.isDinner));
+  const tiles = catalog.categories.filter((c) => !c.isDinner);
   const dinnerPicks = dinner ? (catalog.pickedByCategory.get(dinner.id) ?? []) : [];
   const nights = plannedNights(dinnerPicks, catalog.notes);
   const historyCount = mealHistory([...catalog.itemsById.values()], (i) => catalog.picksByItem.has(i.id)).length;
@@ -40,7 +39,7 @@ export function MealPlanScreen() {
           </Pill>
         </div>
         <p className="meal-plan__subtitle t-caption">Pick a category to add to this week · {catalog.picksByItem.size} picked</p>
-        {planner && dinner && (
+        {dinner && (
           <Link to={`/meal-plan/category/${dinner.id}`} className={`dinner-tile ${categoryClass(dinner.colorKey)}`}>
             <div className="dinner-tile__top">
               <div className="dinner-tile__name">
@@ -52,17 +51,17 @@ export function MealPlanScreen() {
             {nights > 0 ? (
               <span className="status status--on t-caption-strong">
                 <Icon name="check" size={15} />
-                {nights} of 7 nights planned
+                {nights} of 7 {settings.weeklyDinnerPlanner ? 'nights' : 'dinners'} planned
               </span>
             ) : (
-              <span className="status t-caption">No nights planned yet</span>
+              <span className="status t-caption">No {settings.weeklyDinnerPlanner ? 'nights' : 'dinners'} planned yet</span>
             )}
           </Link>
         )}
       </div>
 
       <div className="meal-plan__content">
-        <h2 className="t-label-section meal-plan__label">{planner ? 'Other meals' : 'Your meals'}</h2>
+        <h2 className="t-label-section meal-plan__label">Other meals</h2>
         <div className="cat-grid">
           {tiles.map((c) => {
             const count = catalog.itemsByCategory.get(c.id)?.length ?? 0;
