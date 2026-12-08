@@ -22,7 +22,11 @@ const shortDate = new Intl.DateTimeFormat(undefined, {
   day: 'numeric',
 });
 
-type SheetState = { kind: 'notes'; itemId: string } | { kind: 'edit'; itemId: string } | { kind: 'night'; item: Item } | { kind: 'tags' } | null;
+/** Filter value for meals with no tag. Not a possible tag name (tags are typed text without control characters). */
+const UNTAGGED = '\u0000untagged';
+
+type SheetState =
+  { kind: 'notes'; itemId: string } | { kind: 'edit'; itemId: string } | { kind: 'night'; item: Item } | { kind: 'tags' } | null;
 
 /**
  * Recipe Box rows: every dish that isn't on the Meal Plan (one-offs and removed meals), newest first.
@@ -34,7 +38,7 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
   const settings = useSettings();
   const undo = useUndo();
   const [query, setQuery] = useState('');
-  // Tag filter (Spring, Fall…); null = everything.
+  // Tag filter: a tag name, UNTAGGED, or null = everything.
   const [tag, setTag] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SheetState>(null);
   // Dishes put on This Week from here stay in the list (with a check) until you leave.
@@ -47,9 +51,12 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
     (i) => catalog.picksByItem.has(i.id) && !justAdded.has(i.id),
   );
   const tags = settings.tags;
-  const shownTag = tag && tags.includes(tag) ? tag : null;
-  const tagCount = (t: string) => all.filter(({ item }) => item.tags?.includes(t)).length;
-  const list = all.filter(({ item }) => matchesSearch(item.name, query) && (!shownTag || item.tags?.includes(shownTag)));
+  const shownTag = tag === UNTAGGED || (tag && tags.includes(tag)) ? tag : null;
+  // A dish counts as untagged when none of its tags are on the list any more.
+  const hasTag = (i: Item, t: string) => (t === UNTAGGED ? !i.tags?.some((x) => tags.includes(x)) : !!i.tags?.includes(t));
+  const tagCount = (t: string) => all.filter(({ item }) => hasTag(item, t)).length;
+  const list = all.filter(({ item }) => matchesSearch(item.name, query) && (!shownTag || hasTag(item, shownTag)));
+  const tagName = (t: string) => (t === UNTAGGED ? 'Untagged' : t);
   const categoryOf = (id: string) => catalog.categories.find((c) => c.id === id);
 
   async function toggle(item: Item) {
@@ -72,10 +79,12 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
     <>
       {all.length > 0 && <SearchField value={query} onChange={setQuery} placeholder="Search your Recipe Box" />}
       <div className="tag-filter" role="group" aria-label="Show tag">
-        <button type="button" className="tag-chip t-caption-strong" aria-pressed={!shownTag} onClick={() => setTag(null)}>
-          All · {all.length}
-        </button>
-        {tags.map((t) => (
+        {tags.length > 0 && (
+          <button type="button" className="tag-chip t-caption-strong" aria-pressed={!shownTag} onClick={() => setTag(null)}>
+            All · {all.length}
+          </button>
+        )}
+        {(tags.length ? [...tags, UNTAGGED] : []).map((t) => (
           <button
             key={t}
             type="button"
@@ -83,16 +92,18 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
             aria-pressed={shownTag === t}
             onClick={() => setTag(shownTag === t ? null : t)}
           >
-            {t} · {tagCount(t)}
+            {tagName(t)} · {tagCount(t)}
           </button>
         ))}
         <button type="button" className="tag-chip tag-chip--edit t-caption-strong" onClick={() => setSheet({ kind: 'tags' })}>
           <Icon name={tags.length ? 'pencil' : 'plus'} size={14} />
-          {tags.length ? 'Edit tags' : 'Add tags'}
+          {tags.length ? 'Edit tags' : 'Make tags to sort your meals'}
         </button>
       </div>
       <section className="add-list">
-        {all.length > 0 && <SectionLabel>{query ? `${list.length} found` : shownTag ? `${shownTag} · newest first` : 'Newest first'}</SectionLabel>}
+        {all.length > 0 && (
+          <SectionLabel>{query ? `${list.length} found` : shownTag ? `${tagName(shownTag)} · newest first` : 'Newest first'}</SectionLabel>
+        )}
         {list.length > 0 ? (
           <ul className="add-rows">
             {list.map(({ item, olderIds }) => {
@@ -151,12 +162,16 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
             {query
               ? 'Nothing in your Recipe Box matches.'
               : shownTag
-                ? `Nothing tagged ${shownTag} yet. Tap a meal, then Edit, to tag it.`
-              : (emptyText ?? 'Nothing here yet. One-offs you add to This Week, and meals you remove from your Meal Plan, show up here.')}
+                ? shownTag === UNTAGGED
+                  ? 'Every meal here has a tag.'
+                  : `Nothing tagged ${shownTag} yet. Tap a meal, then Edit, to tag it.`
+                : (emptyText ?? 'Nothing here yet. One-offs you add to This Week, and meals you remove from your Meal Plan, show up here.')}
           </p>
         )}
         {list.length > 0 && (
-          <p className="history-hint t-footer">+ adds to This Week · Save puts it back on your Meal Plan · Tap a meal, then Edit, to tag it · Swipe left to delete</p>
+          <p className="history-hint t-footer">
+            + adds to This Week · Save puts it back on your Meal Plan · Tap a meal, then Edit, to tag it · Swipe left to delete
+          </p>
         )}
       </section>
       {sheet?.kind === 'tags' && <NamesSheet list="tags" onClose={() => setSheet(null)} />}

@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
+import { OLD_SEASON_TAGS } from '../domain/spices';
 import { installOutbox, markRemote, type OutboxEntry } from './outbox';
 import type { Category, DeviceSettings, Household, Ingredient, Item, NightNote, WeeklyPick } from './types';
 
@@ -48,6 +49,20 @@ export class MenuDB extends Dexie {
           void _n;
           await tx.table('settings').put(rest);
         }
+      });
+    // v3: tags start empty (owner request 2026-12-07). Drop the four seasons a household got by default,
+    // unless a dish already uses one of them.
+    this.version(3)
+      .stores({})
+      .upgrade(async (tx) => {
+        markRemote(tx); // every phone does the same, so there's nothing to send
+        const household = (await tx.table('household').get('household')) as { tags?: string[] } | undefined;
+        if (household?.tags?.join() !== OLD_SEASON_TAGS.join()) return;
+        const used = await tx
+          .table('items')
+          .filter((i: { tags?: string[] }) => !!i.tags?.length)
+          .count();
+        if (!used) await tx.table('household').update('household', { tags: [] });
       });
     installOutbox(this);
   }

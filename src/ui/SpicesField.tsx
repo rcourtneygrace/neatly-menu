@@ -103,7 +103,14 @@ export function NamesSheet({
 
   const addBox = (
     <div className="spices-sheet__add">
-      <TextInput value={name} onChange={setName} placeholder={`Add another ${w.one}`} maxLength={40} onEnter={add} label={`Add another ${w.one}`} />
+      <TextInput
+        value={name}
+        onChange={setName}
+        placeholder={`Add another ${w.one}`}
+        maxLength={40}
+        onEnter={add}
+        label={`Add another ${w.one}`}
+      />
       <button type="button" className="soft-button t-caption-strong" onClick={add} disabled={!name.trim()}>
         Add
       </button>
@@ -116,17 +123,19 @@ export function NamesSheet({
     </button>
   ) : (
     <div className="spices-sheet__actions">
-      <button
-        type="button"
-        className="soft-button t-nav-action"
-        onClick={() => {
-          void add();
-          setEditing(true);
-        }}
-      >
-        <Icon name="pencil" size={16} />
-        Edit
-      </button>
+      {all.length > 0 && (
+        <button
+          type="button"
+          className="soft-button t-nav-action"
+          onClick={() => {
+            void add();
+            setEditing(true);
+          }}
+        >
+          <Icon name="pencil" size={16} />
+          Edit
+        </button>
+      )}
       <button type="button" className="primary-button t-nav-action-strong" onClick={close}>
         Done
       </button>
@@ -139,7 +148,9 @@ export function NamesSheet({
         {editing ? (
           <>
             {addBox}
-            <p className="t-caption spices-sheet__help">Changes show on every meal that uses the {w.one}.</p>
+            <p className="t-caption spices-sheet__help">
+              {all.length ? `Changes show on every meal that uses the ${w.one}.` : `No ${w.many} yet. Type one above and tap Add.`}
+            </p>
             <ul className="spice-rows">
               {all.map((spice) => (
                 <li key={spice} className="spice-row">
@@ -170,6 +181,7 @@ export function NamesSheet({
         ) : (
           <>
             {addBox}
+            {all.length === 0 && <p className="t-caption spices-sheet__help">No {w.many} yet. Type one above and tap Add.</p>}
             <div className="spices-sheet__chips" role="group" aria-label={w.Many}>
               {all.map((spice) => {
                 const on = value.includes(spice);

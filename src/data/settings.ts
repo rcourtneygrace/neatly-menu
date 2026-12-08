@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { DEFAULT_SPICES, DEFAULT_TAGS } from '../domain/spices';
+import { DEFAULT_SPICES } from '../domain/spices';
 import { currentWeekKey } from '../domain/week';
 import { db } from './db';
 import type { DeviceSettings, Household, Settings } from './types';
@@ -19,7 +19,7 @@ export function defaultDeviceSettings(now = Date.now()): DeviceSettings {
 }
 
 export function defaultHousehold(): Household {
-  return { id: 'household', name: DEFAULT_HOUSEHOLD_NAME, weeklyDinnerPlanner: true, resetWeekday: 0, resetTime: '00:00', spices: [...DEFAULT_SPICES], tags: [...DEFAULT_TAGS] };
+  return { id: 'household', name: DEFAULT_HOUSEHOLD_NAME, weeklyDinnerPlanner: true, resetWeekday: 0, resetTime: '00:00', spices: [...DEFAULT_SPICES], tags: [] };
 }
 
 function merge(device: DeviceSettings, household: Household): Settings {
@@ -32,7 +32,7 @@ function merge(device: DeviceSettings, household: Household): Settings {
 
 export async function getSettings(): Promise<Settings> {
   const [device, household] = await Promise.all([db.settings.get('app'), db.household.get('household')]);
-  return merge({ ...defaultDeviceSettings(), ...device }, { ...defaultHousehold(), ...household, spices: household?.spices ?? [...DEFAULT_SPICES], tags: household?.tags ?? [...DEFAULT_TAGS] });
+  return merge({ ...defaultDeviceSettings(), ...device }, { ...defaultHousehold(), ...household, spices: household?.spices ?? [...DEFAULT_SPICES], tags: household?.tags ?? [] });
 }
 
 const HOUSEHOLD_KEYS = ['weeklyDinnerPlanner', 'resetWeekday', 'resetTime', 'spices', 'tags'] as const;

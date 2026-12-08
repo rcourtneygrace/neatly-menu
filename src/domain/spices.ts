@@ -3,8 +3,8 @@
  * The helpers below work for both.
  */
 
-/** Starting tags for sorting the Recipe Box. */
-export const DEFAULT_TAGS = ['Fall', 'Spring', 'Summer', 'Winter'];
+/** The four seasons that version e2486a9 started every household with (removed again, see db.ts v3). */
+export const OLD_SEASON_TAGS = ['Fall', 'Spring', 'Summer', 'Winter'];
 
 export const DEFAULT_SPICES = [
   'Allspice', 'Basil', 'Bay leaves', 'Black pepper', 'Cardamom', 'Cayenne', 'Chili powder', 'Cinnamon', 'Cloves', 'Coriander',

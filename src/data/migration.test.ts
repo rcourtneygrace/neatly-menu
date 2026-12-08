@@ -55,3 +55,34 @@ describe('database upgrade v1 → v2', () => {
     await Dexie.delete(name);
   });
 });
+
+describe('database upgrade v2 → v3', () => {
+  async function v2With(name: string, tags: string[], itemTags?: string[]) {
+    const v2 = new Dexie(name);
+    v2.version(1).stores({
+      categories: 'id, sortOrder',
+      items: 'id, categoryId, isOneOff',
+      ingredients: 'id, itemId, [itemId+sortOrder]',
+      picks: 'id, itemId, weekStart, &[weekStart+itemId]',
+      nightNotes: 'id, weekStart, &[weekStart+night]',
+      settings: 'id',
+    });
+    v2.version(2).stores({ household: 'id', syncOutbox: 'key', syncMeta: 'key' });
+    await v2.table('household').put({ id: 'household', name: 'Home', tags });
+    await v2.table('items').add({ id: 'chili', name: 'Chili', categoryId: 'd', isOneOff: false, createdAt: 1, tags: itemTags });
+    v2.close();
+    const db = new MenuDB(name);
+    await db.open();
+    const out = (await db.household.get('household'))!.tags;
+    db.close();
+    return out;
+  }
+
+  it('drops the four default seasons nobody used', async () => {
+    expect(await v2With('m3a', ['Fall', 'Spring', 'Summer', 'Winter'])).toEqual([]);
+  });
+  it('keeps them when a dish uses one, and keeps tags someone made', async () => {
+    expect(await v2With('m3b', ['Fall', 'Spring', 'Summer', 'Winter'], ['Fall'])).toEqual(['Fall', 'Spring', 'Summer', 'Winter']);
+    expect(await v2With('m3c', ['Fall', 'Game day', 'Spring', 'Summer', 'Winter'])).toHaveLength(5);
+  });
+});

@@ -36,12 +36,17 @@ export function QuickLook({
   const card = useRef<HTMLDivElement>(null);
   const [justSaved, setJustSaved] = useState(false);
 
+  // Runs once (latest onClose via a ref), so a redraw doesn't move focus.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
   useEffect(() => {
     card.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
 
   useEffect(() => {
     if (data === null) onClose();

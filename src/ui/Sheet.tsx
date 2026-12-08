@@ -24,10 +24,18 @@ export function Sheet({ onClose, title, leading, trailing, footer, children }: S
   const panel = useRef<HTMLDivElement>(null);
   const drag = useRef<{ startY: number; dy: number } | null>(null);
 
+  // The latest onClose, so the effect below runs once: re-running it on every redraw would pull focus
+  // out of the field being typed in.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
-    panel.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // Focus the sheet, unless a field inside it already took focus (autoFocus).
+    if (!panel.current?.contains(document.activeElement)) panel.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     document.addEventListener('keydown', onKey);
     const { overflow } = document.body.style;
     document.body.style.overflow = 'hidden';
@@ -36,7 +44,7 @@ export function Sheet({ onClose, title, leading, trailing, footer, children }: S
       document.body.style.overflow = overflow;
       previous?.focus?.({ preventScroll: true });
     };
-  }, [onClose]);
+  }, []);
 
   // Swipe down on the grabber / nav bar to close.
   function onPointerDown(e: React.PointerEvent) {

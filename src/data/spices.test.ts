@@ -47,8 +47,9 @@ describe('spices', () => {
 });
 
 describe('tags', () => {
-  it('start with the four seasons; adding, renaming and deleting reach every dish', async () => {
-    expect((await getSettings()).tags).toEqual(['Fall', 'Spring', 'Summer', 'Winter']);
+  it('start empty; adding, renaming and deleting reach every dish', async () => {
+    expect((await getSettings()).tags).toEqual([]);
+    for (const t of ['Fall', 'Spring', 'Summer', 'Winter']) await addName('tags', t);
     const categoryId = (await db.categories.toArray())[0].id;
     const item = await createItem({ name: 'Chili', categoryId, tags: ['Fall', 'Winter'] });
     await addName('tags', 'Game day');
