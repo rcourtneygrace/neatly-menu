@@ -81,6 +81,8 @@ export interface DeviceSettings {
   hideCheckedOnShoppingList: boolean;
   /** How the Recipe Box is sorted on this phone (default: by tag). */
   recipeBoxSort?: RecipeSort;
+  /** Category screen: the On This Week box is folded (default open). */
+  onThisWeekCollapsed?: boolean;
 }
 
 /** The household's shared settings: one row, synced to every phone in the household. */

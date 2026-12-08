@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { db } from '../../data/db';
 import { useCatalog } from '../../data/hooks';
-import { useSettings } from '../../data/settings';
+import { updateSettings, useSettings } from '../../data/settings';
 import type { Item } from '../../data/types';
 import { addPick, removePick, setNight } from '../../data/week';
 import { categoryClass } from '../../domain/categoryColors';
@@ -52,6 +52,7 @@ export function CategoryScreen() {
       ).length
     : 0;
   const showHistory = hasHistory && tab === 'history';
+  const collapsed = !!settings.onThisWeekCollapsed;
 
   async function toggle(item: Item) {
     if (catalog!.picksByItem.has(item.id)) {
@@ -89,26 +90,43 @@ export function CategoryScreen() {
         {pickedItems.length > 0 && (
           <section className={`on-week ${categoryClass(category.colorKey)}`} aria-label="On This Week">
             <div className="on-week__head">
-              <h2 className="t-label-section">On This Week</h2>
-              <button type="button" className="text-button t-caption-strong" onClick={clearAll}>
-                Clear
-              </button>
-            </div>
-            <div className="on-week__chips">
-              {pickedItems.map(({ item }) => (
+              <h2 className="t-label-section on-week__title">
                 <button
-                  key={item.id}
                   type="button"
-                  className="chip t-caption"
-                  aria-label={`Remove ${item.name} from This Week`}
-                  onClick={() => undo.run(`Removed ${item.name} from This Week`, () => removePick(week, item.id))}
+                  className="on-week__toggle"
+                  aria-expanded={!collapsed}
+                  aria-controls="on-week-body"
+                  onClick={() => updateSettings({ onThisWeekCollapsed: !collapsed })}
                 >
-                  <span className="chip__name">{item.name}</span>
-                  <Icon name="x" size={14} />
+                  <Icon name="chevron-down" size={16} className={`on-week__chevron${collapsed ? ' on-week__chevron--closed' : ''}`} />
+                  On This Week · {pickedItems.length}
                 </button>
-              ))}
+              </h2>
+              {!collapsed && (
+                <button type="button" className="text-button t-caption-strong" onClick={clearAll}>
+                  Clear
+                </button>
+              )}
             </div>
-            <p className="on-week__hint t-footer">Tap a meal to take it off this week.</p>
+            {!collapsed && (
+              <div id="on-week-body" className="on-week__body">
+                <div className="on-week__chips">
+                  {pickedItems.map(({ item }) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="chip t-caption"
+                      aria-label={`Remove ${item.name} from This Week`}
+                      onClick={() => undo.run(`Removed ${item.name} from This Week`, () => removePick(week, item.id))}
+                    >
+                      <span className="chip__name">{item.name}</span>
+                      <Icon name="x" size={14} />
+                    </button>
+                  ))}
+                </div>
+                <p className="on-week__hint t-footer">Tap a meal to take it off this week.</p>
+              </div>
+            )}
           </section>
         )}
 

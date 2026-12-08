@@ -19,6 +19,30 @@
   justify-content: space-between;
   margin: -10px 0;
 }
+.on-week__title {
+  margin: 0;
+}
+/* The whole title is the fold button (44 pt tall); the chevron turns when folded. */
+.on-week__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+.on-week__chevron {
+  transition: transform 0.2s ease;
+}
+.on-week__chevron--closed {
+  transform: rotate(-90deg);
+}
+.on-week__body {
+  display: grid;
+  gap: 10px;
+}
 .on-week__chips {
   display: flex;
   flex-wrap: wrap;
