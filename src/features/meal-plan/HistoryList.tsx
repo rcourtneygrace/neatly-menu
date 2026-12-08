@@ -6,7 +6,7 @@ import { deleteFromHistory } from '../../data/history';
 import { updateSettings, useSettings } from '../../data/settings';
 import type { Item } from '../../data/types';
 import { addPick, removePick, setNight } from '../../data/week';
-import { historyTime, mealHistory } from '../../domain/mealHistory';
+import { mealHistory } from '../../domain/mealHistory';
 import { arrangeRecipeBox, RECIPE_SORTS, type RecipeSort } from '../../domain/recipeBox';
 import { matchesSearch } from '../../domain/search';
 import { Icon } from '../../ui';
@@ -19,11 +19,6 @@ import { NotesSheet } from '../items/NotesSheet';
 import { NightPickerSheet } from './NightPickerSheet';
 import { autoSlot } from './nights';
 import './meal-history.css';
-
-const shortDate = new Intl.DateTimeFormat(undefined, {
-  month: 'short',
-  day: 'numeric',
-});
 
 type SheetState =
   { kind: 'notes'; itemId: string } | { kind: 'edit'; itemId: string } | { kind: 'night'; item: Item } | { kind: 'tags' } | null;
@@ -80,8 +75,6 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
 
   function row({ item, olderIds }: (typeof list)[number]) {
     const added = catalog!.picksByItem.has(item.id);
-    const category = categoryOf(item.categoryId);
-    const when = `${item.removedAt ? 'Removed' : 'Added'} ${shortDate.format(historyTime(item))}`;
     return (
       <li key={item.id} className="history-row">
         <SwipeRow
@@ -102,12 +95,6 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
             </button>
             <button type="button" className="add-row__name history-row__name" onClick={() => setSheet({ kind: 'notes', itemId: item.id })}>
               <span className="t-body-item">{item.name}</span>
-              <span className="t-footer history-row__meta">
-                {categoryId ? '' : `${category?.name ?? 'No category'} · `}
-                {added ? 'On This Week' : when}
-                {sort === 'easy' && ` · ${countOf(item.id) || 'No'} ingredient${countOf(item.id) === 1 ? '' : 's'}`}
-                {!!item.tags?.length && ` · ${item.tags.join(', ')}`}
-              </span>
             </button>
             <button
               type="button"
