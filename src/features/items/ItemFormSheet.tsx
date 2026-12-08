@@ -23,10 +23,13 @@ import './item-form.css';
 export function ItemFormSheet({
   itemId,
   defaultCategoryId,
+  toRecipeBox,
   onClose,
 }: {
   itemId?: string;
   defaultCategoryId?: string;
+  /** New item goes into the Recipe Box (not on the Meal Plan): + on Dinner › Recipe Box. */
+  toRecipeBox?: boolean;
   onClose: () => void;
 }) {
   const existing = useItem(itemId);
@@ -37,16 +40,26 @@ export function ItemFormSheet({
       </Sheet>
     );
   }
-  return <ItemForm key={itemId ?? 'new'} existing={existing ?? undefined} defaultCategoryId={defaultCategoryId} onClose={onClose} />;
+  return (
+    <ItemForm
+      key={itemId ?? 'new'}
+      existing={existing ?? undefined}
+      defaultCategoryId={defaultCategoryId}
+      toRecipeBox={toRecipeBox}
+      onClose={onClose}
+    />
+  );
 }
 
 function ItemForm({
   existing,
   defaultCategoryId,
+  toRecipeBox,
   onClose,
 }: {
   existing?: { item: Item; ingredients: Ingredient[] };
   defaultCategoryId?: string;
+  toRecipeBox?: boolean;
   onClose: () => void;
 }) {
   const catalog = useCatalog();
@@ -76,14 +89,29 @@ function ItemForm({
         tags,
       });
     } else {
-      await createItem({ name, categoryId, recipeUrl, notes: cleanNotes, ingredients: rows.map((r) => r.text), spices, tags });
+      await createItem({
+        name,
+        categoryId,
+        recipeUrl,
+        notes: cleanNotes,
+        ingredients: rows.map((r) => r.text),
+        spices,
+        tags,
+        isOneOff: !!toRecipeBox,
+      });
     }
     onClose();
   }
 
   // Removing keeps the dish in the Recipe Box; only a dish already there is deleted for good.
   const inHistory = !!existing?.item.isOneOff && !!itemId && !catalog?.picksByItem.has(itemId);
-  const removeLabel = !existing ? '' : !existing.item.isOneOff ? 'Remove from Meal Plan' : inHistory ? 'Delete forever' : 'Remove from This Week';
+  const removeLabel = !existing
+    ? ''
+    : !existing.item.isOneOff
+      ? 'Remove from Meal Plan'
+      : inHistory
+        ? 'Delete forever'
+        : 'Remove from This Week';
 
   async function remove() {
     if (!itemId || !existing) return;
@@ -97,7 +125,7 @@ function ItemForm({
 
   return (
     <Sheet
-      title={itemId ? 'Edit Item' : 'New Item'}
+      title={itemId ? 'Edit Item' : toRecipeBox ? 'New in Recipe Box' : 'New Item'}
       onClose={onClose}
       trailing={
         <SheetAction onClick={save} disabled={!canSave}>

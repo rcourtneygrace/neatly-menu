@@ -207,11 +207,16 @@ export function CategoryScreen() {
         )}
       </div>
 
-      <button type="button" className="fab" aria-label="New item" onClick={() => setSheet({ kind: 'new' })}>
+      <button
+        type="button"
+        className="fab"
+        aria-label={showHistory ? 'New meal in your Recipe Box' : 'New staple'}
+        onClick={() => setSheet({ kind: 'new' })}
+      >
         <Icon name="plus" size={26} />
       </button>
 
-      {sheet?.kind === 'new' && <ItemFormSheet defaultCategoryId={category.id} onClose={() => setSheet(null)} />}
+      {sheet?.kind === 'new' && <ItemFormSheet defaultCategoryId={category.id} toRecipeBox={showHistory} onClose={() => setSheet(null)} />}
       {sheet?.kind === 'edit' && <ItemFormSheet itemId={sheet.itemId} onClose={() => setSheet(null)} />}
       {sheet?.kind === 'notes' && (
         <NotesSheet itemId={sheet.itemId} onClose={() => setSheet(null)} onEdit={() => setSheet({ kind: 'edit', itemId: sheet.itemId })} />
