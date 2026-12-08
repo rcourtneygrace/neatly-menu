@@ -102,7 +102,10 @@ export function IngredientsImportSheet(props: Props) {
         {n > 0 && (
           <section className="import__preview">
             <h3 className="import__label">
-              <span className="t-label-section">Will add</span> <span className="t-footer">{n} ingredient{n === 1 ? '' : 's'}</span>
+              <span className="t-label-section">Will add</span>{' '}
+              <span className="t-footer">
+                {n} ingredient{n === 1 ? '' : 's'}
+              </span>
             </h3>
             <ul className="import__list">
               {lines.map((line, i) => (
