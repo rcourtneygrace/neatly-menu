@@ -276,6 +276,7 @@ Sections, in order:
 - Unsaved one-offs are kept (not deleted at the reset or by Clear Now); they live in Meal History (6.4.1).
 
 ### 6.4.1 Meal History
+- **Inside Dinner** (owner request 2026-12-07): Meal Plan › Dinner has a two-way switch at the top, **Staples · 13** | **Meal History · 4**. Staples is the normal category screen ("Your staples"); Meal History is the same list as the Meal History screen, only Dinner dishes, without the category name. Other categories don't have it yet.
 A record of every dish that isn't on the Meal Plan: one-offs, and meals removed from the Meal Plan. Nothing is deleted unless deleted from Meal History itself.
 - **Removing** an item (Edit Item → **Remove from Meal Plan**, or **Remove from This Week** for a one-off on This Week) takes it off the Meal Plan and This Week, sets `isOneOff = true` and `removedAt`, and keeps its ingredients and notes. Undo banner. For a dish already in history the button is **Delete forever**.
 - **Screen:** Meal Plan → **Meal History** row under the category grid (always shown, with a count) → `#/meal-plan/history`. Search; rows newest first (by `removedAt`, else `createdAt`) with category and "Added ‹date›" / "Removed ‹date›". Per row: **+** puts it on This Week (Dinner: Night picker when the planner is on, first open spot when off), **Save** puts it back on the Meal Plan (`isOneOff = false`, undo banner), tap opens notes, swipe left deletes for good (undo banner). Dishes on This Week are left out (except ones added from this screen, until you leave).

@@ -90,3 +90,25 @@
 .tabbar__label {
   white-space: nowrap;
 }
+
+/* Segmented control (Settings › Appearance, Dinner › Staples / Meal History) */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+.segmented__option {
+  min-height: 40px;
+  border-radius: 9px;
+  color: var(--text-primary);
+}
+.segmented__option[aria-checked='true'],
+.segmented__option[aria-selected='true'] {
+  background: var(--bg-raised);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(15 23 41 / 0.12);
+}

@@ -130,24 +130,6 @@
 }
 
 /* Appearance: Light / Dark / System */
-.segmented {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 2px;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--bg-surface);
-}
-.segmented__option {
-  min-height: 40px;
-  border-radius: 9px;
-  color: var(--text-primary);
-}
-.segmented__option[aria-checked='true'] {
-  background: var(--bg-raised);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgb(15 23 41 / 0.12);
-}
 .dev__button--danger {
   background: var(--danger-bg);
   color: var(--danger-text);
