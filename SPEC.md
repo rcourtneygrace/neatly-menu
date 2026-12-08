@@ -359,32 +359,34 @@ Keep the last undoable action in memory with a ~5 s expiry; undo restores the af
 ## 9. Design tokens
 
 ### 9.1 App colors (Light / Dark)
+Tidy Folk brand colors (rebrand 2026-12-08). Neutral shadows use ink #1C1E1B; the FAB shadow uses #186AA6.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| bg/page | #FFFFFF | #0F172A | Screen background, Dinner card |
-| bg/surface | #F1F5F9 | #1E293B | Rows, inputs, groups |
-| bg/raised | #FFFFFF | #273449 | Chips, expanded notes, + Add pill |
-| border/divider | #E2E8F0 | #334155 | Dividers, borders |
-| border/strong | #94A3B8 | #64748B | Dashed tiles, unchecked controls, section line |
-| text/primary | #0F172A | #F1F5F9 | Primary text |
-| text/secondary | #64748B | #94A3B8 | Secondary text on white |
-| text/on-tint | #334155 | #CBD5E1 | Secondary text on tints |
-| text/checked | #5E6E84 | #94A3B8 | Checked rows (struck through) |
-| accent/fill | #3B82F6 | #3B82F6 | FAB, checks, switches, wordmark "NEATLY." (fills and large text only) |
-| accent/text | #2563EB | #60A5FA | Links, text buttons, small blue icons, primary buttons |
-| accent/soft | #DBEAFE | #1E3A8A | Soft buttons, tags, pressed rows |
+| bg/page | #FFFFFF | #1C1E1B | Screen background, Dinner card |
+| bg/surface | #F4F6F8 | #33362F | Rows, inputs, groups |
+| bg/raised | #FFFFFF | #3C403A | Chips, expanded notes, + Add pill |
+| border/divider | #E4E7E1 | #3C403A | Dividers, borders |
+| border/strong | #6B7069 | #A3A79F | Dashed tiles, unchecked controls, section line |
+| text/primary | #1C1E1B | #F4F6F8 | Primary text |
+| text/secondary | #5A5F58 | #B9BDB6 | Secondary text on white |
+| text/on-tint | #3C403A | #C9CDC6 | Secondary text on tints |
+| text/checked | #6B7069 | #A3A79F | Checked rows (struck through) |
+| accent/fill | #186AA6 | #0877C8 | FAB, checks, switches (fills and large text only) |
+| accent/text | #0C5388 | #A9CBE6 | Links, text buttons, small blue icons, primary buttons |
+| accent/soft | #DDE6ED | #0C3051 | Soft buttons, tags, pressed rows |
 | accent/on | #FFFFFF | #FFFFFF | Text/icons on accent |
-| banner/bg | #0F172A | #F1F5F9 | Undo banner |
-| banner/text | #F1F5F9 | #0F172A | Undo banner text |
-| banner/action | #93C5FD | #1D4ED8 | "Undo" |
-| danger/bg | #FEF2F2 | #FEF2F2 | Delete buttons |
-| danger/text | #B91C1C | #B91C1C | Delete buttons |
-| control/off | #CBD5E1 | #475569 | Switch off, grabber |
-| scrim | #0F172A @ 40–55% | #020617 @ 40–66% | Behind sheets and Quick-look |
+| banner/bg | #1C1E1B | #F4F6F8 | Undo banner |
+| banner/text | #F4F6F8 | #1C1E1B | Undo banner text |
+| banner/action | #A9CBE6 | #0C5388 | "Undo" |
+| danger/bg | #FAECE4 | #FAECE4 | Delete buttons |
+| danger/text | #914328 | #914328 | Delete buttons |
+| control/off | #D9DDD6 | #5A5F58 | Switch off, grabber |
+| scrim | #0C3051 @ 40–55% | #0C3051 @ 40–66% | Behind sheets and Quick-look |
+| brand/leaf | #7FA7C9 | #CFE0EE | Logo leaf only |
 
 ### 9.2 Category palette (20 colors)
-Roles: **swatch** = color picker only · **tint** = light-mode card/header background · **accent** = light-mode stripes, selected borders, Dinner outline, eyebrows · **dark text** = category name and accents in dark mode. In dark mode, cards use #1E293B and headers use #273449; the name uses dark text.
+Roles: **swatch** = color picker only · **tint** = light-mode card/header background · **accent** = light-mode stripes, selected borders, Dinner outline, eyebrows · **dark text** = category name and accents in dark mode. In dark mode, cards use #33362F and headers use #3C403A; the name uses dark text. In light mode the name is #1C1E1B.
 
 | Key | Name | Swatch | Tint | Accent | Dark text |
 |---|---|---|---|---|---|
@@ -408,6 +410,19 @@ Roles: **swatch** = color picker only · **tint** = light-mode card/header backg
 | caramel | Caramel | #D9A066 | #F3E8DC | #9A5B2E | #E2BE9A |
 | sand | Sand | #D6C7B0 | #F5F5F4 | #78716C | #D6D3D1 |
 | slate | Slate | #94A3B8 | #E2E8F0 | #64748B | #CBD5E1 |
+
+### 9.2.1 Dinner brand color
+A fixed set `dinner`, not in the color picker and never stored on a record.
+
+| Role | Light | Dark |
+|---|---|---|
+| swatch | #186AA6 | #186AA6 |
+| card / tint | #ECF1F6 | #33362F |
+| header | #DDE6ED | #3C403A |
+| name | #1C1E1B | #A9CBE6 |
+| accent | #0C5388 | #A9CBE6 |
+
+While the weekly dinner planner is **on**, the Dinner category is always drawn with this set (Dinner card, eyebrow, shadow tint, Meal Plan tile, Reorder locked row, pills, headers), whatever its stored color. Its Edit Category sheet shows a read-only "Tidy Folk blue" row instead of the color picker, with the caption "Dinner keeps the brand color so the main meal always stands out. Turn off the weekly dinner planner in Settings to pick any color." While the planner is **off**, Dinner uses its stored color like any category. This is a render-time rule only; stored data is never changed.
 
 ### 9.3 Typography (Figtree unless noted)
 

@@ -5,6 +5,7 @@ import { updateSettings } from '../../data/settings';
 import { setPickChecks } from '../../data/shopping';
 import type { Category, Item, WeeklyPick } from '../../data/types';
 import { categoryClass } from '../../domain/categoryColors';
+import { useCategoryColor } from '../../ui/useCategoryColor';
 import { buildShoppingList, toggleDish, toggleIngredient, type CheckMode, type DishState, type ShopDish } from '../../domain/shopping';
 import { spiceLine } from '../../domain/spices';
 import { nightDate } from '../../domain/week';
@@ -149,8 +150,9 @@ function ShopGroupCard({
   progress: (d: Dish) => string;
   onFold: (d: Dish, collapsed: boolean) => void;
 }) {
+  const colorOf = useCategoryColor();
   return (
-    <section className={`group ${categoryClass(category.colorKey)}`} aria-label={category.name}>
+    <section className={`group ${categoryClass(colorOf(category))}`} aria-label={category.name}>
       <div className="group__head">
         <h2 className="group__name t-heading-group">{category.name}</h2>
         <span className="group__count t-caption-strong">

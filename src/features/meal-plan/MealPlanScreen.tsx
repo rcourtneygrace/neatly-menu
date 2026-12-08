@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCatalog } from '../../data/hooks';
 import { useSettings } from '../../data/settings';
 import { categoryClass } from '../../domain/categoryColors';
+import { useCategoryColor } from '../../ui/useCategoryColor';
 import { Icon, Wordmark } from '../../ui';
 import { Pill } from '../../ui/controls';
 import { CategoryFormSheet } from '../categories/CategoryFormSheet';
@@ -14,6 +15,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** Meal Plan tab (SPEC 5.8). */
 export function MealPlanScreen() {
+  const colorOf = useCategoryColor();
   const catalog = useCatalog();
   const settings = useSettings();
   const navigate = useNavigate();
@@ -37,7 +39,7 @@ export function MealPlanScreen() {
         </div>
         <p className="meal-plan__subtitle t-caption">Pick a category to add to this week · {catalog.picksByItem.size} picked</p>
         {dinner && (
-          <Link to={`/meal-plan/category/${dinner.id}`} className={`dinner-tile ${categoryClass(dinner.colorKey)}`}>
+          <Link to={`/meal-plan/category/${dinner.id}`} className={`dinner-tile ${categoryClass(colorOf(dinner))}`}>
             <div className="dinner-tile__top">
               <div className="dinner-tile__name">
                 <span className="t-title-dinner">{dinner.name}</span>
@@ -64,7 +66,7 @@ export function MealPlanScreen() {
             const count = catalog.itemsByCategory.get(c.id)?.length ?? 0;
             const picked = catalog.pickedByCategory.get(c.id)?.length ?? 0;
             return (
-              <Link key={c.id} to={`/meal-plan/category/${c.id}`} className={`cat-card ${categoryClass(c.colorKey)}`}>
+              <Link key={c.id} to={`/meal-plan/category/${c.id}`} className={`cat-card ${categoryClass(colorOf(c))}`}>
                 <span className="cat-card__head">
                   <span className="cat-card__name t-heading-card">{c.name}</span>
                   <span className="cat-card__count t-caption">{plural(count, 'item')}</span>

@@ -5,6 +5,7 @@ import { useCatalog } from '../../data/hooks';
 import { useSettings } from '../../data/settings';
 import type { Category } from '../../data/types';
 import { categoryClass } from '../../domain/categoryColors';
+import { useCategoryColor } from '../../ui/useCategoryColor';
 import { Icon, Wordmark } from '../../ui';
 import { Pill } from '../../ui/controls';
 import './reorder.css';
@@ -13,6 +14,7 @@ const plural = (n: number) => `${n} item${n === 1 ? '' : 's'}`;
 
 /** Reorder categories (SPEC 5.8). Dinner is locked first. Saved on every drop. */
 export function ReorderScreen() {
+  const colorOf = useCategoryColor();
   const catalog = useCatalog();
   const settings = useSettings();
   const navigate = useNavigate();
@@ -93,7 +95,7 @@ export function ReorderScreen() {
 
       <ol className="reorder__list">
         {locked && (
-          <li className={`reorder-row reorder-row--locked ${categoryClass(locked.colorKey)}`}>
+          <li className={`reorder-row reorder-row--locked ${categoryClass(colorOf(locked))}`}>
             <span className="reorder-row__name">{locked.name}</span>
             <span className="t-caption reorder-row__meta">Always first</span>
           </li>
@@ -101,7 +103,7 @@ export function ReorderScreen() {
         {order.map((c, i) => (
           <li
             key={c.id}
-            className={`reorder-row ${categoryClass(c.colorKey)}${dragging?.id === c.id ? ' reorder-row--dragging' : ''}`}
+            className={`reorder-row ${categoryClass(colorOf(c))}${dragging?.id === c.id ? ' reorder-row--dragging' : ''}`}
             style={dragging?.id === c.id ? { transform: `translateY(${dragging.offset}px)` } : undefined}
           >
             <span className="reorder-row__name">{c.name}</span>

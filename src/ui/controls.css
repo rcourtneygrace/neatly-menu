@@ -143,7 +143,7 @@
   height: 52px;
   border-radius: 14px;
   background: var(--cat-swatch);
-  color: #0f172a;
+  color: var(--on-swatch);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -260,4 +260,29 @@
   border-radius: var(--r-input);
   background: var(--accent-soft);
   color: var(--accent-text);
+}
+
+/* Dinner's brand color, read-only (Edit Category while the weekly dinner planner is on) */
+.dinner-color {
+  display: grid;
+  gap: 8px;
+}
+.dinner-color__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--row-min);
+  padding: 0 16px;
+  border-radius: var(--r-input);
+  background: var(--bg-surface);
+}
+.dinner-color__dot {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--cat-swatch);
+}
+.dinner-color__caption {
+  color: var(--text-secondary);
 }

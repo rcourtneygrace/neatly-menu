@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { CATEGORY_COLOR_KEYS, CATEGORY_COLORS, categoryClass, type CategoryColorKey } from '../domain/categoryColors';
+import { CATEGORY_COLOR_KEYS, CATEGORY_COLORS, categoryClass, DINNER_COLOR, type CategoryColorClassKey, type CategoryColorKey } from '../domain/categoryColors';
+import { useCategoryColor } from './useCategoryColor';
 import type { Category } from '../data/types';
 import { Icon, type IconName } from './Icon';
 import './controls.css';
@@ -47,7 +48,7 @@ export function PushHeader({
   backLabel: string;
   title: string;
   subtitle?: ReactNode;
-  stripe?: CategoryColorKey;
+  stripe?: CategoryColorClassKey;
 }) {
   return (
     <header className="push-header">
@@ -152,14 +153,15 @@ export function CategoryPill({
   selected,
   onSelect,
 }: {
-  category: Pick<Category, 'name' | 'colorKey'>;
+  category: Pick<Category, 'name' | 'colorKey'> & { isDinner?: boolean };
   selected: boolean;
   onSelect: () => void;
 }) {
+  const colorOf = useCategoryColor();
   return (
     <button
       type="button"
-      className={`cat-pill ${categoryClass(category.colorKey)}${selected ? ' cat-pill--selected' : ''}`}
+      className={`cat-pill ${categoryClass(colorOf(category))}${selected ? ' cat-pill--selected' : ''}`}
       aria-pressed={selected}
       onClick={onSelect}
     >
@@ -190,8 +192,27 @@ export function ColorPicker({ value, onChange }: { value: CategoryColorKey; onCh
   );
 }
 
+/**
+ * Edit Category for Dinner while the weekly dinner planner is on (SPEC 9.2.1): Dinner keeps the brand
+ * color, so the picker becomes this read-only row.
+ */
+export function DinnerBrandColor() {
+  return (
+    <div className="dinner-color">
+      <div className="dinner-color__row">
+        <span className={`dinner-color__dot ${categoryClass(DINNER_COLOR.key)}`} aria-hidden />
+        <span className="t-body-item">{DINNER_COLOR.name}</span>
+      </div>
+      <p className="dinner-color__caption t-footer">
+        Dinner keeps the brand color so the main meal always stands out. Turn off the weekly dinner planner in Settings to pick any
+        color.
+      </p>
+    </div>
+  );
+}
+
 /** Tinted header bar for a category (Edit Category preview, This Week groups). */
-export function CategoryHeaderPreview({ name, colorKey, mode }: { name: string; colorKey: CategoryColorKey; mode: 'light' | 'dark' }) {
+export function CategoryHeaderPreview({ name, colorKey, mode }: { name: string; colorKey: CategoryColorClassKey; mode: 'light' | 'dark' }) {
   return (
     <div className={`cat-preview theme-${mode} ${categoryClass(colorKey)}`}>
       <span className="cat-preview__name t-heading-group">{name || 'Category'}</span>

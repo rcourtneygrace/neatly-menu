@@ -4,6 +4,7 @@ import { useWeekData } from '../../data/hooks';
 import type { Category, Item, WeeklyPick } from '../../data/types';
 import { clearWeek, clearNight, removePick } from '../../data/week';
 import { categoryClass } from '../../domain/categoryColors';
+import { useCategoryColor } from '../../ui/useCategoryColor';
 import { buildThisWeek, type NightSlot } from '../../domain/thisWeek';
 import { nightDate } from '../../domain/week';
 import { Icon, Wordmark } from '../../ui';
@@ -33,6 +34,7 @@ function isToday(week: string, night: number) {
 
 /** This Week tab (SPEC 5.1). View only: no checkboxes here. */
 export function ThisWeekScreen() {
+  const colorOf = useCategoryColor();
   const data = useWeekData();
   const undo = useUndo();
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -74,7 +76,7 @@ export function ThisWeekScreen() {
 
       <div className="this-week__list">
         {view.dinner && (
-          <section className={`dinner-card ${categoryClass(view.dinner.category.colorKey)}`} aria-labelledby="dinner-title">
+          <section className={`dinner-card ${categoryClass(colorOf(view.dinner.category))}`} aria-labelledby="dinner-title">
             <div className="dinner-card__head">
               <span className="t-eyebrow dinner-card__eyebrow">This week’s plan</span>
               <h2 id="dinner-title" className="t-title-dinner">
@@ -284,8 +286,9 @@ function CategoryGroup({
   onLook: (itemId: string) => void;
   onRemove: (item: Item) => void;
 }) {
+  const colorOf = useCategoryColor();
   return (
-    <section className={`group ${categoryClass(category.colorKey)}`} aria-label={category.name}>
+    <section className={`group ${categoryClass(colorOf(category))}`} aria-label={category.name}>
       <div className="group__head">
         <h2 className="group__name t-heading-group">{category.name}</h2>
         <span className="group__count t-caption-strong">{rows.length}</span>

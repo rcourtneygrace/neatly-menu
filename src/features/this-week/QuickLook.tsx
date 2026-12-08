@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useItem } from '../../data/hooks';
 import { clearNight, saveToMealPlan } from '../../data/week';
 import { categoryClass } from '../../domain/categoryColors';
+import { useCategoryColor } from '../../ui/useCategoryColor';
 import { isRichTextEmpty } from '../../domain/richText';
 import { spiceLine } from '../../domain/spices';
 import { Icon } from '../../ui';
@@ -29,6 +30,7 @@ export function QuickLook({
   onClose: () => void;
   onChange?: () => void;
 }) {
+  const colorOf = useCategoryColor();
   const data = useItem(itemId);
   const undo = useUndo();
   const nightLabels = useNightLabels();
@@ -75,7 +77,7 @@ export function QuickLook({
       <div className="quick-look-scrim" onClick={onClose} aria-hidden />
       <div
         ref={card}
-        className={`quick-look ${category ? categoryClass(category.colorKey) : ''}`}
+        className={`quick-look ${category ? categoryClass(colorOf(category)) : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

@@ -41,7 +41,7 @@
   background: var(--bg-raised);
   border-left: 6px solid var(--cat-accent);
   padding-right: 16px;
-  box-shadow: 0 0 0 1px rgb(15 23 41 / 0.06);
+  box-shadow: 0 0 0 1px rgb(var(--shadow-rgb) / 0.06);
 }
 .reorder-row--locked .reorder-row__name {
   color: var(--text-primary);
@@ -51,7 +51,7 @@
 }
 .reorder-row--dragging {
   z-index: 2;
-  box-shadow: 0 12px 28px rgb(15 23 41 / 0.22);
+  box-shadow: 0 12px 28px rgb(var(--shadow-rgb) / 0.22);
 }
 .reorder-row__handle {
   width: var(--tap);

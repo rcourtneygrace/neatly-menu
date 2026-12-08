@@ -3,7 +3,8 @@ import { createCategory, deleteCategory, updateCategory } from '../../data/categ
 import { useCatalog } from '../../data/hooks';
 import type { Category } from '../../data/types';
 import { CATEGORY_COLORS, suggestColor, type CategoryColorKey } from '../../domain/categoryColors';
-import { CategoryHeaderPreview, CategoryPill, ColorPicker, DangerButton, Field, TextInput } from '../../ui/controls';
+import { useCategoryColor } from '../../ui/useCategoryColor';
+import { CategoryHeaderPreview, CategoryPill, ColorPicker, DangerButton, DinnerBrandColor, Field, TextInput } from '../../ui/controls';
 import { Sheet, SheetAction } from '../../ui/Sheet';
 import { useUndo } from '../../ui/undoContext';
 import './category-form.css';
@@ -29,6 +30,10 @@ export function CategoryFormSheet({
   const [moveTo, setMoveTo] = useState<string>();
 
   const color = colorKey ?? (catalog ? suggestColor(catalog.categories) : 'slate');
+  // Dinner keeps the brand color while the weekly dinner planner is on (render-time; the stored color stays).
+  const colorOf = useCategoryColor();
+  const shown = colorOf({ colorKey: color, isDinner: category?.isDinner });
+  const brandDinner = shown !== color;
   const itemCount = category ? (catalog?.itemsByCategory.get(category.id)?.length ?? 0) : 0;
   const others = useMemo(() => catalog?.categories.filter((c) => c.id !== category?.id) ?? [], [catalog, category]);
   const nameOk = name.trim().length > 0;
@@ -90,18 +95,26 @@ export function CategoryFormSheet({
         <Field label="Name" htmlFor="category-name">
           <TextInput id="category-name" value={name} onChange={setName} placeholder="Lunch, Snacks, Drinks…" autoFocus={!category} onEnter={save} />
         </Field>
-        <Field label="Color" aside={<span className="t-caption-strong cat-form__color-name">{CATEGORY_COLORS[color].name}</span>}>
-          <ColorPicker value={color} onChange={setColorKey} />
-        </Field>
+        {brandDinner ? (
+          <Field label="Color">
+            <DinnerBrandColor />
+          </Field>
+        ) : (
+          <Field label="Color" aside={<span className="t-caption-strong cat-form__color-name">{CATEGORY_COLORS[color].name}</span>}>
+            <ColorPicker value={color} onChange={setColorKey} />
+          </Field>
+        )}
         <Field label="Preview">
           <div className="cat-form__previews">
-            <CategoryHeaderPreview name={name.trim()} colorKey={color} mode="light" />
-            <CategoryHeaderPreview name={name.trim()} colorKey={color} mode="dark" />
+            <CategoryHeaderPreview name={name.trim()} colorKey={shown} mode="light" />
+            <CategoryHeaderPreview name={name.trim()} colorKey={shown} mode="dark" />
           </div>
         </Field>
         {category &&
           (category.isDinner ? (
-            <p className="cat-form__footer t-footer">Dinner can be renamed and recolored, but it can’t be deleted.</p>
+            <p className="cat-form__footer t-footer">
+              {brandDinner ? 'Dinner can be renamed, but it can’t be deleted.' : 'Dinner can be renamed and recolored, but it can’t be deleted.'}
+            </p>
           ) : (
             <div className="cat-form__delete">
               <DangerButton onClick={() => (itemCount ? setDeleting(true) : remove({}))}>Delete Category</DangerButton>

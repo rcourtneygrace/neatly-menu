@@ -9,6 +9,7 @@ import { clearAllData, loadSampleData } from '../../data/sampleData';
 import { updateSettings, useSettings } from '../../data/settings';
 import type { Appearance } from '../../data/types';
 import { categoryClass } from '../../domain/categoryColors';
+import { useCategoryColor } from '../../ui/useCategoryColor';
 import { formatTime, REMINDER_TEXT, weekRange } from '../../domain/reset';
 import { Icon, ScreenHeader } from '../../ui';
 import { Switch } from '../../ui/Switch';
@@ -45,6 +46,7 @@ function PickerRow({ label, value, children }: { label: string; value: string; c
 
 /** Settings tab (SPEC 5.10). */
 export function SettingsScreen() {
+  const colorOf = useCategoryColor();
   const categories = useCategories();
   const settings = useSettings();
   const undo = useUndo();
@@ -182,7 +184,7 @@ export function SettingsScreen() {
             <span className="settings-row__label t-body-item">Manage categories</span>
             <span className="settings-row__value">
               <span className="stripes" aria-hidden>
-                {categories?.map((c) => <span key={c.id} className={`stripes__bar ${categoryClass(c.colorKey)}`} />)}
+                {categories?.map((c) => <span key={c.id} className={`stripes__bar ${categoryClass(colorOf(c))}`} />)}
               </span>
               <span className="t-body">{categories?.length ?? ''}</span>
               <Icon name="chevron-right" size={18} />

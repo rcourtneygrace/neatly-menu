@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CATEGORY_COLOR_KEYS, CATEGORY_COLORS, categoryClass } from '../../domain/categoryColors';
+import { CATEGORY_COLOR_KEYS, CATEGORY_COLORS, categoryClass, DINNER_COLOR } from '../../domain/categoryColors';
 import { Icon, type IconName, Wordmark } from '../../ui';
 import './style-guide.css';
 
@@ -24,6 +24,7 @@ const APP_TOKENS = [
   'danger-text',
   'control-off',
   'scrim',
+  'brand-leaf',
 ];
 
 const TEXT_STYLES: [className: string, name: string, meta: string][] = [
@@ -114,11 +115,13 @@ export function StyleGuideScreen() {
       <section className="sg__section">
         <h2 className="t-label-section">Category colors</h2>
         <Modes>
-          {CATEGORY_COLOR_KEYS.map((key) => (
+          {[...CATEGORY_COLOR_KEYS, DINNER_COLOR.key].map((key) => (
             <div className={`sg__cat ${categoryClass(key)}`} key={key}>
               <div className="sg__cat-head">
                 <span className="sg__swatch" />
-                <span className="sg__cat-name t-body-item">{CATEGORY_COLORS[key].name}</span>
+                <span className="sg__cat-name t-body-item">
+                  {key === DINNER_COLOR.key ? `Dinner · ${DINNER_COLOR.name}` : CATEGORY_COLORS[key].name}
+                </span>
               </div>
               <div style={{ padding: '6px 10px' }}>
                 <span className="sg__cat-eyebrow t-eyebrow">Accent</span>

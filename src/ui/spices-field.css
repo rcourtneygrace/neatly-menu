@@ -75,7 +75,7 @@
 /* Tags: drag ≡ to set the order of Recipe Box sections. */
 .spice-row--dragging {
   z-index: 2;
-  box-shadow: 0 12px 28px rgb(15 23 41 / 0.22);
+  box-shadow: 0 12px 28px rgb(var(--shadow-rgb) / 0.22);
 }
 .spice-row__handle {
   width: var(--tap);

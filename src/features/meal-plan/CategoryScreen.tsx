@@ -6,6 +6,7 @@ import { updateSettings, useSettings } from '../../data/settings';
 import type { Item } from '../../data/types';
 import { addPick, removePick, setNight } from '../../data/week';
 import { categoryClass } from '../../domain/categoryColors';
+import { useCategoryColor } from '../../ui/useCategoryColor';
 import { mealHistory } from '../../domain/mealHistory';
 import { Icon } from '../../ui';
 import { PushHeader, SectionLabel } from '../../ui/controls';
@@ -22,6 +23,7 @@ type SheetState =
 
 /** Category screen (SPEC 5.8): what's on This Week, and the rest to add. */
 export function CategoryScreen() {
+  const colorOf = useCategoryColor();
   const { id } = useParams();
   const catalog = useCatalog();
   const settings = useSettings();
@@ -82,13 +84,13 @@ export function CategoryScreen() {
         backTo="/meal-plan"
         backLabel="Meal Plan"
         title={category.name}
-        stripe={category.colorKey}
+        stripe={colorOf(category)}
         subtitle={`${items.length} to choose from · ${picks.length} this week`}
       />
 
       <div className="category-screen__content">
         {pickedItems.length > 0 && (
-          <section className={`on-week ${categoryClass(category.colorKey)}`} aria-label="On This Week">
+          <section className={`on-week ${categoryClass(colorOf(category))}`} aria-label="On This Week">
             <div className="on-week__head">
               <h2 className="t-label-section on-week__title">
                 <button

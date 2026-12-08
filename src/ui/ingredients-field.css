@@ -70,5 +70,5 @@
 }
 .ingredients__row--dragging {
   z-index: 2;
-  box-shadow: 0 8px 20px rgb(15 23 41 / 0.18);
+  box-shadow: 0 8px 20px rgb(var(--shadow-rgb) / 0.18);
 }

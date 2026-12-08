@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useCatalog, useItem } from '../../data/hooks';
 import { categoryClass } from '../../domain/categoryColors';
+import { useCategoryColor } from '../../ui/useCategoryColor';
 import { recipeDomain, recipeHref } from '../../domain/recipe';
 import { isRichTextEmpty } from '../../domain/richText';
 import { spiceLine } from '../../domain/spices';
@@ -25,6 +26,7 @@ export function OpenRecipeButton({ url }: { url: string }) {
 
 /** Notes view (SPEC 5.9): Edit · Notes · Done. */
 export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClose: () => void; onEdit: () => void }) {
+  const colorOf = useCategoryColor();
   const data = useItem(itemId);
   const catalog = useCatalog();
   // The item was deleted (e.g. from Edit Item): close.
@@ -50,7 +52,7 @@ export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClos
             <h3 className="t-title-sheet-item">{data.item.name}</h3>
             <div className="notes-view__meta">
               {data.category && (
-                <span className={`notes-view__cat t-caption-strong ${categoryClass(data.category.colorKey)}`}>{data.category.name}</span>
+                <span className={`notes-view__cat t-caption-strong ${categoryClass(colorOf(data.category))}`}>{data.category.name}</span>
               )}
               {picked && (
                 <span className="notes-view__picked t-caption">

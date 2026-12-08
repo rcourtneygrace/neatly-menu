@@ -76,8 +76,33 @@ export function isCategoryColorKey(value: string): value is CategoryColorKey {
   return (CATEGORY_COLOR_KEYS as readonly string[]).includes(value);
 }
 
+/**
+ * Dinner's fixed brand color (SPEC 9.2.1). Not one of the 20 keys, not in the picker, never stored:
+ * Dinner keeps its stored colorKey and only renders with this set while the weekly dinner planner is on.
+ * Values live in tokens.css (`.cat--dinner`); this is for names and the Edit Category row.
+ */
+export const DINNER_COLOR = {
+  key: 'dinner',
+  name: 'Tidy Folk blue',
+  swatch: '#186AA6',
+} as const;
+
+/** A palette key, or Dinner's brand set. What a category is drawn with. */
+export type CategoryColorClassKey = CategoryColorKey | typeof DINNER_COLOR.key;
+
+/**
+ * The color a category is drawn with. Render-time only: while the weekly dinner planner is on, the
+ * Dinner category always uses the brand set; otherwise every category uses its stored color.
+ */
+export function displayColorKey(
+  category: { colorKey: CategoryColorKey; isDinner?: boolean },
+  weeklyDinnerPlanner: boolean,
+): CategoryColorClassKey {
+  return category.isDinner && weeklyDinnerPlanner ? DINNER_COLOR.key : category.colorKey;
+}
+
 /** CSS class that sets the --cat-* variables for a category's color. */
-export function categoryClass(key: CategoryColorKey): string {
+export function categoryClass(key: CategoryColorClassKey): string {
   return `cat--${key}`;
 }
 

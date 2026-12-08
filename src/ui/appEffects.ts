@@ -28,8 +28,8 @@ export function useAppearance(appearance: Appearance | undefined) {
     else delete root.dataset.theme;
     for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
       if (appearance === 'light') meta.content = '#ffffff';
-      else if (appearance === 'dark') meta.content = '#0f172a';
-      else meta.content = meta.media.includes('dark') ? '#0f172a' : '#ffffff';
+      else if (appearance === 'dark') meta.content = '#1c1e1b';
+      else meta.content = meta.media.includes('dark') ? '#1c1e1b' : '#ffffff';
     }
   }, [appearance]);
 }

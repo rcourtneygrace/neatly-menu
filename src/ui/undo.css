@@ -16,7 +16,7 @@
   border-radius: 14px;
   background: var(--banner-bg);
   color: var(--banner-text);
-  filter: drop-shadow(0 8px 12px rgb(15 23 41 / 0.18));
+  filter: drop-shadow(0 8px 12px rgb(var(--shadow-rgb) / 0.18));
   animation: undo-in 220ms var(--ease);
 }
 .undo-banner__message {

@@ -1,5 +1,5 @@
 /*
- * Design tokens from Figma "Neatly Menu" → Design Specs (SPEC.md section 9).
+ * Design tokens for Menu by Tidy Folk (SPEC.md section 9; Tidy Folk brand guide).
  * Light colors are the default. Dark colors apply when the phone is in dark mode (System), or when
  * Settings › Appearance sets <html data-theme="dark">; data-theme="light" keeps light even in dark mode.
  * Any element can show one mode with the class .theme-light or .theme-dark (previews, Style Guide).
@@ -7,11 +7,12 @@
  */
 
 :root {
-  /* App colors (9.1) */
-  --accent-fill: #3b82f6; /* fills and large text only */
+  /* App colors (9.1) that are the same in light and dark */
   --accent-on: #ffffff;
-  --danger-bg: #fef2f2;
-  --danger-text: #b91c1c;
+  --danger-bg: #faece4;
+  --danger-text: #914328;
+  --on-swatch: #1c1e1b; /* check mark on a color picker swatch (swatches are light in both modes) */
+  --shadow-rgb: 28 30 27; /* ink #1C1E1B, for neutral shadows: rgb(var(--shadow-rgb) / 0.2) */
 
   /* Type (9.3). Figtree everywhere except the wordmark. */
   --font: 'Figtree Variable', 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -54,7 +55,7 @@
   --cat-bg: var(--cat-tint);
   --cat-header: var(--cat-tint);
   --cat-accent: var(--cat-accent-light);
-  --cat-name: #0f172a;
+  --cat-name: #1c1e1b;
 }
 .cat--red { --cat-swatch: #F87171; --cat-tint: #FEE2E2; --cat-accent-light: #DC2626; --cat-dark-text: #FCA5A5; }
 .cat--orange { --cat-swatch: #FB923C; --cat-tint: #FFEDD5; --cat-accent-light: #C2410C; --cat-dark-text: #FDBA74; }
@@ -77,56 +78,73 @@
 .cat--sand { --cat-swatch: #D6C7B0; --cat-tint: #F5F5F4; --cat-accent-light: #78716C; --cat-dark-text: #D6D3D1; }
 .cat--slate { --cat-swatch: #94A3B8; --cat-tint: #E2E8F0; --cat-accent-light: #64748B; --cat-dark-text: #CBD5E1; }
 
+/*
+ * Dinner's fixed brand color (9.2.1). Not in the color picker. Used for the Dinner category while the
+ * weekly dinner planner is on (see dinnerColorClass in src/domain/categoryColors.ts).
+ * Its header and dark name differ from the palette pattern, so it sets its own light/dark values below.
+ */
+.cat--dinner {
+  --cat-swatch: #186AA6;
+  --cat-tint: #ECF1F6;
+  --cat-header-light: #DDE6ED;
+  --cat-accent-light: #0C5388;
+  --cat-dark-text: #A9CBE6;
+  --cat-header-dark: #3C403A;
+}
+
 /* ---- Light (default) and dark colors ---- */
 :root,
 .theme-light {
   color-scheme: light;
   --bg-page: #ffffff;
-  --bg-surface: #f1f5f9;
+  --bg-surface: #f4f6f8;
   --bg-raised: #ffffff;
-  --border-divider: #e2e8f0;
-  --border-strong: #94a3b8;
-  --text-primary: #0f172a;
-  --text-secondary: #64748b;
-  --text-on-tint: #334155;
-  --text-checked: #5e6e84;
-  --accent-text: #2563eb;
+  --border-divider: #e4e7e1;
+  --border-strong: #6b7069;
+  --text-primary: #1c1e1b;
+  --text-secondary: #5a5f58;
+  --text-on-tint: #3c403a;
+  --text-checked: #6b7069;
+  --accent-fill: #186aa6; /* fills and large text only */
+  --accent-text: #0c5388;
   --have-fill: #15803d; /* Shopping List "Have it" check */
-  --accent-soft: #dbeafe;
-  --banner-bg: #0f172a;
-  --banner-text: #f1f5f9;
-  --banner-action: #93c5fd;
-  --control-off: #cbd5e1;
-  --scrim: rgb(15 23 42 / 0.45);
-  --shadow-card: 0 4px 16px rgb(15 23 42 / 0.08);
+  --accent-soft: #dde6ed;
+  --banner-bg: #1c1e1b;
+  --banner-text: #f4f6f8;
+  --banner-action: #a9cbe6;
+  --control-off: #d9ddd6;
+  --brand-leaf: #7fa7c9; /* logo leaf only */
+  --scrim: rgb(12 48 81 / 0.45);
+  --shadow-card: 0 4px 16px rgb(28 30 27 / 0.08);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg-page: #0f172a;
-    --bg-surface: #1e293b;
-    --bg-raised: #273449;
-    --border-divider: #334155;
-    --border-strong: #64748b;
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --text-on-tint: #cbd5e1;
-    --text-checked: #94a3b8;
-    --accent-text: #60a5fa;
-  --have-fill: #16a34a;
+    --bg-page: #1c1e1b;
+    --bg-surface: #33362f;
+    --bg-raised: #3c403a;
+    --border-divider: #3c403a;
+    --border-strong: #a3a79f;
+    --text-primary: #f4f6f8;
+    --text-secondary: #b9bdb6;
+    --text-on-tint: #c9cdc6;
+    --text-checked: #a3a79f;
+    --accent-fill: #0877c8;
+    --accent-text: #a9cbe6;
     --have-fill: #16a34a;
-    --accent-soft: #1e3a8a;
-    --banner-bg: #f1f5f9;
-    --banner-text: #0f172a;
-    --banner-action: #1d4ed8;
-    --control-off: #475569;
-    --scrim: rgb(2 6 23 / 0.6);
+    --accent-soft: #0c3051;
+    --banner-bg: #f4f6f8;
+    --banner-text: #1c1e1b;
+    --banner-action: #0c5388;
+    --control-off: #5a5f58;
+    --brand-leaf: #cfe0ee;
+    --scrim: rgb(12 48 81 / 0.6);
     --shadow-card: 0 4px 16px rgb(0 0 0 / 0.35);
   }
   :root:not([data-theme='light']) [class*='cat--'] {
-    --cat-bg: #1e293b;
-    --cat-header: #273449;
+    --cat-bg: #33362f;
+    --cat-header: #3c403a;
     --cat-accent: var(--cat-dark-text);
     --cat-name: var(--cat-dark-text);
   }
@@ -135,27 +153,30 @@
 :root[data-theme='dark'],
 .theme-dark {
   color-scheme: dark;
-  --bg-page: #0f172a;
-  --bg-surface: #1e293b;
-  --bg-raised: #273449;
-  --border-divider: #334155;
-  --border-strong: #64748b;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-on-tint: #cbd5e1;
-  --text-checked: #94a3b8;
-  --accent-text: #60a5fa;
-  --accent-soft: #1e3a8a;
-  --banner-bg: #f1f5f9;
-  --banner-text: #0f172a;
-  --banner-action: #1d4ed8;
-  --control-off: #475569;
-  --scrim: rgb(2 6 23 / 0.6);
+  --bg-page: #1c1e1b;
+  --bg-surface: #33362f;
+  --bg-raised: #3c403a;
+  --border-divider: #3c403a;
+  --border-strong: #a3a79f;
+  --text-primary: #f4f6f8;
+  --text-secondary: #b9bdb6;
+  --text-on-tint: #c9cdc6;
+  --text-checked: #a3a79f;
+  --accent-fill: #0877c8;
+  --accent-text: #a9cbe6;
+  --have-fill: #16a34a;
+  --accent-soft: #0c3051;
+  --banner-bg: #f4f6f8;
+  --banner-text: #1c1e1b;
+  --banner-action: #0c5388;
+  --control-off: #5a5f58;
+  --brand-leaf: #cfe0ee;
+  --scrim: rgb(12 48 81 / 0.6);
   --shadow-card: 0 4px 16px rgb(0 0 0 / 0.35);
 }
 :root[data-theme='dark'] [class*='cat--'] {
-  --cat-bg: #1e293b;
-  --cat-header: #273449;
+  --cat-bg: #33362f;
+  --cat-header: #3c403a;
   --cat-accent: var(--cat-dark-text);
   --cat-name: var(--cat-dark-text);
 }
@@ -166,12 +187,36 @@
   --cat-bg: var(--cat-tint);
   --cat-header: var(--cat-tint);
   --cat-accent: var(--cat-accent-light);
-  --cat-name: #0f172a;
+  --cat-name: #1c1e1b;
 }
 :root .theme-dark[class*='cat--'],
 :root .theme-dark [class*='cat--'] {
-  --cat-bg: #1e293b;
-  --cat-header: #273449;
+  --cat-bg: #33362f;
+  --cat-header: #3c403a;
   --cat-accent: var(--cat-dark-text);
   --cat-name: var(--cat-dark-text);
+}
+
+/*
+ * Dinner set: light header is #DDE6ED (not the tint), dark header #3C403A. Repeats the selectors above
+ * with .cat--dinner added so it always wins over them; forced previews last, as above.
+ */
+.cat--dinner[class] {
+  --cat-header: var(--cat-header-light);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cat--dinner[class] {
+    --cat-header: var(--cat-header-dark);
+  }
+}
+:root[data-theme='dark'] .cat--dinner[class] {
+  --cat-header: var(--cat-header-dark);
+}
+:root .theme-light.cat--dinner[class],
+:root .theme-light .cat--dinner[class] {
+  --cat-header: var(--cat-header-light);
+}
+:root .theme-dark.cat--dinner[class],
+:root .theme-dark .cat--dinner[class] {
+  --cat-header: var(--cat-header-dark);
 }
