@@ -32,13 +32,9 @@ describe('category colors', () => {
     expect(isCategoryColorKey('#DB2777')).toBe(false);
   });
 
-  it('draws Dinner in the brand color only while the weekly dinner planner is on', () => {
-    const dinner = { colorKey: 'pink' as const, isDinner: true };
-    const snacks = { colorKey: 'green' as const, isDinner: false };
-    expect(displayColorKey(dinner, true)).toBe('dinner');
-    expect(displayColorKey(dinner, false)).toBe('pink');
-    expect(displayColorKey(snacks, true)).toBe('green');
-    expect(displayColorKey(snacks, false)).toBe('green');
+  it('always draws Dinner in the brand color, whatever its stored color', () => {
+    expect(displayColorKey({ colorKey: 'pink', isDinner: true })).toBe('dinner');
+    expect(displayColorKey({ colorKey: 'green', isDinner: false })).toBe('green');
   });
 
   it('tokens.css defines the Dinner set, and it is not a picker key', () => {

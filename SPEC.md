@@ -109,7 +109,7 @@ spices: string[]                          // household's spice list, shared; sta
 ```
 
 Invariants:
-- Exactly one `Category` has `isDinner == true`. On first launch create it: name "Dinner", colorKey "pink", sortOrder 0. It can be renamed and recolored. It can never be deleted (owner decision 2026-11-29). It always keeps its 7 dinner spots, with the planner on or off (owner decision 2026-12-07, see 6.2).
+- Exactly one `Category` has `isDinner == true`. On first launch create it: name "Dinner", colorKey "pink", sortOrder 0. It can be renamed but not recolored: it is always drawn in the Tidy Folk brand blue (9.2.1), and its stored colorKey is ignored. It can never be deleted (owner decision 2026-11-29). It always keeps its 7 dinner spots, with the planner on or off (owner decision 2026-12-07, see 6.2).
 - Per week, each night (0–6) holds **at most one** thing: either one Dinner `WeeklyPick` with that `night`, or one `NightNote`, or nothing.
 - An item is either on This Week (has a `WeeklyPick` for the current week) or not. Never two picks of the same item in one week.
 - One-off items (`isOneOff == true`) never appear in Meal Plan lists.
@@ -249,7 +249,7 @@ Sections, in order:
 5. **Categories** — "Manage categories" row with color stripes and count → Categories screen.
 
 **Categories screen:** "‹ Settings", "Categories", subtitle "Tap a category to rename it, change its color, or delete it." 2-column grid of tinted cards with "✎ Edit" (no item counts) + dashed "New category".
-**Edit Category sheet:** Cancel · Edit Category · Done; Name; Color (selected color name on the right) with a 5×4 grid of the 20 swatches (selected = dark check + ring); Preview rows for light and dark mode; **Delete Category** (red) with "You'll choose whether to move its ‹n› items or delete them." Deleting prompts: move items to another category, or delete them. The last category can only be deleted if empty. The Dinner category can never be deleted (no Delete button; footer explains it can be renamed and recolored).
+**Edit Category sheet:** Cancel · Edit Category · Done; Name; Color (selected color name on the right) with a 5×4 grid of the 20 swatches (selected = dark check + ring; for Dinner a read-only "Tidy Folk blue" row instead, 9.2.1); Preview rows for light and dark mode; **Delete Category** (red) with "You'll choose whether to move its ‹n› items or delete them." Deleting prompts: move items to another category, or delete them. The last category can only be deleted if empty. The Dinner category can never be deleted (no Delete button; footer explains it can be renamed but not deleted).
 
 ---
 
@@ -422,7 +422,7 @@ A fixed set `dinner`, not in the color picker and never stored on a record.
 | name | #1C1E1B | #A9CBE6 |
 | accent | #0C5388 | #A9CBE6 |
 
-While the weekly dinner planner is **on**, the Dinner category is always drawn with this set (Dinner card, eyebrow, shadow tint, Meal Plan tile, Reorder locked row, pills, headers), whatever its stored color. Its Edit Category sheet shows a read-only "Tidy Folk blue" row instead of the color picker, with the caption "Dinner keeps the brand color so the main meal always stands out. Turn off the weekly dinner planner in Settings to pick any color." While the planner is **off**, Dinner uses its stored color like any category. This is a render-time rule only; stored data is never changed.
+The Dinner category is **always** drawn with this set (Dinner card, eyebrow, shadow tint, Meal Plan tile, Reorder locked row, pills, headers), with the weekly dinner planner on or off and whatever its stored color (owner decision 2026-12-08). Its color can't be chosen: the Edit Category sheet shows a read-only "Tidy Folk blue" row instead of the color picker, with the caption "Dinner always has the brand color so the main meal stands out." Render-time rule only; the stored colorKey is never changed.
 
 ### 9.3 Typography (Figtree unless noted)
 Letter spacing in % of the font size. Sentence case everywhere; nothing is uppercased by style.

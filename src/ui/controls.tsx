@@ -193,8 +193,8 @@ export function ColorPicker({ value, onChange }: { value: CategoryColorKey; onCh
 }
 
 /**
- * Edit Category for Dinner while the weekly dinner planner is on (SPEC 9.2.1): Dinner keeps the brand
- * color, so the picker becomes this read-only row.
+ * Edit Category for Dinner (SPEC 9.2.1): Dinner always has the brand color, so the picker becomes
+ * this read-only row.
  */
 export function DinnerBrandColor() {
   return (
@@ -204,8 +204,7 @@ export function DinnerBrandColor() {
         <span className="t-body-item">{DINNER_COLOR.name}</span>
       </div>
       <p className="dinner-color__caption t-footer">
-        Dinner keeps the brand color so the main meal always stands out. Turn off the weekly dinner planner in Settings to pick any
-        color.
+        Dinner always has the brand color so the main meal stands out.
       </p>
     </div>
   );

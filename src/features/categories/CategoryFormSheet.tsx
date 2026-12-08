@@ -30,7 +30,7 @@ export function CategoryFormSheet({
   const [moveTo, setMoveTo] = useState<string>();
 
   const color = colorKey ?? (catalog ? suggestColor(catalog.categories) : 'slate');
-  // Dinner keeps the brand color while the weekly dinner planner is on (render-time; the stored color stays).
+  // Dinner always has the brand color (render-time; the stored color is left as it was).
   const colorOf = useCategoryColor();
   const shown = colorOf({ colorKey: color, isDinner: category?.isDinner });
   const brandDinner = shown !== color;
@@ -113,7 +113,7 @@ export function CategoryFormSheet({
         {category &&
           (category.isDinner ? (
             <p className="cat-form__footer t-footer">
-              {brandDinner ? 'Dinner can be renamed, but it can’t be deleted.' : 'Dinner can be renamed and recolored, but it can’t be deleted.'}
+              Dinner can be renamed, but it can’t be deleted.
             </p>
           ) : (
             <div className="cat-form__delete">

@@ -88,7 +88,7 @@ with `VITE_SYNC_URL=http://localhost:8787` in `.env.local`.
   - Logo: the TF monogram is an inline SVG (`src/ui/Monogram.tsx`) with its three layers filled by tokens; the layer SVGs are in `branding/`. The F uses accent/text (#0C5388 light) as the brief says, not the #186AA6 of the source logo file.
   - Section labels and eyebrows share one style, so form field labels ("Name", "Color", "Preview") are Fraunces Italic too.
   - App icon: `branding/app-icon-menu.svg` rendered with square corners to 180/192/512 PNGs (`branding/AppIcon-1024.png` is the master). The 512 is also the Android maskable icon; its card reaches slightly past the round safe zone.
-  - Dinner brand color is a render-time rule (`displayColorKey` in `src/domain/categoryColors.ts`, `useCategoryColor` in `src/ui/`). With the color picker hidden, Dinner's Edit Category footer reads "Dinner can be renamed, but it can't be deleted."
+  - Dinner is always the brand blue, planner on or off, and its color can't be picked (owner decision 2026-12-08). Render-time rule (`displayColorKey` in `src/domain/categoryColors.ts`); the stored colorKey is left alone. With the color picker hidden, Dinner's Edit Category footer reads "Dinner can be renamed, but it can't be deleted."
   - Neutral shadows use ink (#1C1E1B) through `--shadow-rgb`; the browser theme color in dark mode is #1C1E1B.
 - Figma icon exports included Figma's gray canvas square; it was removed so icons draw as masks in the text color.
 - Data: week keys are local "YYYY-MM-DDTHH:mm" strings (src/domain/week.ts). Unique indexes back up the rules: one pick per item per week, one note per night.
@@ -96,7 +96,7 @@ with `VITE_SYNC_URL=http://localhost:8787` in `.env.local`.
 - Item notes are stored as small JSON (paragraphs/bullets with bold, italic, links), never HTML.
 - Settings → Developer (temporary, removed in M8): "Load sample meals" replaces everything with the Figma sample week, plus a Style Guide link. Shown on the live site too so it can be tried on the phone.
 - Sample categories without names in Figma (Breakfast, Drinks, Sides items, a few extra Lunch/Snack items) use made-up meals.
-- Dinner category can never be deleted, only renamed and recolored (owner decision, 2026-11-29; SPEC updated).
+- Dinner category can never be deleted, only renamed (owner decisions 2026-11-29 and 2026-12-08; SPEC updated).
 - Undo copies the catalog tables before an action and puts them back exactly (src/data/undo.ts). Only the last action can be undone, for ~5 s.
 - Meal Plan Dinner card status uses SPEC wording ("✓ 6 of 7 nights planned"; a note counts as planned) rather than Figma's "7 on This Week".
 - Category screen: items you add stay in the list with a check until you leave the screen (as in Figma's "Burger Night" row); chips show this week's picks, one-offs included.

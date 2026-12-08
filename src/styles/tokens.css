@@ -79,8 +79,8 @@
 .cat--slate { --cat-swatch: #94A3B8; --cat-tint: #E2E8F0; --cat-accent-light: #64748B; --cat-dark-text: #CBD5E1; }
 
 /*
- * Dinner's fixed brand color (9.2.1). Not in the color picker. Used for the Dinner category while the
- * weekly dinner planner is on (see dinnerColorClass in src/domain/categoryColors.ts).
+ * Dinner's fixed brand color (9.2.1). Not in the color picker. The Dinner category always uses it
+ * (see displayColorKey in src/domain/categoryColors.ts).
  * Its header and dark name differ from the palette pattern, so it sets its own light/dark values below.
  */
 .cat--dinner {
