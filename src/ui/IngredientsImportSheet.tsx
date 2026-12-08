@@ -18,6 +18,8 @@ type Props =
 export function IngredientsImportSheet(props: Props) {
   const settings = useSettings();
   const [text, setText] = useState('');
+  // Lines tapped off in the preview ("I don't want the cucumber"), by their text.
+  const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const [fetched, setFetched] = useState<{ lines: string[] } | { failed: true; blocked?: boolean } | null>(null);
 
   // Paste: prefill from the clipboard when it holds text (the browser may ask first).
@@ -46,8 +48,15 @@ export function IngredientsImportSheet(props: Props) {
   const raw = props.mode === 'paste' ? parseIngredientLines(text) : fetched && 'lines' in fetched ? fetched.lines : [];
   // Settings › Add recipe amounts off: just the names ("Orzo").
   const lines = settings?.recipeAmounts ? raw : raw.map(ingredientName);
-  const n = lines.length;
-  const add = () => n && props.onAdd(lines);
+  const chosen = lines.filter((l) => !skipped.has(l));
+  const n = chosen.length;
+  const add = () => n && props.onAdd(chosen);
+  const toggle = (line: string) =>
+    setSkipped((s) => {
+      const next = new Set(s);
+      if (!next.delete(line)) next.add(line);
+      return next;
+    });
   const label = `Add ${n} ingredient${n === 1 ? '' : 's'}`;
 
   return (
@@ -99,21 +108,33 @@ export function IngredientsImportSheet(props: Props) {
           <p className="import__status t-caption">From {recipeDomain(url)}</p>
         )}
 
-        {n > 0 && (
+        {lines.length > 0 && (
           <section className="import__preview">
             <h3 className="import__label">
               <span className="t-label-section">Will add</span>{' '}
               <span className="t-footer">
-                {n} ingredient{n === 1 ? '' : 's'}
+                {n === lines.length ? `${n} ingredient${n === 1 ? '' : 's'}` : `${n} of ${lines.length}`} · tap one to leave it out
               </span>
             </h3>
             <ul className="import__list">
-              {lines.map((line, i) => (
-                <li key={i} className="import__line t-body">
-                  <Icon name="check" size={16} />
-                  <span>{line}</span>
-                </li>
-              ))}
+              {lines.map((line, i) => {
+                const on = !skipped.has(line);
+                return (
+                  <li key={i}>
+                    <button
+                      type="button"
+                      className={`import__line t-body${on ? '' : ' import__line--off'}`}
+                      aria-pressed={on}
+                      onClick={() => toggle(line)}
+                    >
+                      <span className="import__check" aria-hidden>
+                        {on && <Icon name="check" size={14} />}
+                      </span>
+                      <span className="import__name">{line}</span>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}

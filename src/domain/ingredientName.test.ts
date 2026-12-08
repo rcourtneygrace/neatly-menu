@@ -29,6 +29,22 @@ describe('ingredientName (Add recipe amounts off)', () => {
     ['1 standard ice cube (about 2 tablespoons; 30mL frozen water)', 'Standard ice cube'],
     ['2 teaspoons Diamond Crystal kosher salt', 'Diamond Crystal kosher salt'],
     ['1 egg', 'Egg'],
+    ['1 1⁄2 cups orzo', 'Orzo'],
+    ['1 1⁄2 cups uncooked orzo', 'Orzo'],
+    ['1 1/2 - 2 cups orzo', 'Orzo'],
+    ['1 and 1/2 cups orzo', 'Orzo'],
+    ['One and a half cups orzo', 'Orzo'],
+    ['Orzo: 1 1/2 cups', 'Orzo'],
+    ['orzo - 1 1/2 cups', 'Orzo'],
+    ['1 1/2 cups orzo*', 'Orzo'],
+    ['1-1/2 cups orzo', 'Orzo'],
+    ['1 & 1/2 cups orzo', 'Orzo'],
+    ['1 cup + 2 tablespoons orzo', 'Orzo'],
+    ['1 to 1 1/2 cups orzo', 'Orzo'],
+    ['1½–2 cups orzo', 'Orzo'],
+    ['1 cup/200g orzo', 'Orzo'],
+    ['½ English cucumber, sliced', 'English cucumber'],
+    ['2 tablespoons honey', 'Honey'],
   ])('%s → %s', (line, name) => {
     expect(ingredientName(line)).toBe(name);
   });

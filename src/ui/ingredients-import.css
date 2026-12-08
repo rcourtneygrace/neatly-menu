@@ -40,18 +40,37 @@
   overflow: hidden;
   background: var(--border-divider);
 }
+/* Each line is a toggle: filled check = will be added; tap to leave it out (empty circle, crossed off). */
 .import__line {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 40px;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--tap);
   padding: 8px 16px;
   background: var(--bg-surface);
   color: var(--text-primary);
+  text-align: left;
   overflow-wrap: anywhere;
 }
-.import__line .icon {
-  color: var(--accent-text);
+.import__check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: var(--accent-on);
+  border: 1.5px solid var(--accent-fill);
+}
+.import__line--off .import__check {
+  background: transparent;
+  border-color: var(--text-secondary);
+}
+.import__line--off .import__name {
+  color: var(--text-secondary);
+  text-decoration: line-through;
 }
 .import__help,
 .import__status {
