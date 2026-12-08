@@ -65,7 +65,7 @@ export function PushHeader({
   );
 }
 
-/** Form field: uppercase label, "(optional)" note, then the control. */
+/** Form field: label, "(optional)" note, then the control. */
 export function Field({
   label,
   note,

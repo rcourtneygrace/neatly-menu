@@ -161,11 +161,12 @@
   padding: 30px 0 2px;
 }
 .section-break__label {
-  font-weight: 700;
-  font-size: 0.875rem;
-  line-height: 1.1429;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  /* Same as .t-label-section (Fraunces Italic 15/20, sentence case) */
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.9375rem;
+  line-height: 1.3333;
   color: var(--text-secondary);
 }
 .section-break__line {

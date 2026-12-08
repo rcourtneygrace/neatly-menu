@@ -26,7 +26,7 @@ It is not a recipe manager, not a grocery-store integration, and it uses **no AI
 - **Dexie** (IndexedDB) for storage. Data lives on the phone; a household can optionally be shared between phones through the small server in `server/` (invite link, same design as Neatly Household). No accounts.
 - The only network use is "Get from recipe" (6.6), through a small Cloudflare Worker in `recipe-worker/` that fetches the page and returns its HTML (browsers can't read other sites directly).
 - No third-party dependencies beyond Household's set unless a step below says so.
-- Fonts: **Figtree** via `@fontsource-variable/figtree`. The wordmark uses the system font stack (`-apple-system, "SF Pro Display", system-ui`), weight 800.
+- Fonts: **Figtree** via `@fontsource-variable/figtree` for everything you read, and **Fraunces** via `@fontsource-variable/fraunces` (opsz axis, roman + italic) for titles, headings, section labels and the wordmark (9.3). Both are SIL Open Font License; the license ships in each package.
 - Text must scale: sizes in `rem`, no fixed heights that clip text.
 - Colors are CSS custom properties in `src/styles/tokens.css` for light and dark (9.1–9.2). Category colors are referenced by **key**, never stored as hex on a record.
 - Keep components small; put logic (reset, shopping derivation, parsing) in `src/domain/` as plain TypeScript with Vitest tests.
@@ -425,24 +425,25 @@ A fixed set `dinner`, not in the color picker and never stored on a record.
 While the weekly dinner planner is **on**, the Dinner category is always drawn with this set (Dinner card, eyebrow, shadow tint, Meal Plan tile, Reorder locked row, pills, headers), whatever its stored color. Its Edit Category sheet shows a read-only "Tidy Folk blue" row instead of the color picker, with the caption "Dinner keeps the brand color so the main meal always stands out. Turn off the weekly dinner planner in Settings to pick any color." While the planner is **off**, Dinner uses its stored color like any category. This is a render-time rule only; stored data is never changed.
 
 ### 9.3 Typography (Figtree unless noted)
+Letter spacing in % of the font size. Sentence case everywhere; nothing is uppercased by style.
 
-| Style | Font | Size / line height | Use |
-|---|---|---|---|
-| Title/Screen | Bold | 34 / 41 | Screen titles |
-| Title/Sheet item | Bold | 30 / 36 | Notes view item name |
-| Dinner card title | Bold | 28 / 32 | "Dinner" on This Week and Meal Plan |
-| Title/Pop-up | Bold | 22 / 26 | Quick-look, sheet titles |
-| Heading/Category card | Bold | 20 / 24 | Meal Plan tiles |
-| Heading/Category group | Bold | 19 / 24 | Group headers |
-| Nav/Bar title | SemiBold | 17 / 22 | Sheet nav titles |
-| Nav/Bar action (strong) | Regular (Bold) | 17 / 22 | Cancel (Save/Done/Add) |
-| Body/Item | Medium | 16 / 22 | Item names |
-| Body/Regular | Regular | 16 / 24 | Notes, inputs (17 in inputs) |
-| Caption/Regular | Regular | 14 / 20 | Subtitles, progress (13 for footers) |
-| Caption/Strong | SemiBold | 14 / 20 | Pills, text buttons |
-| Label/Section | SemiBold, UPPERCASE, +6% tracking | 13 / 16 | Section labels, eyebrows (Bold) |
-| Label/Tab | Medium | 11 / 13 | Tab labels, dates, tags (Bold) |
-| Brand/Wordmark | **System font, 800**, +20% tracking | 15 / 18 | Wordmark only |
+| Style | Font | Size / line height | Tracking | Use |
+|---|---|---|---|---|
+| Title/Screen | Fraunces SemiBold | 34 / 40 | −1.5% | Screen titles |
+| Title/Sheet item | Fraunces SemiBold | 30 / 36 | −1.5% | Notes view item name |
+| Dinner card title | Fraunces SemiBold | 28 / 32 | −1% | "Dinner" on This Week and Meal Plan |
+| Title/Pop-up | Fraunces SemiBold | 22 / 28 | −1% | Quick-look, sheet titles |
+| Heading/Category card | Fraunces SemiBold | 20 / 26 | −0.5% | Meal Plan tiles |
+| Heading/Category group | Fraunces SemiBold | 19 / 24 | −0.5% | Group headers |
+| Nav/Bar title | SemiBold | 17 / 22 | 0 | Sheet nav titles |
+| Nav/Bar action (strong) | Regular (Bold) | 17 / 22 | 0 | Cancel (Save/Done/Add) |
+| Body/Item | Medium | 16 / 22 | 0 | Item names |
+| Body/Regular | Regular | 16 / 155% | 0 | Notes, paragraphs, inputs (17/24 in inputs) |
+| Caption/Regular | Regular | 14 / 20 | 0 | Subtitles, progress (13 for footers) |
+| Caption/Strong | SemiBold | 14 / 20 | 0 | Pills, text buttons |
+| Label/Section, Eyebrow | Fraunces Italic | 15 / 20 | 0 | Section labels, eyebrows, field labels ("Also this week", "This week’s plan") |
+| Label/Tab | Medium | 11 / 13 | 0 | Tab labels, dates, tags (Bold) |
+| Brand/Wordmark | Fraunces SemiBold | 19 / 24 | −1% | "Menu" next to the TF monogram (7) |
 
 ### 9.4 Layout
 Sizes written in pt anywhere in this spec mean CSS px (1 pt in Figma = 1 px).
