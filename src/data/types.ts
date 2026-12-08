@@ -50,6 +50,8 @@ export interface WeeklyPick {
   night?: number;
   addedAt: number;
   checkedIngredientIds: string[];
+  /** Ingredients already at home ("Have it" on the Shopping List). Never also in checkedIngredientIds. */
+  haveIngredientIds?: string[];
   /** Used only when the item has no ingredients. */
   dishChecked: boolean;
   /** When it was put on This Week or moved to a night; decides between two phones' plans. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildShoppingList, dishState, makeDish, toggleDish, toggleIngredient } from './shopping';
+import { buildShoppingList, dishState, makeDish, toggleDish, toggleHave, toggleIngredient } from './shopping';
 
 const categories = [
   { id: 'lunch', name: 'Lunch', colorKey: 'amber', sortOrder: 1, isDinner: false },
@@ -70,7 +70,7 @@ describe('dish state and toggling', () => {
   it('a dish with no ingredients toggles dishChecked', () => {
     const d = makeDish(items[2], pick('p', 'burger'), []);
     expect(d.state).toBe('none');
-    expect(toggleDish(d)).toEqual({ checkedIngredientIds: [], dishChecked: true });
+    expect(toggleDish(d)).toEqual({ checkedIngredientIds: [], haveIngredientIds: [], dishChecked: true });
     const done = makeDish(items[2], pick('p', 'burger', { dishChecked: true }), []);
     expect(done.state).toBe('all');
     expect(toggleDish(done).dishChecked).toBe(false);
@@ -78,8 +78,28 @@ describe('dish state and toggling', () => {
 
   it('toggles one ingredient, keeping ingredient order', () => {
     const d = makeDish(items[0], pick('p', 'tacos', { checkedIngredientIds: ['t3'] }), ings);
-    expect(toggleIngredient(d, 't1')).toEqual(['t1', 't3']);
-    expect(toggleIngredient(d, 't3')).toEqual([]);
+    expect(toggleIngredient(d, 't1').checkedIngredientIds).toEqual(['t1', 't3']);
+    expect(toggleIngredient(d, 't3').checkedIngredientIds).toEqual([]);
+  });
+
+  it('"Have it" counts as done, is separate from bought, and tapping clears it', () => {
+    const d = makeDish(items[0], pick('p', 'tacos', { checkedIngredientIds: ['t1'], haveIngredientIds: ['t2'] }), ings);
+    expect([...d.bought]).toEqual(['t1']);
+    expect([...d.have]).toEqual(['t2']);
+    expect(d.done).toBe(2);
+    // Swipe "Have it" on a bought one moves it to have; swipe again clears it.
+    expect(toggleHave(d, 't1')).toEqual({ checkedIngredientIds: [], haveIngredientIds: ['t1', 't2'] });
+    expect(toggleHave(d, 't2')).toEqual({ checkedIngredientIds: ['t1'], haveIngredientIds: [] });
+    // Tapping a "have" one clears it (doesn't turn it into bought).
+    expect(toggleIngredient(d, 't2')).toEqual({ checkedIngredientIds: ['t1'], haveIngredientIds: [] });
+  });
+
+  it('the circle marks the rest bought and keeps "have"; when all done it clears both', () => {
+    const d = makeDish(items[0], pick('p', 'tacos', { haveIngredientIds: ['t2'] }), ings);
+    expect(toggleDish(d)).toMatchObject({ checkedIngredientIds: ['t1', 't3', 't4'], haveIngredientIds: ['t2'] });
+    const all = makeDish(items[0], pick('p', 'tacos', { checkedIngredientIds: ['t1', 't3', 't4'], haveIngredientIds: ['t2'] }), ings);
+    expect(all.state).toBe('all');
+    expect(toggleDish(all)).toMatchObject({ checkedIngredientIds: [], haveIngredientIds: [] });
   });
 
   it('ignores checks for ingredients that were removed by an edit', () => {

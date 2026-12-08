@@ -5,10 +5,11 @@ import { updateSettings } from '../../data/settings';
 import { setPickChecks, uncheckAll } from '../../data/shopping';
 import type { Category, Item, WeeklyPick } from '../../data/types';
 import { categoryClass } from '../../domain/categoryColors';
-import { buildShoppingList, toggleDish, toggleIngredient, type DishState, type ShopDish } from '../../domain/shopping';
+import { buildShoppingList, toggleDish, toggleHave, toggleIngredient, type DishState, type ShopDish } from '../../domain/shopping';
 import { spiceLine } from '../../domain/spices';
 import { nightDate } from '../../domain/week';
 import { Icon, Wordmark } from '../../ui';
+import { SwipeRow } from '../../ui/SwipeRow';
 import { Pill } from '../../ui/controls';
 import { useUndo } from '../../ui/undoContext';
 import { nightLabels, weekdayName } from '../meal-plan/nights';
@@ -51,6 +52,7 @@ export function ShoppingScreen() {
     const parts: string[] = [];
     if (!d.ingredients.length) parts.push(d.state === 'all' ? 'Got it' : 'No ingredients · check when bought');
     else parts.push(d.state === 'all' ? 'Got everything' : `${d.done} of ${d.total}`);
+    if (d.have.size) parts.push(`${d.have.size} already have`);
     if (d.pick.night !== undefined && settings.weeklyDinnerPlanner)
       parts.push(isToday(week, d.pick.night) ? 'Tonight' : nightLabels(week, d.pick.night).long);
     if (d.item.isOneOff) parts.push('One-off');
@@ -87,6 +89,7 @@ export function ShoppingScreen() {
       </header>
 
       <div className="shopping__list">
+        {groups.length > 0 && <p className="t-footer shopping__hint">Tap when you buy it · swipe left if you already have it</p>}
         {list.groups.length === 0 && (
           <div className="shopping__empty">
             <h2 className="t-title-popup">Nothing to shop for yet</h2>
@@ -224,22 +227,39 @@ function DishBlock({
         <div className={`dish__ingredients${collapsed ? ' dish__ingredients--collapsed' : ''}`} id={listId}>
           <ul className="ingredient-list">
             {rows.map((ing) => {
-              const checked = dish.checked.has(ing.id);
+              const bought = dish.bought.has(ing.id);
+              const have = dish.have.has(ing.id);
               return (
                 <li key={ing.id}>
-                  <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={checked}
-                    className={`ingredient${checked ? ' ingredient--checked' : ''}`}
-                    onClick={() => {
+                  {/* Tap = bought. Swipe left = "Have it" (already at home); swipe again = "Need it". */}
+                  <SwipeRow
+                    className="ingredient-swipe"
+                    actionLabel={have ? 'Need it' : 'Have it'}
+                    actionA11yLabel={have ? `${ing.text}: need to buy` : `${ing.text}: already have it`}
+                    onAction={() => {
                       tap();
-                      void setPickChecks(pick.id, { checkedIngredientIds: toggleIngredient(dish, ing.id) });
+                      void setPickChecks(pick.id, toggleHave(dish, ing.id));
                     }}
                   >
-                    <span className="ingredient__box">{checked && <Icon name="check" size={13} />}</span>
-                    <span className="ingredient__text t-body">{ing.text}</span>
-                  </button>
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={bought || have}
+                      aria-label={have ? `${ing.text}, already have it` : undefined}
+                      className={`ingredient${bought ? ' ingredient--checked' : ''}${have ? ' ingredient--have' : ''}`}
+                      onClick={() => {
+                        tap();
+                        void setPickChecks(pick.id, toggleIngredient(dish, ing.id));
+                      }}
+                    >
+                      <span className="ingredient__box">
+                        {bought && <Icon name="check" size={13} />}
+                        {have && <Icon name="minus" size={13} />}
+                      </span>
+                      <span className="ingredient__text t-body">{ing.text}</span>
+                      {have && <span className="tag t-tag ingredient__have">Have it</span>}
+                    </button>
+                  </SwipeRow>
                 </li>
               );
             })}

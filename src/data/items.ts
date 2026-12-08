@@ -77,6 +77,7 @@ export async function updateItem(id: string, edit: ItemEdit): Promise<void> {
       .equals(id)
       .modify((p) => {
         p.checkedIngredientIds = p.checkedIngredientIds.filter((c) => keep.has(c));
+        if (p.haveIngredientIds) p.haveIngredientIds = p.haveIngredientIds.filter((c) => keep.has(c));
       });
   });
 }

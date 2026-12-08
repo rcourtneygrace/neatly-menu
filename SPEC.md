@@ -198,6 +198,8 @@ Opened by tapping any item row on This Week.
 ### 5.7 Shopping List (tab 2)
 **Header (fixed):** wordmark · "Shopping List" · **Hide checked** pill (toggle, persisted) · subtitle "8 of 24 checked · resets Sunday" · **Uncheck all** text button.
 
+**Bought vs. Have it** (owner request 2026-12-07): tapping an ingredient = bought (blue check, crossed off). Swiping it left shows a blue **Have it** button = already at home (grey dash box, muted, "Have it" tag, not crossed off); on a "have" row the swipe button reads **Need it** and undoes it. Tapping a "have" row also clears it. Both count as done in "n of m checked"; the dish line adds "· n already have". The dish circle marks the rest bought and keeps "have" ones; Uncheck all clears both. A hint under the header: "Tap when you buy it · swipe left if you already have it". Stored as `WeeklyPick.haveIngredientIds` (never also in `checkedIngredientIds`).
+
 **Derivation:** from this week's `WeeklyPick`s. Same grouping and order as This Week (Dinner first in night order, then the other categories in category order). `NightNote`s are excluded.
 
 **Per category:** tinted header with name and "‹n› dishes" (no + Add).

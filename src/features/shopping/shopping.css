@@ -186,3 +186,29 @@
   color: var(--text-checked);
   text-decoration: line-through;
 }
+/* "Have it": done without buying — a grey dash and a tag, not crossed off. */
+.ingredient--have .ingredient__box {
+  border-color: var(--text-checked);
+  background: var(--text-checked);
+  color: var(--bg-surface);
+}
+.ingredient--have .ingredient__text {
+  color: var(--text-checked);
+}
+.ingredient__have {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.shopping__hint {
+  color: var(--text-secondary);
+  text-align: center;
+}
+/* Ingredient rows swipe left for "Have it": opaque row so the action stays hidden; blue, not delete-red. */
+.ingredient-swipe .swipe-row__content {
+  background: var(--bg-surface);
+}
+.ingredient-swipe .swipe-row__action {
+  background: var(--accent-fill);
+  color: var(--accent-on);
+}
