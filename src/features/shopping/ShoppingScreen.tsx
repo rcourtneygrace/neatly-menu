@@ -90,8 +90,8 @@ export function ShoppingScreen() {
         <div className={`segmented shopping__mode shopping__mode--${mode}`} role="radiogroup" aria-label="Tap to mark">
           {(
             [
-              ['buy', 'Buying'],
               ['have', 'Already have'],
+              ['buy', 'Buying'],
             ] as const
           ).map(([m, text]) => (
             <button

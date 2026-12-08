@@ -198,7 +198,7 @@ Opened by tapping any item row on This Week.
 ### 5.7 Shopping List (tab 2)
 **Header (fixed):** wordmark · "Shopping List" · **Hide checked** pill (toggle, persisted) · subtitle "8 of 24 checked · resets Sunday" · **Uncheck all** text button.
 
-**Buying / Already have** (owner request 2026-12-07; replaced a swipe version the same day): a switch under the header — **Buying** (blue check) or **Already have** (green check, token `--have-fill`); saved per phone (`DeviceSettings.shoppingCheckMode`, default Buying). Tapping an ingredient checks it in the current mode; tapping a checked one (either color) unchecks it. The dish circle checks the rest in the current mode. Both count as done; the dish line adds "· n already have". Uncheck all clears both. Stored as `WeeklyPick.haveIngredientIds` (never also in `checkedIngredientIds`).
+**Buying / Already have** (owner request 2026-12-07; replaced a swipe version the same day): a switch under the header — **Already have** (green check, token `--have-fill`) first, then **Buying** (blue check), in the order you shop; saved per phone (`DeviceSettings.shoppingCheckMode`, default Buying). Tapping an ingredient checks it in the current mode; tapping a checked one (either color) unchecks it. The dish circle checks the rest in the current mode. Both count as done; the dish line adds "· n already have". Uncheck all clears both. Stored as `WeeklyPick.haveIngredientIds` (never also in `checkedIngredientIds`).
 
 **Derivation:** from this week's `WeeklyPick`s. Same grouping and order as This Week (Dinner first in night order, then the other categories in category order). `NightNote`s are excluded.
 
