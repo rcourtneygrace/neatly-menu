@@ -3,14 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCatalog } from '../../data/hooks';
 import { useSettings } from '../../data/settings';
 import { categoryClass } from '../../domain/categoryColors';
-import { mealHistory } from '../../domain/mealHistory';
 import { Icon, Wordmark } from '../../ui';
 import { Pill } from '../../ui/controls';
 import { CategoryFormSheet } from '../categories/CategoryFormSheet';
 import { ItemFormSheet } from '../items/ItemFormSheet';
 import { plannedNights } from './nights';
 import './meal-plan.css';
-import './meal-history.css';
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -26,7 +24,6 @@ export function MealPlanScreen() {
   const tiles = catalog.categories.filter((c) => !c.isDinner);
   const dinnerPicks = dinner ? (catalog.pickedByCategory.get(dinner.id) ?? []) : [];
   const nights = plannedNights(dinnerPicks, catalog.notes);
-  const historyCount = mealHistory([...catalog.itemsById.values()], (i) => catalog.picksByItem.has(i.id)).length;
 
   return (
     <main className="screen meal-plan">
@@ -88,19 +85,6 @@ export function MealPlanScreen() {
             <span className="t-caption-strong">New category</span>
           </button>
         </div>
-
-        <Link to="/meal-plan/history" className="history-link">
-          <Icon name="calendar" size={22} className="history-link__icon" />
-          <span className="history-link__text">
-            <span className="t-body-item">Meal History</span>
-            <span className="t-footer history-link__sub">
-              {historyCount
-                ? `${historyCount} ${historyCount === 1 ? 'dish' : 'dishes'} you’ve made before`
-                : 'One-offs and meals you remove land here'}
-            </span>
-          </span>
-          <Icon name="chevron-right" size={20} className="history-link__chevron" />
-        </Link>
       </div>
 
       <button type="button" className="fab" aria-label="New item" onClick={() => setSheet('item')}>
