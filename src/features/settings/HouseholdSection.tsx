@@ -86,8 +86,8 @@ export function HouseholdSection() {
 
   const sendInvite = async (key: string) => {
     const r = await shareLink(
-      `Join ${settings.householdName} on Neatly Menu`,
-      `Join ${settings.householdName} on Neatly Menu. Open this link on your phone:`,
+      `Join ${settings.householdName} on Menu by Tidy Folk`,
+      `Join ${settings.householdName} on Menu by Tidy Folk. Open this link on your phone:`,
       inviteLink(key),
     );
     if (r === 'copied') setStatus('Invite link copied. Paste it into a message.');
@@ -217,22 +217,22 @@ export function HouseholdSection() {
       </section>
 
       <section className="settings-section">
-        <h2 className="settings-section__label t-label-section">Share Neatly Menu</h2>
+        <h2 className="settings-section__label t-label-section">Share Menu by Tidy Folk</h2>
         <div className="settings-group">
           <button
             type="button"
             className="settings-row settings-row--button"
             onClick={async () => {
               const r = await shareLink(
-                'Neatly Menu',
-                'Try Neatly Menu for planning the week’s meals. Open this link, then Share → Add to Home Screen:',
+                'Menu by Tidy Folk',
+                'Try Menu by Tidy Folk for planning the week’s meals. Open this link, then Share → Add to Home Screen:',
                 APP_URL,
               );
               if (r === 'copied') setStatus('Link copied. Paste it into a message.');
             }}
           >
             <span className="settings-row__text">
-              <span className="t-body-item">Send Neatly Menu to someone</span>
+              <span className="t-body-item">Send Menu by Tidy Folk to someone</span>
               <span className="t-footer settings-row__help">A friend or family member</span>
             </span>
           </button>

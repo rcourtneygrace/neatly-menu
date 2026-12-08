@@ -48,5 +48,5 @@ async function start() {
 start().catch((err) => {
   console.error(err);
   db.close();
-  document.getElementById('root')!.textContent = 'Neatly Menu could not open its storage. Please reload the app.';
+  document.getElementById('root')!.textContent = 'Menu by Tidy Folk could not open its storage. Please reload the app.';
 });

@@ -29,7 +29,7 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['apple-touch-icon.png', 'favicon.svg'],
       manifest: {
-        name: 'Neatly Menu',
+        name: 'Menu by Tidy Folk',
         short_name: 'Menu',
         description: 'Plan the week’s meals and shop from one list.',
         start_url: './',

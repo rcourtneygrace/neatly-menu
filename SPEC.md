@@ -1,4 +1,4 @@
-# Neatly Menu — Functional Spec for Claude Code
+# Menu by Tidy Folk (was Neatly Menu) — Functional Spec for Claude Code
 
 **Version:** 4.1 (web) · **Date:** 2026-11-29 · **Platform:** installable web app (PWA), iPhone Safari first, portrait
 **Design source of truth:** Figma — https://www.figma.com/design/2NCfltueMKHTOB3BIM4df2/Neatly-Menu
@@ -9,7 +9,7 @@ If this document and Figma disagree on looks, Figma wins. If they disagree on be
 
 ## 1. What the app is
 
-Neatly Menu is a personal, on-device meal catalog for weekly grocery planning.
+Menu by Tidy Folk is a personal, on-device meal catalog for weekly grocery planning.
 
 - **Meal Plan** is the permanent catalog of meals and snacks the user likes, organized into categories.
 - **This Week** is the plan for the current week. Dinner is planned night by night (Sunday–Saturday). Other categories are simple lists.
@@ -245,7 +245,7 @@ Sections, in order:
 1. **Appearance** — segmented Light / Dark / System.
 2. **Dinner** — **Weekly dinner planner** switch with subtitle "Plan dinner night by night, Sunday to Saturday." Footer: "Dinner always has 7 spots at the top of This Week, for dishes, one-offs or notes. On: each spot is a night, Sunday to Saturday. Off: just 7 dinners for the week, no days."
 3. **Weekly Reset** — Reset day (default Sunday), Reset time (default 12:00 AM). Footer: "This Week clears automatically and everything goes back to your Meal Plan."
-4. **Reminder** — Menu reminder switch (default off), Day (default the day before reset), Time (default 9:00 AM). Footer shows the reminder text and "Shows when you open Neatly Menu."
+4. **Reminder** — Menu reminder switch (default off), Day (default the day before reset), Time (default 9:00 AM). Footer shows the reminder text and "Shows when you open Menu by Tidy Folk."
 5. **Categories** — "Manage categories" row with color stripes and count → Categories screen.
 
 **Categories screen:** "‹ Settings", "Categories", subtitle "Tap a category to rename it, change its color, or delete it." 2-column grid of tinted cards with "✎ Edit" (no item counts) + dashed "New category".

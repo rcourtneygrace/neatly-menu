@@ -138,7 +138,7 @@ export function SettingsScreen() {
           </PickerRow>
         </Section>
 
-        <Section label="Reminder" footer={`Shows when you open Neatly Menu: “${REMINDER_TEXT}”`}>
+        <Section label="Reminder" footer={`Shows when you open Menu by Tidy Folk: “${REMINDER_TEXT}”`}>
           <div className="settings-row">
             <span className="t-body-item">Menu reminder</span>
             <Switch

@@ -51,7 +51,7 @@ export function JoinScreen() {
         </>
       ) : !app && !inBrowser ? (
         <>
-          <p className="t-body">You’ve been invited to share a household’s menu on Neatly Menu.</p>
+          <p className="t-body">You’ve been invited to share a household’s menu on Menu by Tidy Folk.</p>
           <ol className="join__steps t-body">
             <li>
               Tap <strong>Copy invite</strong> below.
@@ -60,11 +60,11 @@ export function JoinScreen() {
               Tap the Share button in Safari, then <strong>Add to Home Screen</strong>.
             </li>
             <li>
-              Open Neatly Menu from your Home Screen, go to <strong>Settings</strong>, tap <strong>Join someone else’s household</strong>{' '}
+              Open Menu from your Home Screen, go to <strong>Settings</strong>, tap <strong>Join someone else’s household</strong>{' '}
               and paste the invite.
             </li>
           </ol>
-          <p className="t-caption join__hint">Already have Neatly Menu on your Home Screen? Copy the invite and paste it there in Settings.</p>
+          <p className="t-caption join__hint">Already have Menu on your Home Screen? Copy the invite and paste it there in Settings.</p>
           <button
             type="button"
             className="primary-button t-nav-title"
@@ -76,12 +76,12 @@ export function JoinScreen() {
             {copied ? 'Invite copied' : 'Copy invite'}
           </button>
           <button type="button" className="text-button t-caption-strong" onClick={() => setInBrowser(true)}>
-            Use Neatly Menu in this browser instead
+            Use Menu by Tidy Folk in this browser instead
           </button>
         </>
       ) : (
         <>
-          <p className="t-body">You’ve been invited to share a household’s menu on Neatly Menu.</p>
+          <p className="t-body">You’ve been invited to share a household’s menu on Menu by Tidy Folk.</p>
           <p className="t-caption join__hint">The meals and plan already on this phone will be replaced with the shared household’s.</p>
           <button type="button" className="primary-button t-nav-title" disabled={busy} onClick={join}>
             Join household
