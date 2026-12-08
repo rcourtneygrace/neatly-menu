@@ -34,7 +34,8 @@ export type IconName =
   | 'minus'
   | 'clipboard'
   | 'bookmark-plus'
-  | 'search';
+  | 'search'
+  | 'tag';
 
 interface IconProps {
   name: IconName;

@@ -26,25 +26,39 @@
   padding: 0 4px;
 }
 
-/* Sort dropdown + Edit tags. The native select sits invisibly over the pill (iPhone shows its own picker). */
+/* Toolbar: search fills the row; sort and tags are 44 pt icon buttons. The native select sits invisibly
+   over the sort button (iPhone shows its own picker). */
 .recipe-tools {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
-.sort-pill {
+.recipe-tools .search-field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.icon-tool {
   position: relative;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--r-input);
   background: var(--bg-surface);
-  color: var(--text-primary);
+  color: var(--accent-text);
 }
-.sort-pill__select {
+.icon-tool--wide {
+  width: auto;
+  padding: 0 14px;
+}
+.icon-tool:focus-within {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+.icon-tool__select {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -52,9 +66,4 @@
   opacity: 0;
   cursor: pointer;
   font-size: 16px; /* keeps iOS from zooming */
-}
-.recipe-tools__tags {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
 }

@@ -59,6 +59,7 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
   const list = all.filter(({ item }) => matchesSearch(item.name, query));
   const countOf = (id: string) => ingredientCounts?.get(id) ?? 0;
   const sections = arrangeRecipeBox(list, sort, tags, countOf);
+  const sortName = RECIPE_SORTS.find((o) => o.value === sort)?.label;
   const categoryOf = (id: string) => catalog.categories.find((c) => c.id === id);
 
   async function toggle(item: Item) {
@@ -127,30 +128,42 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
 
   return (
     <>
-      {all.length > 0 && <SearchField value={query} onChange={setQuery} placeholder="Search your Recipe Box" />}
+      {/* One row: search, then sort and tags as icon buttons. The sort shows as the list's heading. */}
       <div className="recipe-tools">
-        <label className="sort-pill t-caption-strong">
-          <span>Sort: {RECIPE_SORTS.find((o) => o.value === sort)?.label}</span>
-          <Icon name="chevron-down" size={14} />
-          <select
-            className="sort-pill__select"
-            aria-label="Sort your Recipe Box"
-            value={sort}
-            onChange={(e) => updateSettings({ recipeBoxSort: e.target.value as RecipeSort })}
-          >
-            {RECIPE_SORTS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="button" className="text-button recipe-tools__tags t-caption-strong" onClick={() => setSheet({ kind: 'tags' })}>
-          <Icon name={tags.length ? 'pencil' : 'plus'} size={14} />
-          {tags.length ? 'Edit tags' : 'Make tags'}
+        {all.length > 0 && <SearchField value={query} onChange={setQuery} placeholder="Search" />}
+        {all.length > 0 && (
+          <label className="icon-tool" title="Sort">
+            <Icon name="reorder" size={20} />
+            <select
+              className="icon-tool__select"
+              aria-label={`Sort: ${sortName}`}
+              value={sort}
+              onChange={(e) => updateSettings({ recipeBoxSort: e.target.value as RecipeSort })}
+            >
+              {RECIPE_SORTS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <button
+          type="button"
+          className={`icon-tool${tags.length ? '' : ' icon-tool--wide t-caption-strong'}`}
+          title={tags.length ? 'Edit tags' : undefined}
+          aria-label={tags.length ? 'Edit tags' : undefined}
+          onClick={() => setSheet({ kind: 'tags' })}
+        >
+          <Icon name="tag" size={20} />
+          {!tags.length && 'Make tags'}
         </button>
       </div>
-      {query && all.length > 0 && <SectionLabel>{list.length} found</SectionLabel>}
+      {list.length > 0 && (query || sort !== 'tag') && (
+        <SectionLabel>
+          {query ? `${list.length} found${sort === 'tag' ? '' : ` · ${sortName}`}` : `${sortName} · ${list.length}`}
+        </SectionLabel>
+      )}
       {list.length > 0 ? (
         sections.map((section) => (
           <section key={section.title ?? 'all'} className="add-list" aria-label={section.title ?? undefined}>
