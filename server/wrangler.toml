@@ -7,4 +7,4 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "neatly-menu-sync"
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_id = "7f3b36b4-0377-4dc0-afb5-fefdea1fbedb"

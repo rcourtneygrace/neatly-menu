@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { fetchRecipeIngredients } from '../data/recipeFetch';
+import { fetchRecipeIngredients, RecipeBlockedError } from '../data/recipeFetch';
 import { parseIngredientLines } from '../domain/ingredients';
-import { recipeDomain } from '../domain/recipe';
+import { recipeDomain, recipeHref } from '../domain/recipe';
 import { Icon } from './Icon';
 import { Sheet, SheetAction } from './Sheet';
 import './ingredients-import.css';
@@ -15,7 +15,7 @@ type Props =
  */
 export function IngredientsImportSheet(props: Props) {
   const [text, setText] = useState('');
-  const [fetched, setFetched] = useState<{ lines: string[] } | { failed: true } | null>(null);
+  const [fetched, setFetched] = useState<{ lines: string[] } | { failed: true; blocked?: boolean } | null>(null);
 
   // Paste: prefill from the clipboard when it holds text (the browser may ask first).
   useEffect(() => {
@@ -34,7 +34,7 @@ export function IngredientsImportSheet(props: Props) {
     let alive = true;
     fetchRecipeIngredients(url)
       .then((lines) => alive && setFetched(lines.length ? { lines } : { failed: true }))
-      .catch(() => alive && setFetched({ failed: true }));
+      .catch((err) => alive && setFetched({ failed: true, blocked: err instanceof RecipeBlockedError }));
     return () => {
       alive = false;
     };
@@ -74,7 +74,17 @@ export function IngredientsImportSheet(props: Props) {
           </p>
         ) : 'failed' in fetched ? (
           <div className="import__failed" role="alert">
-            <p className="t-body">Couldn’t find an ingredient list on this page. You can paste it instead.</p>
+            <p className="t-body">
+              {fetched.blocked
+                ? `${recipeDomain(url)} doesn’t let apps read its recipes. Open the recipe, copy the ingredients, then paste them here.`
+                : 'Couldn’t find an ingredient list on this page. You can paste it instead.'}
+            </p>
+            {fetched.blocked && (
+              <a className="soft-button t-caption-strong" href={recipeHref(url)} target="_blank" rel="noopener noreferrer">
+                <Icon name="external" size={16} />
+                Open recipe
+              </a>
+            )}
             <button type="button" className="soft-button t-caption-strong" onClick={props.onPasteInstead}>
               <Icon name="clipboard" size={17} />
               Paste a list

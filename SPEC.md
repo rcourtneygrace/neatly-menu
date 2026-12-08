@@ -307,6 +307,7 @@ Test cases (input → output):
 4. Find the object whose `@type` is `"Recipe"` or an array containing `"Recipe"`. Read `recipeIngredient` (array of strings); fall back to `ingredients` if present.
 4a. **No JSON-LD** (owner request 2026-12-07: blogs put the recipe below a long story): read the page itself (`src/domain/recipeHtml.ts`). Candidates, in this order: microdata (`itemprop="recipeIngredient"`), recipe-card plugins (WP Recipe Maker, Tasty, Mediavine Create, `.ingredients li`…), and the list under any "Ingredients" heading — read until an "Instructions / Directions / Method…" heading, the next heading of the same or higher level, or the first full-sentence step. Sub-headings ("For the sauce") are skipped. Notes and servings lines are dropped. Each candidate is scored (lines with amounts/units count, prose counts against); the best wins, the lower one on a tie. Still no AI and nothing stored.
 5. Decode HTML entities, trim whitespace, drop empties. Show the same preview sheet as Paste ("WILL ADD · ‹n› ingredients", source line "From ‹domain›") and add on confirm.
+6a. If the site refuses the server (it answers 401/402/403/429; some big recipe publishers block servers at times): "‹domain› doesn't let apps read its recipes. Open the recipe, copy the ingredients, then paste them here." with **Open recipe** and **Paste a list**.
 6. If no list is found or the request fails: message "Couldn't find an ingredient list on this page. You can paste it instead." with a **Paste a list** button.
 Use `DOMParser` / regex; no HTML-parsing dependency.
 
