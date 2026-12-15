@@ -128,3 +128,13 @@ export function useShoppingData() {
     return { settings, week, categories, picks, items, ingredientsByItem };
   });
 }
+
+/** Ingredient counts by item id, live, for "Fewest ingredients" (SPEC 6.4.1). */
+export function useIngredientCounts(): (itemId: string) => number {
+  const counts = useLiveQuery(async () => {
+    const map = new Map<string, number>();
+    await db.ingredients.each((i) => map.set(i.itemId, (map.get(i.itemId) ?? 0) + 1));
+    return map;
+  });
+  return (itemId) => counts?.get(itemId) ?? 0;
+}

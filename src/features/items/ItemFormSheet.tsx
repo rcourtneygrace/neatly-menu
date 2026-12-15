@@ -183,7 +183,7 @@ function ItemForm({
             <RichTextEditor initial={notes} onChange={setNotes} label="Notes" />
           </Field>
 
-          <Field label="Tags" note={tags.length ? `· ${tags.length}` : '(optional) · e.g. Fall, to sort your Recipe Box'}>
+          <Field label="Tags" note={tags.length ? `· ${tags.length}` : '(optional) · e.g. Fall or Kids, to sort your lists'}>
             <TagsField value={tags} onChange={setTags} />
           </Field>
 

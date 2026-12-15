@@ -91,6 +91,8 @@ export interface DeviceSettings {
   shoppingCheckMode?: 'buy' | 'have';
   /** How the Recipe Box is sorted on this phone (default: by tag). */
   recipeBoxSort?: RecipeSort;
+  /** How category lists (Staples, Lunch, Snacks…) are sorted on this phone (default: A–Z). */
+  staplesSort?: RecipeSort;
   /** Category screen: the On This Week box is folded (default open). */
   onThisWeekCollapsed?: boolean;
 }

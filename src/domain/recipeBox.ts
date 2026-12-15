@@ -13,6 +13,8 @@ export const RECIPE_SORTS: { value: RecipeSort; label: string }[] = [
   { value: 'easy', label: 'Fewest ingredients' },
 ];
 
+export const sortName = (sort: RecipeSort) => RECIPE_SORTS.find((o) => o.value === sort)?.label ?? '';
+
 /** Section for dishes with none of the household's tags. */
 export const OTHER_SECTION = 'Other';
 

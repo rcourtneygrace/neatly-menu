@@ -1,27 +1,25 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import { db } from '../../data/db';
-import { useCatalog } from '../../data/hooks';
+import { useCatalog, useIngredientCounts } from '../../data/hooks';
 import { deleteFromHistory } from '../../data/history';
 import { updateSettings, useSettings } from '../../data/settings';
 import type { Item } from '../../data/types';
 import { addPick, removePick, setNight } from '../../data/week';
 import { mealHistory } from '../../domain/mealHistory';
-import { arrangeRecipeBox, RECIPE_SORTS, type RecipeSort } from '../../domain/recipeBox';
+import { arrangeRecipeBox, type RecipeSort } from '../../domain/recipeBox';
 import { matchesSearch } from '../../domain/search';
 import { Icon } from '../../ui';
-import { SearchField, SectionLabel } from '../../ui/controls';
-import { NamesSheet } from '../../ui/SpicesField';
+import { SectionLabel } from '../../ui/controls';
 import { SwipeRow } from '../../ui/SwipeRow';
 import { useUndo } from '../../ui/undoContext';
 import { ItemFormSheet } from '../items/ItemFormSheet';
 import { NotesSheet } from '../items/NotesSheet';
 import { NightPickerSheet } from './NightPickerSheet';
 import { autoSlot } from './nights';
+import { RecipeTools, SortHeading } from './RecipeTools';
 import './meal-history.css';
 
 type SheetState =
-  { kind: 'notes'; itemId: string } | { kind: 'edit'; itemId: string } | { kind: 'night'; item: Item } | { kind: 'tags' } | null;
+  { kind: 'notes'; itemId: string } | { kind: 'edit'; itemId: string } | { kind: 'night'; item: Item } | null;
 
 /**
  * Recipe Box rows: every dish that isn't on the Meal Plan (one-offs and removed meals), newest first.
@@ -36,12 +34,7 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
   const [sheet, setSheet] = useState<SheetState>(null);
   // Dishes put on This Week from here stay in the list (with a check) until you leave.
   const [justAdded, setJustAdded] = useState<Set<string>>(new Set());
-  // Ingredient counts, for "Fewest ingredients".
-  const ingredientCounts = useLiveQuery(async () => {
-    const counts = new Map<string, number>();
-    await db.ingredients.each((i) => counts.set(i.itemId, (counts.get(i.itemId) ?? 0) + 1));
-    return counts;
-  });
+  const countOf = useIngredientCounts();
 
   if (!catalog || !settings) return null;
   const week = catalog.week;
@@ -52,9 +45,7 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
   const tags = settings.tags;
   const sort: RecipeSort = settings.recipeBoxSort ?? 'tag';
   const list = all.filter(({ item }) => matchesSearch(item.name, query));
-  const countOf = (id: string) => ingredientCounts?.get(id) ?? 0;
   const sections = arrangeRecipeBox(list, sort, tags, countOf);
-  const sortName = RECIPE_SORTS.find((o) => o.value === sort)?.label;
   const categoryOf = (id: string) => catalog.categories.find((c) => c.id === id);
 
   async function toggle(item: Item) {
@@ -112,42 +103,15 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
 
   return (
     <>
-      {/* One row: search, then sort and tags as icon buttons. The sort shows as the list's heading. */}
-      <div className="recipe-tools">
-        {all.length > 0 && <SearchField value={query} onChange={setQuery} placeholder="Search" />}
-        {all.length > 0 && (
-          <label className="icon-tool" title="Sort">
-            <Icon name="reorder" size={20} />
-            <select
-              className="icon-tool__select"
-              aria-label={`Sort: ${sortName}`}
-              value={sort}
-              onChange={(e) => updateSettings({ recipeBoxSort: e.target.value as RecipeSort })}
-            >
-              {RECIPE_SORTS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <button
-          type="button"
-          className={`icon-tool${tags.length ? '' : ' icon-tool--wide t-caption-strong'}`}
-          title={tags.length ? 'Edit tags' : undefined}
-          aria-label={tags.length ? 'Edit tags' : undefined}
-          onClick={() => setSheet({ kind: 'tags' })}
-        >
-          <Icon name="tag" size={20} />
-          {!tags.length && 'Make tags'}
-        </button>
-      </div>
-      {list.length > 0 && (query || sort !== 'tag') && (
-        <SectionLabel>
-          {query ? `${list.length} found${sort === 'tag' ? '' : ` · ${sortName}`}` : `${sortName} · ${list.length}`}
-        </SectionLabel>
-      )}
+      <RecipeTools
+        query={query}
+        onQuery={setQuery}
+        sort={sort}
+        onSort={(recipeBoxSort) => updateSettings({ recipeBoxSort })}
+        tags={tags}
+        showSearch={all.length > 0}
+      />
+      <SortHeading count={list.length} query={query} sort={sort} />
       {list.length > 0 ? (
         sections.map((section) => (
           <section key={section.title ?? 'all'} className="add-list" aria-label={section.title ?? undefined}>
@@ -171,7 +135,6 @@ export function HistoryList({ categoryId, emptyText }: { categoryId?: string; em
           <p className="history-hint t-footer">+ adds to This Week · ✎ to edit, tag, or move to Staples · Swipe left to delete</p>
         )}
       </section>
-      {sheet?.kind === 'tags' && <NamesSheet list="tags" onClose={() => setSheet(null)} />}
       {sheet?.kind === 'notes' && (
         <NotesSheet itemId={sheet.itemId} onClose={() => setSheet(null)} onEdit={() => setSheet({ kind: 'edit', itemId: sheet.itemId })} />
       )}

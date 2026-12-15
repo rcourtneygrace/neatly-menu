@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { db } from '../../data/db';
-import { useCatalog } from '../../data/hooks';
+import { useCatalog, useIngredientCounts } from '../../data/hooks';
 import { updateSettings, useSettings } from '../../data/settings';
 import type { Item } from '../../data/types';
 import { addPick, removePick, setNight, deletePicks } from '../../data/week';
 import { categoryClass } from '../../domain/categoryColors';
 import { useCategoryColor } from '../../ui/useCategoryColor';
 import { mealHistory } from '../../domain/mealHistory';
+import { arrangeRecipeBox, type RecipeSort } from '../../domain/recipeBox';
+import { matchesSearch } from '../../domain/search';
 import { Icon } from '../../ui';
 import { PushHeader, SectionLabel } from '../../ui/controls';
 import { useUndo } from '../../ui/undoContext';
@@ -16,6 +18,7 @@ import { NotesSheet } from '../items/NotesSheet';
 import { HistoryList } from './HistoryList';
 import { NightPickerSheet } from './NightPickerSheet';
 import { autoSlot, nightLabels } from './nights';
+import { RecipeTools, SortHeading } from './RecipeTools';
 import './category-screen.css';
 
 type SheetState =
@@ -33,6 +36,8 @@ export function CategoryScreen() {
   const [justAdded, setJustAdded] = useState<Set<string>>(new Set());
   // Dinner has two views: your staples (the Meal Plan list) and Dinner's Recipe Box.
   const [tab, setTab] = useState<'staples' | 'history'>('staples');
+  const [query, setQuery] = useState('');
+  const countOf = useIngredientCounts();
 
   if (!catalog || !settings) return <main className="screen" />;
   const category = catalog.categories.find((c) => c.id === id);
@@ -45,6 +50,14 @@ export function CategoryScreen() {
     .filter((x) => x.item)
     .sort((a, b) => (a.pick.night ?? 9) - (b.pick.night ?? 9) || a.pick.addedAt - b.pick.addedAt);
   const toAdd = items.filter((i) => !catalog.picksByItem.has(i.id) || justAdded.has(i.id));
+  const sort: RecipeSort = settings.staplesSort ?? 'az';
+  const shown = toAdd.filter((i) => matchesSearch(i.name, query));
+  const sections = arrangeRecipeBox(
+    shown.map((item) => ({ item })),
+    sort,
+    settings.tags,
+    countOf,
+  );
   const week = catalog.week;
   const hasHistory = category.isDinner;
   const historyCount = hasHistory
@@ -163,49 +176,72 @@ export function CategoryScreen() {
         )}
 
         {!showHistory && (
-          <section className="add-list">
-            <SectionLabel>{hasHistory ? 'Your staples' : 'Add to this week'}</SectionLabel>
-            {toAdd.length > 0 ? (
-              <ul className="add-rows">
-                {toAdd.map((item) => {
-                  const added = catalog.picksByItem.has(item.id);
-                  return (
-                    <li key={item.id} className="add-row">
-                      <button
-                        type="button"
-                        className={`add-row__toggle${added ? ' add-row__toggle--added' : ''}`}
-                        aria-label={added ? `Remove ${item.name} from This Week` : `Add ${item.name} to This Week`}
-                        onClick={() => toggle(item)}
-                      >
-                        <span className="add-row__circle">
-                          <Icon name={added ? 'check' : 'plus'} size={14} />
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        className="add-row__name t-body-item"
-                        onClick={() => setSheet({ kind: 'notes', itemId: item.id })}
-                      >
-                        {item.name}
-                      </button>
-                      <button
-                        type="button"
-                        className="add-row__edit"
-                        aria-label={`Edit ${item.name}`}
-                        onClick={() => setSheet({ kind: 'edit', itemId: item.id })}
-                      >
-                        <Icon name="pencil" size={19} />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+          <>
+            <RecipeTools
+              query={query}
+              onQuery={setQuery}
+              sort={sort}
+              onSort={(staplesSort) => updateSettings({ staplesSort })}
+              tags={settings.tags}
+              showSearch={toAdd.length > 0}
+            />
+            {query || sort !== 'az' ? (
+              <SortHeading count={shown.length} query={query} sort={sort} />
+            ) : (
+              shown.length > 0 && <SectionLabel>{hasHistory ? 'Your staples' : 'Add to this week'}</SectionLabel>
+            )}
+            {shown.length > 0 ? (
+              sections.map((section) => (
+                <section key={section.title ?? 'all'} className="add-list" aria-label={section.title ?? undefined}>
+                  {section.title && (
+                    <SectionLabel>
+                      {section.title} · {section.entries.length}
+                    </SectionLabel>
+                  )}
+                  <ul className="add-rows">
+                    {section.entries.map(({ item }) => {
+                      const added = catalog.picksByItem.has(item.id);
+                      return (
+                        <li key={item.id} className="add-row">
+                          <button
+                            type="button"
+                            className={`add-row__toggle${added ? ' add-row__toggle--added' : ''}`}
+                            aria-label={added ? `Remove ${item.name} from This Week` : `Add ${item.name} to This Week`}
+                            onClick={() => toggle(item)}
+                          >
+                            <span className="add-row__circle">
+                              <Icon name={added ? 'check' : 'plus'} size={14} />
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            className="add-row__name t-body-item"
+                            onClick={() => setSheet({ kind: 'notes', itemId: item.id })}
+                          >
+                            {item.name}
+                          </button>
+                          <button
+                            type="button"
+                            className="add-row__edit"
+                            aria-label={`Edit ${item.name}`}
+                            onClick={() => setSheet({ kind: 'edit', itemId: item.id })}
+                          >
+                            <Icon name="pencil" size={19} />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))
+            ) : query ? (
+              <p className="add-list__empty t-caption">Nothing on your {category.name} list matches.</p>
             ) : items.length > 0 ? (
               <p className="add-list__empty t-caption">Everything’s on This Week! Add something new or check your list.</p>
             ) : (
               <p className="add-list__empty t-caption">Nothing here yet. Tap + to add your first {category.name.toLowerCase()} idea.</p>
             )}
-          </section>
+          </>
         )}
       </div>
 
