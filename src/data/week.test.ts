@@ -51,7 +51,9 @@ describe('This Week', () => {
     const b = await addPick(W, wraps.id);
     expect(b.id).toBe(a.id);
     expect(await db.picks.count()).toBe(1);
-    await expect(db.picks.add({ ...a, id: 'other' })).rejects.toThrow(); // the unique index backs it up
+    // Extras on dinners can repeat an item, so the index no longer backs this up; the data rules still flag it.
+    await db.picks.add({ ...a, id: 'other' });
+    expect(checkInvariants(await snapshot())).toContain(`item ${wraps.id} is picked twice in week ${W}`);
   });
 
   it('setting a taken night replaces its dinner', async () => {

@@ -4,7 +4,7 @@ import { db } from '../../data/db';
 import { useCatalog } from '../../data/hooks';
 import { updateSettings, useSettings } from '../../data/settings';
 import type { Item } from '../../data/types';
-import { addPick, removePick, setNight } from '../../data/week';
+import { addPick, removePick, setNight, deletePicks } from '../../data/week';
 import { categoryClass } from '../../domain/categoryColors';
 import { useCategoryColor } from '../../ui/useCategoryColor';
 import { mealHistory } from '../../domain/mealHistory';
@@ -74,7 +74,7 @@ export function CategoryScreen() {
 
   async function clearAll() {
     await undo.run(`Cleared ${category!.name} from This Week`, async () => {
-      await db.picks.bulkDelete(picks.map((p) => p.id));
+      await db.transaction('rw', db.picks, () => deletePicks(picks.map((p) => p.id)));
     });
   }
 

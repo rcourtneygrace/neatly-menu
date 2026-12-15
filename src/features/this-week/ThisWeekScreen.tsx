@@ -12,6 +12,7 @@ import { SwipeRow } from '../../ui/SwipeRow';
 import { useUndo } from '../../ui/undoContext';
 import { nightLabels, weekdayName, type NightLabels } from '../meal-plan/nights';
 import { AddToCategorySheet } from './AddToCategorySheet';
+import { DinnerExtrasSheet } from './DinnerExtrasSheet';
 import { NightSheet } from './NightSheet';
 import { NoteSheet } from './NoteSheet';
 import { OneOffSheet } from './OneOffSheet';
@@ -24,6 +25,8 @@ type Overlay =
   | { kind: 'oneoff'; categoryId?: string; night?: number }
   | { kind: 'add'; categoryId: string }
   | { kind: 'look'; itemId: string; night?: number }
+  /** Add sides, snacks… to a dinner; opened from its Quick-look, which comes back after. */
+  | { kind: 'extras'; itemId: string; night: number; categoryId?: string }
   | null;
 
 function isToday(week: string, night: number) {
@@ -89,6 +92,7 @@ export function ThisWeekScreen() {
                 <NightRow
                   key={slot.night}
                   slot={slot}
+                  categories={data.categories}
                   labels={labelsFor(slot.night)}
                   today={weekdays && isToday(week, slot.night)}
                   onOpen={() => setOverlay({ kind: 'night', night: slot.night })}
@@ -172,6 +176,16 @@ export function ThisWeekScreen() {
           night={overlay.night}
           onClose={close}
           onChange={() => overlay.night !== undefined && setOverlay({ kind: 'night', night: overlay.night })}
+          onAddExtras={(categoryId) =>
+            overlay.night !== undefined && setOverlay({ kind: 'extras', itemId: overlay.itemId, night: overlay.night, categoryId })
+          }
+        />
+      )}
+      {overlay?.kind === 'extras' && (
+        <DinnerExtrasSheet
+          itemId={overlay.itemId}
+          categoryId={overlay.categoryId}
+          onClose={() => setOverlay({ kind: 'look', itemId: overlay.itemId, night: overlay.night })}
         />
       )}
     </main>
@@ -184,6 +198,7 @@ function OneOffTag() {
 
 function NightRow({
   slot,
+  categories,
   labels,
   today,
   onOpen,
@@ -192,6 +207,7 @@ function NightRow({
   onClear,
 }: {
   slot: NightSlot<Item, WeeklyPick, { id: string; night: number; text: string }>;
+  categories: Category[];
   labels: NightLabels;
   today: boolean;
   onOpen: () => void;
@@ -222,7 +238,11 @@ function NightRow({
     );
   }
 
-  const label = slot.kind === 'dish' ? `${long}, ${slot.item.name}${slot.item.isOneOff ? ', one-off' : ''}` : `${long}, note: ${slot.note.text}`;
+  const withExtras = slot.kind === 'dish' && slot.extras.length ? `, with ${slot.extras.map((e) => e.item.name).join(', ')}` : '';
+  const label =
+    slot.kind === 'dish'
+      ? `${long}, ${slot.item.name}${slot.item.isOneOff ? ', one-off' : ''}${withExtras}`
+      : `${long}, note: ${slot.note.text}`;
   return (
     <li className="night">
       <SwipeRow actionLabel="Clear" actionA11yLabel={`Clear ${long}`} onAction={onClear}>
@@ -237,6 +257,7 @@ function NightRow({
             <span className="night__dish">
               <span className="t-body-item">{slot.item.name}</span>
               {slot.item.isOneOff && <OneOffTag />}
+              {slot.extras.length > 0 && <Extras extras={slot.extras} categories={categories} />}
             </span>
           ) : (
             <span className="night__note t-body">
@@ -247,6 +268,24 @@ function NightRow({
         </button>
       </SwipeRow>
     </li>
+  );
+}
+
+/** A dinner's sides, snacks… under its name: a dot in each one's category color, then the name. */
+function Extras({ extras, categories }: { extras: { item: Item; pick: WeeklyPick }[]; categories: Category[] }) {
+  const colorOf = useCategoryColor();
+  return (
+    <span className="night__extras" aria-hidden>
+      {extras.map(({ item, pick }) => {
+        const category = categories.find((c) => c.id === item.categoryId);
+        return (
+          <span key={pick.id} className={`night__extra t-caption ${category ? categoryClass(colorOf(category)) : ''}`}>
+            <span className="night__extra-dot" />
+            {item.name}
+          </span>
+        );
+      })}
+    </span>
   );
 }
 

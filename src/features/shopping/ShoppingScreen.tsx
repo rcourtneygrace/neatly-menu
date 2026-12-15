@@ -54,6 +54,7 @@ export function ShoppingScreen() {
     if (d.have.size) parts.push(`${d.have.size} already have`);
     if (d.pick.night !== undefined && settings.weeklyDinnerPlanner)
       parts.push(isToday(week, d.pick.night) ? 'Tonight' : nightLabels(week, d.pick.night).long);
+    if (d.withDish) parts.push(`with ${d.withDish.name}`);
     if (d.item.isOneOff) parts.push('One-off');
     return parts.join(' · ');
   }

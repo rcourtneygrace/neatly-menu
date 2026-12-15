@@ -1,7 +1,8 @@
 /**
  * When two phones in a household plan the same week at once (SPEC 4 rules, shared):
  * - one meal is on This Week only once,
- * - each night holds one thing (a dinner or a note).
+ * - each night holds one thing (a dinner or a note),
+ * - an extra (side, snack…) is on a given dinner only once; it never clashes with other picks of the same item.
  * An incoming pick or note that clashes with what this phone has: the newer one wins (ties: larger id),
  * on every phone, so all phones end up the same without sending anything extra.
  */
@@ -13,6 +14,7 @@ interface PlanPick {
   night?: number;
   changedAt?: number;
   addedAt?: number;
+  withPickId?: string;
 }
 interface PlanNote {
   id: string;
@@ -43,12 +45,13 @@ export function resolveIncoming(
   const { row } = incoming;
   const week = row.weekStart;
   const night = row.night;
-  const clashPicks = localPicks.filter(
-    (p) =>
-      p.id !== row.id &&
-      p.weekStart === week &&
-      ((incoming.kind === 'pick' && p.itemId === incoming.row.itemId) || (night !== undefined && p.night === night)),
-  );
+  const extraOn = incoming.kind === 'pick' ? incoming.row.withPickId : undefined;
+  const clashPicks = localPicks.filter((p) => {
+    if (p.id === row.id || p.weekStart !== week) return false;
+    if (extraOn !== undefined) return p.withPickId === extraOn && p.itemId === (row as PlanPick).itemId;
+    if (p.withPickId) return false;
+    return (incoming.kind === 'pick' && p.itemId === incoming.row.itemId) || (night !== undefined && p.night === night);
+  });
   const clashNotes = localNotes.filter((n) => n.id !== row.id && n.weekStart === week && night !== undefined && n.night === night);
   const clashes = [...clashPicks, ...clashNotes];
   if (clashes.some((c) => newer(c, row))) return { skip: true, removePicks: [], removeNotes: [] };

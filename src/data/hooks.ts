@@ -24,10 +24,12 @@ export interface Catalog {
   categories: Category[];
   /** Meal Plan items (one-offs left out), by category id, sorted by name. */
   itemsByCategory: Map<string, Item[]>;
-  /** This week's picks by item id. */
+  /** This week's picks by item id (extras on dinners left out). */
   picksByItem: Map<string, WeeklyPick>;
-  /** This week's picks per category (one-offs included). */
+  /** This week's picks per category (one-offs included, extras on dinners left out). */
   pickedByCategory: Map<string, WeeklyPick[]>;
+  /** Extras (sides, snacks…) on each dinner, by the dinner's pick id. */
+  extrasByPick: Map<string, WeeklyPick[]>;
   /** Every item by id, one-offs included. */
   itemsById: Map<string, Item>;
   notes: NightNote[];
@@ -41,7 +43,7 @@ export function useCatalog(): Catalog | undefined {
   return useLiveQuery(async () => {
     const s = await getSettings();
     const week = currentWeekKey(new Date(), s.resetWeekday, s.resetTime);
-    const [categories, items, picks, notes] = await Promise.all([
+    const [categories, items, weekPicks, notes] = await Promise.all([
       db.categories.orderBy('sortOrder').toArray(),
       db.items.toArray(),
       db.picks.where('weekStart').equals(week).toArray(),
@@ -51,6 +53,14 @@ export function useCatalog(): Catalog | undefined {
     for (const item of items) if (!item.isOneOff) itemsByCategory.get(item.categoryId)?.push(item);
     for (const list of itemsByCategory.values()) list.sort(byName);
     const itemsById = new Map(items.map((i) => [i.id, i]));
+    const picks = weekPicks.filter((p) => !p.withPickId);
+    const extrasByPick = new Map<string, WeeklyPick[]>();
+    for (const p of weekPicks) {
+      if (!p.withPickId) continue;
+      const list = extrasByPick.get(p.withPickId) ?? [];
+      list.push(p);
+      extrasByPick.set(p.withPickId, list);
+    }
     const pickedByCategory = new Map<string, WeeklyPick[]>(categories.map((c) => [c.id, []]));
     for (const p of picks) {
       const item = itemsById.get(p.itemId);
@@ -61,6 +71,7 @@ export function useCatalog(): Catalog | undefined {
       itemsByCategory,
       picksByItem: new Map(picks.map((p) => [p.itemId, p])),
       pickedByCategory,
+      extrasByPick,
       itemsById,
       notes,
       week,

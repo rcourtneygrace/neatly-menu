@@ -1,3 +1,4 @@
+import { deletePicksOfItems } from './week';
 import { db } from './db';
 
 /** Meal History (see domain/mealHistory.ts). */
@@ -8,7 +9,7 @@ import { db } from './db';
  */
 export async function moveToHistory(itemId: string): Promise<void> {
   await db.transaction('rw', db.items, db.picks, async () => {
-    await db.picks.where('itemId').equals(itemId).delete();
+    await deletePicksOfItems([itemId]);
     await db.items.update(itemId, { isOneOff: true, removedAt: Date.now() });
   });
 }
@@ -29,6 +30,6 @@ export async function deleteFromHistory(itemId: string, olderIds: string[] = [])
 async function removeItems(ids: string[]) {
   if (!ids.length) return;
   await db.ingredients.where('itemId').anyOf(ids).delete();
-  await db.picks.where('itemId').anyOf(ids).delete();
+  await deletePicksOfItems(ids);
   await db.items.bulkDelete(ids);
 }

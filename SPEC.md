@@ -82,6 +82,7 @@ interface WeeklyPick {      // an item on This Week
   itemId: string;
   weekStart: string;        // ISO local date-time of the current week's start (see 6.1)
   night?: number;           // 0...6, Dinner only; offset from weekStart
+  withPickId?: string;      // set on an extra (5.5.1): the dinner pick it goes with
   addedAt: number;
   checkedIngredientIds: string[]; // Shopping List checks
   dishChecked: boolean;     // used only when the item has no ingredients
@@ -111,7 +112,7 @@ spices: string[]                          // household's spice list, shared; sta
 Invariants:
 - Exactly one `Category` has `isDinner == true`. On first launch create it: name "Dinner", colorKey "pink", sortOrder 0. It can be renamed but not recolored: it is always drawn in the Tidy Folk brand blue (9.2.1), and its stored colorKey is ignored. It can never be deleted (owner decision 2026-11-29). It always keeps its 7 dinner spots, with the planner on or off (owner decision 2026-12-07, see 6.2).
 - Per week, each night (0–6) holds **at most one** thing: either one Dinner `WeeklyPick` with that `night`, or one `NightNote`, or nothing.
-- An item is either on This Week (has a `WeeklyPick` for the current week) or not. Never two picks of the same item in one week.
+- An item is either on This Week (has a `WeeklyPick` for the current week) or not. Never two picks of the same item in one week — extras (5.5.1) aside: an item can also be an extra on any number of dinners, once per dinner.
 - One-off items (`isOneOff == true`) never appear in Meal Plan lists.
 
 ---
@@ -186,8 +187,17 @@ Opened by tapping any item row on This Week.
 - Notes (rich text), then ingredients as a bulleted list if any.
 - **Open Recipe** button if `recipeUrl` exists (shows domain; opens in a new tab).
 - If one-off: **Save to my Meal Plan** button (bookmark-plus icon) with helper "Adds it to ‹Category› so you can pick it again in future weeks." → sets `isOneOff = false`; button changes to a "Saved to Meal Plan" confirmation state.
-- For a Dinner night: **Change** (→ Night sheet for that night) and **Clear night** text buttons.
+- For a Dinner night: **Add more items** (5.5.1), then **Change** (→ Night sheet for that night) and **Clear night** text buttons.
 - **Done**.
+
+#### 5.5.1 Extras on a dinner (owner request 2026-12-14; Figma "Dinner sheet · add sides & extras")
+Sides, snacks, drinks… from other categories that go with one dinner.
+- **Quick-look of a Dinner night:** divider, label "Add more items", one tinted card per extra (its category name in caps, item name, chevron → that category's checklist), then a dashed **+ Add from your plan** card.
+- **Add to ‹Dinner› sheet:** Cancel · "Add to ‹Dish›" · Done (shown once something changed). "What are you adding?" then every non-Dinner category in category order: swatch, name, "1 added · 7 items", chevron.
+- **‹Category› page:** Back · category name · Done. Search "Search your ‹category›", label "Pick as many as you like", the category's Meal Plan items (plus any one-off already on this dinner), round check per row. Taps apply at once; Done keeps them, Cancel restores the week as it was when the sheet opened. Closing goes back to the Quick-look.
+- **This Week:** under the dinner's name, each extra as a dot in its category color + name, wrapping. Extras are not listed in their category's group and not counted.
+- **Shopping List:** each extra is a dish of its own right after its dinner, with its own checks; progress line ends "with ‹Dish›".
+- **Rules:** an extra follows its dish. Moving the dish to another night brings its extras; Clear night, Change (another dinner), a note on that night, or deleting the dinner removes them. The same item can go with several dinners and also be on This Week by itself. Stored as a `WeeklyPick` with `withPickId`.
 
 ### 5.6 Add a one-off sheet
 - Nav: **Cancel** · "Add a one-off" · **Add** (disabled until name + category set).

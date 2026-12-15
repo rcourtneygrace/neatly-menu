@@ -3,6 +3,8 @@
  * A Dinner card with 7 slots, nights 0–6 (dish, note or open), Dinner picks without a slot listed separately
  * (SPEC 6.2), then the other categories that have picks, in category order. The weekly planner switch only
  * changes how the slots are labeled (weekdays or Dinner 1–7), so it isn't an input here.
+ * Extras (picks with `withPickId`: sides, snacks… added to a dinner) are listed with their dinner, in category
+ * order, and never in their own category's group. Extras whose dinner is gone are left out.
  */
 
 export interface WeekCategory {
@@ -23,6 +25,8 @@ export interface WeekPick {
   itemId: string;
   night?: number;
   addedAt: number;
+  /** Set on an extra: its dinner's pick id. */
+  withPickId?: string;
 }
 export interface WeekNote {
   id: string;
@@ -31,13 +35,15 @@ export interface WeekNote {
 }
 
 export type NightSlot<I extends WeekItem, P extends WeekPick, N extends WeekNote> =
-  | { night: number; kind: 'dish'; item: I; pick: P }
+  | { night: number; kind: 'dish'; item: I; pick: P; extras: WeekRow<I, P>[] }
   | { night: number; kind: 'note'; note: N }
   | { night: number; kind: 'open' };
 
 export interface WeekRow<I extends WeekItem, P extends WeekPick> {
   item: I;
   pick: P;
+  /** On a Dinner row: the extras on it. */
+  extras?: WeekRow<I, P>[];
 }
 
 export interface WeekGroup<C extends WeekCategory, I extends WeekItem, P extends WeekPick> {
@@ -55,7 +61,7 @@ export interface ThisWeekView<C extends WeekCategory, I extends WeekItem, P exte
     planned: number;
   } | null;
   groups: WeekGroup<C, I, P>[];
-  /** Number of picks on This Week. */
+  /** Number of picks on This Week (extras not counted). */
   total: number;
 }
 
@@ -67,11 +73,21 @@ export function buildThisWeek<C extends WeekCategory, I extends WeekItem, P exte
 }): ThisWeekView<C, I, P, N> {
   const categories = [...input.categories].sort((a, b) => a.sortOrder - b.sortOrder);
   const itemsById = new Map(input.items.map((i) => [i.id, i]));
+  const categoryOrder = new Map(categories.map((c, i) => [c.id, i]));
   const rowsByCategory = new Map<string, WeekRow<I, P>[]>(categories.map((c) => [c.id, []]));
-  for (const pick of [...input.picks].sort((a, b) => a.addedAt - b.addedAt)) {
+  const extrasByPick = new Map<string, WeekRow<I, P>[]>();
+  const byTime = [...input.picks].sort((a, b) => a.addedAt - b.addedAt);
+  for (const pick of byTime) {
     const item = itemsById.get(pick.itemId);
-    if (item) rowsByCategory.get(item.categoryId)?.push({ item, pick });
+    if (!item) continue;
+    if (pick.withPickId) {
+      const list = extrasByPick.get(pick.withPickId) ?? [];
+      list.push({ item, pick });
+      extrasByPick.set(pick.withPickId, list);
+    } else rowsByCategory.get(item.categoryId)?.push({ item, pick });
   }
+  const order = (r: WeekRow<I, P>) => categoryOrder.get(r.item.categoryId) ?? Infinity;
+  const extrasOf = (pickId: string) => [...(extrasByPick.get(pickId) ?? [])].sort((a, b) => order(a) - order(b));
 
   const dinnerCategory = categories.find((c) => c.isDinner);
   let dinner: ThisWeekView<C, I, P, N>['dinner'] = null;
@@ -81,14 +97,14 @@ export function buildThisWeek<C extends WeekCategory, I extends WeekItem, P exte
     for (let night = 0; night < 7; night++) {
       const row = rows.find((r) => r.pick.night === night);
       const note = input.notes.find((n) => n.night === night);
-      if (row) nights.push({ night, kind: 'dish', item: row.item, pick: row.pick });
+      if (row) nights.push({ night, kind: 'dish', item: row.item, pick: row.pick, extras: extrasOf(row.pick.id) });
       else if (note) nights.push({ night, kind: 'note', note });
       else nights.push({ night, kind: 'open' });
     }
     dinner = {
       category: dinnerCategory,
       nights,
-      noNight: rows.filter((r) => r.pick.night === undefined),
+      noNight: rows.filter((r) => r.pick.night === undefined).map((r) => ({ ...r, extras: extrasOf(r.pick.id) })),
       planned: nights.filter((n) => n.kind !== 'open').length,
     };
   }
@@ -98,11 +114,12 @@ export function buildThisWeek<C extends WeekCategory, I extends WeekItem, P exte
     .map((category) => ({ category, rows: rowsByCategory.get(category.id) ?? [] }))
     .filter((g) => g.rows.length > 0);
 
-  return { dinner, groups, total: input.picks.filter((p) => itemsById.has(p.itemId)).length };
+  return { dinner, groups, total: input.picks.filter((p) => !p.withPickId && itemsById.has(p.itemId)).length };
 }
 
 /** First of nights 0–6 with no dinner and no note, or undefined when all 7 are taken. */
 export function firstOpenNight(picks: { night?: number }[], notes: { night: number }[]): number | undefined {
+  // Extras never have a night, so they don't take one.
   for (let night = 0; night < 7; night++) {
     if (!picks.some((p) => p.night === night) && !notes.some((n) => n.night === night)) return night;
   }

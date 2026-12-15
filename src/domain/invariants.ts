@@ -6,7 +6,7 @@
 interface Snapshot {
   categories: { id: string; isDinner: boolean }[];
   items: { id: string; categoryId: string }[];
-  picks: { itemId: string; weekStart: string; night?: number }[];
+  picks: { id?: string; itemId: string; weekStart: string; night?: number; withPickId?: string }[];
   nightNotes: { weekStart: string; night: number }[];
 }
 
@@ -24,8 +24,19 @@ export function checkInvariants(s: Snapshot): string[] {
   const itemIds = new Set(s.items.map((i) => i.id));
   const pickKeys = new Set<string>();
   const nights = new Map<string, number>();
+  const picksById = new Map(s.picks.map((p) => [p.id, p]));
   for (const p of s.picks) {
     if (!itemIds.has(p.itemId)) problems.push(`pick for missing item ${p.itemId}`);
+    if (p.withPickId) {
+      // An extra: on a dinner that exists, in the same week, once per dinner, with no night of its own.
+      const dinner = picksById.get(p.withPickId);
+      if (!dinner || dinner.withPickId || dinner.weekStart !== p.weekStart) problems.push(`extra ${p.itemId} has no dinner`);
+      if (p.night !== undefined) problems.push(`extra ${p.itemId} has a night`);
+      const key = `extra|${p.withPickId}|${p.itemId}`;
+      if (pickKeys.has(key)) problems.push(`item ${p.itemId} is on dinner ${p.withPickId} twice`);
+      pickKeys.add(key);
+      continue;
+    }
     const key = `${p.weekStart}|${p.itemId}`;
     if (pickKeys.has(key)) problems.push(`item ${p.itemId} is picked twice in week ${p.weekStart}`);
     pickKeys.add(key);

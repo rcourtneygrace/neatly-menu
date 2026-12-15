@@ -3,6 +3,7 @@
  * Same grouping and order as This Week: Dinner first in slot order (then dinners with no slot),
  * then the other categories in category order. Notes are left out.
  * Identical ingredients are never merged: each dish keeps its own list.
+ * A dinner's extras (sides, snacks…) come right after it in the Dinner group, as dishes of their own.
  */
 import { buildThisWeek, type WeekCategory, type WeekItem, type WeekNote, type WeekPick } from './thisWeek';
 
@@ -39,6 +40,8 @@ export interface ShopDish<I extends WeekItem, P extends ShopPick> {
   /** Ingredients to get (or 1 for a dish with no ingredients). */
   total: number;
   state: DishState;
+  /** On an extra: the dinner it goes with. */
+  withDish?: I;
 }
 
 export interface ShopGroup<C extends WeekCategory, I extends WeekItem, P extends ShopPick> {
@@ -72,9 +75,13 @@ export function buildShoppingList<C extends WeekCategory, I extends WeekItem, P 
   const dish = (item: I, pick: P) => makeDish(item, pick, input.ingredientsByItem.get(item.id) ?? []);
   const groups: ShopGroup<C, I, P>[] = [];
   if (view.dinner) {
+    const withExtras = (item: I, pick: P, extras: { item: I; pick: P }[] = []) => [
+      dish(item, pick),
+      ...extras.map((e) => ({ ...dish(e.item, e.pick), withDish: item })),
+    ];
     const dishes = [
-      ...view.dinner.nights.flatMap((n) => (n.kind === 'dish' ? [dish(n.item, n.pick)] : [])),
-      ...view.dinner.noNight.map((r) => dish(r.item, r.pick)),
+      ...view.dinner.nights.flatMap((n) => (n.kind === 'dish' ? withExtras(n.item, n.pick, n.extras) : [])),
+      ...view.dinner.noNight.flatMap((r) => withExtras(r.item, r.pick, r.extras)),
     ];
     if (dishes.length) groups.push({ category: view.dinner.category, dishes });
   }

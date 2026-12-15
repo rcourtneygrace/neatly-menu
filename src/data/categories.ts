@@ -1,4 +1,5 @@
 import type { CategoryColorKey } from '../domain/categoryColors';
+import { deletePicksOfItems } from './week';
 import { db, newId } from './db';
 import type { Category } from './types';
 
@@ -54,7 +55,7 @@ export async function deleteCategory(id: string, options: { moveTo?: string }): 
     } else {
       const itemIds = items.map((i) => i.id);
       await db.ingredients.where('itemId').anyOf(itemIds).delete();
-      await db.picks.where('itemId').anyOf(itemIds).delete();
+      await deletePicksOfItems(itemIds);
       await db.items.bulkDelete(itemIds);
     }
     await db.categories.delete(id);

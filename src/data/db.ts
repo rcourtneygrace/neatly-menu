@@ -64,6 +64,9 @@ export class MenuDB extends Dexie {
           .count();
         if (!used) await tx.table('household').update('household', { tags: [] });
       });
+    // v4: extras on a dinner (sides, snacks…, owner request 2026-12-14). An extra is a pick with `withPickId`, so the
+    // same item can be picked more than once a week: [weekStart+itemId] is no longer unique.
+    this.version(4).stores({ picks: 'id, itemId, weekStart, [weekStart+itemId], withPickId' });
     installOutbox(this);
   }
 }

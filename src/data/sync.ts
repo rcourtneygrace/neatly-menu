@@ -8,6 +8,7 @@
  */
 import { useLiveQuery } from 'dexie-react-hooks';
 import { resolveIncoming } from '../domain/syncConflicts';
+import { deletePicks } from './week';
 import { db } from './db';
 import { markRemote, setLocalChangeListener, SYNCED_TABLES, type OutboxEntry, type SyncedTable } from './outbox';
 import { ensureSeeded } from './seed';
@@ -105,7 +106,8 @@ export async function applyRemote(changes: WireChange[]): Promise<void> {
           notes,
         );
         if (r.skip) continue;
-        await db.picks.bulkDelete(r.removePicks);
+        // A dinner that loses takes its extras with it.
+        await deletePicks(r.removePicks);
         await db.nightNotes.bulkDelete(r.removeNotes);
       }
       await table.put(c.data);

@@ -1,3 +1,4 @@
+import { deletePicksOfItems } from './week';
 import { db, newId } from './db';
 import type { Item, RichText } from './types';
 
@@ -90,7 +91,7 @@ export async function getIngredients(itemId: string) {
 export async function deleteItem(itemId: string): Promise<void> {
   await db.transaction('rw', db.items, db.ingredients, db.picks, async () => {
     await db.ingredients.where('itemId').equals(itemId).delete();
-    await db.picks.where('itemId').equals(itemId).delete();
+    await deletePicksOfItems([itemId]);
     await db.items.delete(itemId);
   });
 }

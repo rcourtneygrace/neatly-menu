@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useItem } from '../../data/hooks';
+import { useCatalog, useItem } from '../../data/hooks';
 import { clearNight, saveToMealPlan } from '../../data/week';
 import { categoryClass } from '../../domain/categoryColors';
 import { useCategoryColor } from '../../ui/useCategoryColor';
@@ -14,7 +14,8 @@ import { useNightLabels } from '../meal-plan/nights';
 import './quick-look.css';
 
 /**
- * Quick-look (SPEC 5.5): centered card over a dimmed page. For a Dinner night it offers Change and Clear night.
+ * Quick-look (SPEC 5.5): centered card over a dimmed page. For a Dinner night it offers Change and Clear night,
+ * and lists the dinner's extras (sides, snacks…) with "Add from your plan".
  */
 export function QuickLook({
   itemId,
@@ -22,6 +23,7 @@ export function QuickLook({
   night,
   onClose,
   onChange,
+  onAddExtras,
 }: {
   itemId: string;
   week: string;
@@ -29,9 +31,12 @@ export function QuickLook({
   night?: number;
   onClose: () => void;
   onChange?: () => void;
+  /** Opens the extras picker (at a category's list when given). Dinner nights only. */
+  onAddExtras?: (categoryId?: string) => void;
 }) {
   const colorOf = useCategoryColor();
   const data = useItem(itemId);
+  const catalog = useCatalog();
   const undo = useUndo();
   const nightLabels = useNightLabels();
   const titleId = useId();
@@ -59,6 +64,14 @@ export function QuickLook({
   const labels = night !== undefined ? nightLabels(night) : undefined;
   const eyebrow = labels?.date ? `${category?.name ?? 'Dinner'} · ${labels.long}` : (category?.name ?? '');
   const showSave = item.isOneOff || justSaved;
+  const dinnerPick = night !== undefined ? catalog?.picksByItem.get(item.id) : undefined;
+  const onNight = dinnerPick?.night === night ? dinnerPick : undefined;
+  const categoryOrder = (id: string) => catalog?.categories.findIndex((c) => c.id === id) ?? 0;
+  const extras = (onNight && catalog?.extrasByPick.get(onNight.id)) || [];
+  const extraRows = extras
+    .map((pick) => ({ pick, item: catalog!.itemsById.get(pick.itemId) }))
+    .filter((r): r is { pick: typeof r.pick; item: NonNullable<typeof r.item> } => !!r.item)
+    .sort((a, b) => categoryOrder(a.item.categoryId) - categoryOrder(b.item.categoryId) || a.pick.addedAt - b.pick.addedAt);
 
   async function save() {
     await saveToMealPlan(item.id);
@@ -116,6 +129,34 @@ export function QuickLook({
             <p className="t-caption quick-look__muted">No notes or ingredients.</p>
           )}
         </div>
+
+        {onNight && onAddExtras && (
+          <section className="quick-look__extras" aria-label="Add more items">
+            <h3 className="t-label-section quick-look__muted">Add more items</h3>
+            {extraRows.map(({ item: extra, pick }) => {
+              const extraCategory = catalog!.categories.find((c) => c.id === extra.categoryId);
+              return (
+                <button
+                  key={pick.id}
+                  type="button"
+                  className={`extra-slot ${extraCategory ? categoryClass(colorOf(extraCategory)) : ''}`}
+                  aria-label={`${extraCategory?.name ?? ''}: ${extra.name}. Change ${extraCategory?.name.toLowerCase() ?? 'extras'}`}
+                  onClick={() => onAddExtras(extra.categoryId)}
+                >
+                  <span className="extra-slot__text">
+                    <span className="extra-slot__kind t-tag">{extraCategory?.name}</span>
+                    <span className="t-body-item">{extra.name}</span>
+                  </span>
+                  <Icon name="chevron-right" size={16} />
+                </button>
+              );
+            })}
+            <button type="button" className="extra-slot extra-slot--add t-body-item" onClick={() => onAddExtras()}>
+              <Icon name="plus" size={16} />
+              Add from your plan
+            </button>
+          </section>
+        )}
 
         <div className="quick-look__actions">
           {item.recipeUrl && <OpenRecipeButton url={item.recipeUrl} />}

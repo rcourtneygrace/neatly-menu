@@ -48,6 +48,12 @@ export interface WeeklyPick {
   weekStart: string;
   /** 0...6, Dinner only; days after weekStart. */
   night?: number;
+  /**
+   * Set on an extra (a side, snack, drink… added to a dinner): the id of that dinner's pick.
+   * An extra goes with its dinner: moved with it, removed with it, never in its own category group.
+   * The same item can be an extra on several dinners and also on This Week by itself.
+   */
+  withPickId?: string;
   addedAt: number;
   checkedIngredientIds: string[];
   /** Ingredients already at home ("Have it" on the Shopping List). Never also in checkedIngredientIds. */

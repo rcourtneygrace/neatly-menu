@@ -101,3 +101,43 @@
 .tw-sheet__history {
   margin-top: 4px;
 }
+
+/* Add to ‹Dinner›: extras (sides, snacks…) */
+.sheet__nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 4px;
+}
+.extras-category {
+  min-height: 56px;
+  gap: 12px;
+}
+.extras-category__swatch {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--cat-bg);
+  border: 1px solid var(--cat-name);
+}
+.pick-list .extras-category .icon {
+  color: var(--text-primary);
+}
+.extras-check {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+}
+.extras-check--on {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+}
+.pick-list .extras-check--on .icon {
+  color: var(--accent-on);
+}

@@ -116,6 +116,25 @@
   padding: 9px 0;
   overflow-wrap: anywhere;
 }
+/* A dinner's extras (sides, snacks…): dot in the category color + name, wrapping. */
+.night__extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.night__extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+}
+.night__extra-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cat-swatch);
+}
 .night__note {
   flex: 1 1 0;
   display: inline-flex;
