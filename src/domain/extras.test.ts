@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkInvariants } from './invariants';
-import { buildShoppingList } from './shopping';
+import { buildShoppingList, makeDish, toggleMeal, withExtras } from './shopping';
 import { resolveIncoming } from './syncConflicts';
 import { buildThisWeek } from './thisWeek';
 
@@ -56,18 +56,45 @@ describe('extras on This Week', () => {
 });
 
 describe('extras on the Shopping List', () => {
-  it('come right after their dinner, each with its own checks, and say which dinner', () => {
-    const list = buildShoppingList({ categories, items, picks, ingredientsByItem: new Map() });
-    const dinner = list.groups[0];
-    expect(dinner.dishes.map((d) => [d.pick.id, d.withDish?.id])).toEqual([
-      ['tue', undefined],
-      ['x2', 'fajitas'],
-      ['x4', 'fajitas'],
-      ['x1', 'fajitas'],
-      ['sat', undefined],
-      ['x3', 'pasta'],
+  const list = buildShoppingList({
+    categories,
+    items,
+    picks,
+    ingredientsByItem: new Map([
+      ['fajitas', [{ id: 'f1', text: 'Chicken' }, { id: 'f2', text: 'Peppers' }]],
+      ['rice', [{ id: 'r1', text: 'Rice' }]],
+    ]),
+  });
+  const dinner = list.groups[0];
+  const tue = dinner.dishes[0];
+
+  it('are tucked inside their dinner, not dishes of their own', () => {
+    expect(dinner.dishes.map((d) => [d.pick.id, d.extras.map((x) => x.pick.id)])).toEqual([
+      ['tue', ['x2', 'x4', 'x1']],
+      ['sat', ['x3']],
     ]);
     expect(list.groups[1].dishes.map((d) => d.pick.id)).toEqual(['own']);
+  });
+
+  it('the dinner counts itself and its extras together', () => {
+    // Fajitas 2 ingredients + rice 1 + bread (none) 1 + chips (none) 1.
+    expect(tue.meal).toEqual({ done: 0, total: 5, state: 'none' });
+    expect(list.total).toBe(5 + 2 + 1); // Saturday: pasta (none) + bread; own chips
+  });
+
+  it('the dinner circle checks the rest of the meal, then clears it all', () => {
+    const half = withExtras({ ...tue, ...makeDish(tue.item, { ...tue.pick, checkedIngredientIds: ['f1'] }, tue.ingredients) }, tue.extras);
+    expect(half.meal.state).toBe('partial');
+    const on = toggleMeal(half, 'have');
+    expect(on.map((w) => w.pickId)).toEqual(['tue', 'x2', 'x4', 'x1']);
+    expect(on[0].changes).toEqual({ checkedIngredientIds: ['f1'], haveIngredientIds: ['f2'], dishChecked: false });
+    expect(on[3].changes.dishChecked).toBe(true);
+
+    const done = (d: typeof tue) =>
+      makeDish(d.item, { ...d.pick, checkedIngredientIds: d.ingredients.map((i) => i.id), dishChecked: true }, d.ingredients);
+    const all = withExtras(done(tue), tue.extras.map(done));
+    expect(all.meal.state).toBe('all');
+    expect(toggleMeal(all).every((w) => w.changes.checkedIngredientIds.length === 0 && !w.changes.dishChecked)).toBe(true);
   });
 });
 

@@ -3,7 +3,8 @@
  * Same grouping and order as This Week: Dinner first in slot order (then dinners with no slot),
  * then the other categories in category order. Notes are left out.
  * Identical ingredients are never merged: each dish keeps its own list.
- * A dinner's extras (sides, snacks…) come right after it in the Dinner group, as dishes of their own.
+ * A dinner's extras (sides, snacks…) are tucked inside its dish (owner request 2026-12-14): each keeps its own
+ * checks, and the dinner's circle and progress count the dinner and its extras together (`meal`).
  */
 import { buildThisWeek, type WeekCategory, type WeekItem, type WeekNote, type WeekPick } from './thisWeek';
 
@@ -40,8 +41,10 @@ export interface ShopDish<I extends WeekItem, P extends ShopPick> {
   /** Ingredients to get (or 1 for a dish with no ingredients). */
   total: number;
   state: DishState;
-  /** On an extra: the dinner it goes with. */
-  withDish?: I;
+  /** A dinner's extras (sides, snacks…), in This Week order. Empty for everything else. */
+  extras: ShopDish<I, P>[];
+  /** The dish and its extras together: what the dish circle and progress line show. */
+  meal: { done: number; total: number; state: DishState };
 }
 
 export interface ShopGroup<C extends WeekCategory, I extends WeekItem, P extends ShopPick> {
@@ -62,7 +65,16 @@ export function makeDish<I extends WeekItem, P extends ShopPick>(item: I, pick: 
   const checked = new Set([...bought, ...have]);
   const total = ingredients.length || 1;
   const done = ingredients.length ? checked.size : pick.dishChecked ? 1 : 0;
-  return { item, pick, ingredients, checked, bought, have, done, total, state: dishState(done, total) };
+  const state = dishState(done, total);
+  return { item, pick, ingredients, checked, bought, have, done, total, state, extras: [], meal: { done, total, state } };
+}
+
+/** Puts a dinner's extras inside it and counts them into its `meal`. */
+export function withExtras<I extends WeekItem, P extends ShopPick>(dish: ShopDish<I, P>, extras: ShopDish<I, P>[]): ShopDish<I, P> {
+  const all = [dish, ...extras];
+  const done = all.reduce((n, d) => n + d.done, 0);
+  const total = all.reduce((n, d) => n + d.total, 0);
+  return { ...dish, extras, meal: { done, total, state: dishState(done, total) } };
 }
 
 export function buildShoppingList<C extends WeekCategory, I extends WeekItem, P extends ShopPick>(input: {
@@ -75,19 +87,20 @@ export function buildShoppingList<C extends WeekCategory, I extends WeekItem, P 
   const dish = (item: I, pick: P) => makeDish(item, pick, input.ingredientsByItem.get(item.id) ?? []);
   const groups: ShopGroup<C, I, P>[] = [];
   if (view.dinner) {
-    const withExtras = (item: I, pick: P, extras: { item: I; pick: P }[] = []) => [
-      dish(item, pick),
-      ...extras.map((e) => ({ ...dish(e.item, e.pick), withDish: item })),
-    ];
+    const meal = (item: I, pick: P, extras: { item: I; pick: P }[] = []) =>
+      withExtras(
+        dish(item, pick),
+        extras.map((e) => dish(e.item, e.pick)),
+      );
     const dishes = [
-      ...view.dinner.nights.flatMap((n) => (n.kind === 'dish' ? withExtras(n.item, n.pick, n.extras) : [])),
-      ...view.dinner.noNight.flatMap((r) => withExtras(r.item, r.pick, r.extras)),
+      ...view.dinner.nights.flatMap((n) => (n.kind === 'dish' ? [meal(n.item, n.pick, n.extras)] : [])),
+      ...view.dinner.noNight.map((r) => meal(r.item, r.pick, r.extras)),
     ];
     if (dishes.length) groups.push({ category: view.dinner.category, dishes });
   }
   for (const g of view.groups) groups.push({ category: g.category, dishes: g.rows.map((r) => dish(r.item, r.pick)) });
   const all = groups.flatMap((g) => g.dishes);
-  return { groups, done: all.reduce((n, d) => n + d.done, 0), total: all.reduce((n, d) => n + d.total, 0) };
+  return { groups, done: all.reduce((n, d) => n + d.meal.done, 0), total: all.reduce((n, d) => n + d.meal.total, 0) };
 }
 
 type DishChecks = { ingredients: ShopIngredient[]; bought: Set<string>; have: Set<string> };
@@ -123,4 +136,18 @@ export function toggleIngredient(d: DishChecks, ingredientId: string, mode: Chec
   const wasDone = bought.delete(ingredientId) || have.delete(ingredientId);
   if (!wasDone) (mode === 'have' ? have : bought).add(ingredientId);
   return { checkedIngredientIds: inOrder(d, bought), haveIngredientIds: inOrder(d, have) };
+}
+
+/**
+ * Tapping the circle of a dish with extras: if anything in the meal isn't done, mark the rest of the dinner and
+ * every extra with the current mode; otherwise clear them all. Returns what to write to each pick.
+ */
+export function toggleMeal<I extends WeekItem, P extends ShopPick>(
+  d: ShopDish<I, P>,
+  mode: CheckMode = 'buy',
+): { pickId: string; changes: ShopChecks & { dishChecked: boolean } }[] {
+  const checkAll = d.meal.state !== 'all';
+  return [d, ...d.extras]
+    .filter((x) => (checkAll ? x.state !== 'all' : x.state !== 'none'))
+    .map((x) => ({ pickId: x.pick.id, changes: toggleDish(x, mode) }));
 }

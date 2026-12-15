@@ -6,7 +6,7 @@ import { setPickChecks } from '../../data/shopping';
 import type { Category, Item, WeeklyPick } from '../../data/types';
 import { categoryClass } from '../../domain/categoryColors';
 import { useCategoryColor } from '../../ui/useCategoryColor';
-import { buildShoppingList, toggleDish, toggleIngredient, type CheckMode, type DishState, type ShopDish } from '../../domain/shopping';
+import { buildShoppingList, toggleDish, toggleIngredient, toggleMeal, type CheckMode, type DishState, type ShopDish } from '../../domain/shopping';
 import { spiceLine } from '../../domain/spices';
 import { nightDate } from '../../domain/week';
 import { Icon, Wordmark } from '../../ui';
@@ -43,24 +43,26 @@ export function ShoppingScreen() {
 
   function isCollapsed(d: Dish) {
     const fold = folds[d.pick.id];
-    if (fold && fold.state === d.state) return fold.collapsed;
-    return d.state === 'all';
+    if (fold && fold.state === d.meal.state) return fold.collapsed;
+    return d.meal.state === 'all';
   }
 
   function progress(d: Dish) {
     const parts: string[] = [];
-    if (!d.ingredients.length) parts.push(d.state === 'all' ? 'Got it' : 'No ingredients · check when bought');
-    else parts.push(d.state === 'all' ? 'Got everything' : `${d.done} of ${d.total}`);
-    if (d.have.size) parts.push(`${d.have.size} already have`);
+    const extras = d.extras.length;
+    if (!d.ingredients.length && !extras) parts.push(d.state === 'all' ? 'Got it' : 'No ingredients · check when bought');
+    else parts.push(d.meal.state === 'all' ? 'Got everything' : `${d.meal.done} of ${d.meal.total}`);
+    const have = [d, ...d.extras].reduce((n, x) => n + x.have.size, 0);
+    if (have) parts.push(`${have} already have`);
     if (d.pick.night !== undefined && settings.weeklyDinnerPlanner)
       parts.push(isToday(week, d.pick.night) ? 'Tonight' : nightLabels(week, d.pick.night).long);
-    if (d.withDish) parts.push(`with ${d.withDish.name}`);
+    if (extras) parts.push(`with ${extras} ${extras === 1 ? 'extra' : 'extras'}`);
     if (d.item.isOneOff) parts.push('One-off');
     return parts.join(' · ');
   }
 
   const groups = list.groups
-    .map((g) => ({ ...g, shown: hideChecked ? g.dishes.filter((d) => d.state !== 'all') : g.dishes }))
+    .map((g) => ({ ...g, shown: hideChecked ? g.dishes.filter((d) => d.meal.state !== 'all') : g.dishes }))
     .filter((g) => g.shown.length > 0);
 
   return (
@@ -118,13 +120,14 @@ export function ShoppingScreen() {
           <ShopGroupCard
             key={g.category.id}
             category={g.category}
+            categories={data.categories}
             count={g.dishes.length}
             dishes={g.shown}
             hideChecked={hideChecked}
             mode={mode}
             isCollapsed={isCollapsed}
             progress={progress}
-            onFold={(d, collapsed) => setFolds((f) => ({ ...f, [d.pick.id]: { collapsed, state: d.state } }))}
+            onFold={(d, collapsed) => setFolds((f) => ({ ...f, [d.pick.id]: { collapsed, state: d.meal.state } }))}
           />
         ))}
       </div>
@@ -134,6 +137,7 @@ export function ShoppingScreen() {
 
 function ShopGroupCard({
   category,
+  categories,
   count,
   dishes,
   hideChecked,
@@ -143,6 +147,7 @@ function ShopGroupCard({
   onFold,
 }: {
   category: Category;
+  categories: Category[];
   count: number;
   dishes: Dish[];
   hideChecked: boolean;
@@ -164,6 +169,7 @@ function ShopGroupCard({
         <DishBlock
           key={d.pick.id}
           dish={d}
+          categories={categories}
           collapsed={isCollapsed(d)}
           hideChecked={hideChecked}
           mode={mode}
@@ -177,6 +183,7 @@ function ShopGroupCard({
 
 function DishBlock({
   dish,
+  categories,
   collapsed,
   hideChecked,
   mode,
@@ -184,21 +191,48 @@ function DishBlock({
   onFold,
 }: {
   dish: Dish;
+  categories: Category[];
   collapsed: boolean;
   hideChecked: boolean;
   mode: CheckMode;
   progress: string;
   onFold: (collapsed: boolean) => void;
 }) {
-  const { item, pick, ingredients, state } = dish;
+  const colorOf = useCategoryColor();
+  const { item, pick, ingredients, extras } = dish;
+  const state = dish.meal.state;
   const hasIngredients = ingredients.length > 0;
-  const rows = hideChecked ? ingredients.filter((i) => !dish.checked.has(i.id)) : ingredients;
+  const visible = (d: Dish) => (hideChecked ? d.ingredients.filter((i) => !d.checked.has(i.id)) : d.ingredients);
+  const rows = visible(dish);
+  // Extras still shown: with Hide checked, fully checked ones go.
+  const shownExtras = hideChecked ? extras.filter((x) => x.state !== 'all') : extras;
+  const hasList = hasIngredients || extras.length > 0;
   const listId = `dish-${pick.id}`;
-  const label = hasIngredients
-    ? state === 'all'
-      ? `Uncheck all ingredients for ${item.name}`
-      : `Check all ingredients for ${item.name}`
-    : `${item.name}, ${state === 'all' ? 'checked' : 'not checked'}`;
+  const label =
+    hasIngredients || extras.length
+      ? state === 'all'
+        ? `Uncheck everything for ${item.name}`
+        : `Check everything for ${item.name}`
+      : `${item.name}, ${state === 'all' ? 'checked' : 'not checked'}`;
+
+  function toggleAll() {
+    tap();
+    if (extras.length) for (const w of toggleMeal(dish, mode)) void setPickChecks(w.pickId, w.changes);
+    else void setPickChecks(pick.id, toggleDish(dish, mode));
+  }
+
+  const ingredientRow = (d: Dish, ing: { id: string; text: string }) => (
+    <IngredientRow
+      key={`${d.pick.id}-${ing.id}`}
+      text={ing.text}
+      bought={d.bought.has(ing.id)}
+      have={d.have.has(ing.id)}
+      onToggle={() => {
+        tap();
+        void setPickChecks(d.pick.id, toggleIngredient(d, ing.id, mode));
+      }}
+    />
+  );
 
   return (
     <div className="dish">
@@ -207,11 +241,8 @@ function DishBlock({
           type="button"
           className="dish__check"
           aria-label={label}
-          aria-pressed={hasIngredients ? (state === 'partial' ? 'mixed' : state === 'all') : state === 'all'}
-          onClick={() => {
-            tap();
-            void setPickChecks(pick.id, toggleDish(dish, mode));
-          }}
+          aria-pressed={hasList ? (state === 'partial' ? 'mixed' : state === 'all') : state === 'all'}
+          onClick={toggleAll}
         >
           <span className={`dish__circle dish__circle--${state}`}>
             {state === 'partial' && <Icon name="minus" size={14} />}
@@ -220,13 +251,13 @@ function DishBlock({
         </button>
         <div
           className="dish__text"
-          aria-label={hasIngredients ? `${item.name}, ${dish.done} of ${dish.total} ingredients checked` : undefined}
+          aria-label={hasList ? `${item.name}, ${dish.meal.done} of ${dish.meal.total} checked` : undefined}
         >
           <span className="dish__name">{item.name}</span>
           <span className="dish__progress t-footer">{progress}</span>
           {!!item.spices?.length && <span className="dish__progress t-footer">Spices: {spiceLine(item.spices)}</span>}
         </div>
-        {hasIngredients && rows.length > 0 && (
+        {hasList && (rows.length > 0 || shownExtras.length > 0) && (
           <button
             type="button"
             className="dish__fold"
@@ -239,34 +270,72 @@ function DishBlock({
           </button>
         )}
       </div>
-      {hasIngredients && (
+      {hasList && (
         <div className={`dish__ingredients${collapsed ? ' dish__ingredients--collapsed' : ''}`} id={listId}>
           <ul className="ingredient-list">
-            {rows.map((ing) => {
-              const bought = dish.bought.has(ing.id);
-              const have = dish.have.has(ing.id);
-              return (
-                <li key={ing.id}>
-                  <button
-                    type="button"
-                    role="checkbox"
-                    aria-checked={bought || have}
-                    aria-label={have ? `${ing.text}, already have it` : undefined}
-                    className={`ingredient${bought ? ' ingredient--checked' : ''}${have ? ' ingredient--have' : ''}`}
-                    onClick={() => {
+            {rows.map((ing) => ingredientRow(dish, ing))}
+            {/* Extras (owner request 2026-12-14): a small heading and its ingredients, or one line if it has none. */}
+            {shownExtras.map((x) => {
+              const category = categories.find((c) => c.id === x.item.categoryId);
+              const dot = category ? categoryClass(colorOf(category)) : '';
+              if (!x.ingredients.length) {
+                return (
+                  <IngredientRow
+                    key={x.pick.id}
+                    text={x.item.name}
+                    bought={x.pick.dishChecked}
+                    have={false}
+                    dotClass={dot}
+                    onToggle={() => {
                       tap();
-                      void setPickChecks(pick.id, toggleIngredient(dish, ing.id, mode));
+                      void setPickChecks(x.pick.id, { dishChecked: !x.pick.dishChecked });
                     }}
-                  >
-                    <span className="ingredient__box">{(bought || have) && <Icon name="check" size={13} />}</span>
-                    <span className="ingredient__text t-body">{ing.text}</span>
-                  </button>
-                </li>
-              );
+                  />
+                );
+              }
+              return [
+                <li key={x.pick.id} className="extra-head" aria-hidden>
+                  <span className={`extra-head__dot ${dot}`} />
+                  <span className="t-caption-strong">{x.item.name}</span>
+                </li>,
+                ...visible(x).map((ing) => ingredientRow(x, ing)),
+              ];
             })}
           </ul>
         </div>
       )}
     </div>
+  );
+}
+
+/** One checkbox line: an ingredient, or an extra with no ingredients (with its category dot). */
+function IngredientRow({
+  text,
+  bought,
+  have,
+  dotClass,
+  onToggle,
+}: {
+  text: string;
+  bought: boolean;
+  have: boolean;
+  dotClass?: string;
+  onToggle: () => void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={bought || have}
+        aria-label={have ? `${text}, already have it` : undefined}
+        className={`ingredient${bought ? ' ingredient--checked' : ''}${have ? ' ingredient--have' : ''}`}
+        onClick={onToggle}
+      >
+        <span className="ingredient__box">{(bought || have) && <Icon name="check" size={13} />}</span>
+        <span className="ingredient__text t-body">{text}</span>
+        {dotClass !== undefined && <span className={`extra-head__dot ${dotClass}`} aria-hidden />}
+      </button>
+    </li>
   );
 }

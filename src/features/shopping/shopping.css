@@ -205,3 +205,19 @@
 .shopping__mode-dot--have {
   background: var(--have-fill);
 }
+
+/* A dinner's extras inside its dish (owner request 2026-12-14): a small heading lined up with the ingredients. */
+.extra-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 2px 50px;
+  color: var(--text-secondary);
+}
+.extra-head__dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cat-swatch);
+}
