@@ -235,18 +235,25 @@ The pinned Dinner card shows with the planner on or off (off: "2 of 7 dinners pl
 
 **Category screen** (tap a card): back "‹ Meal Plan", color stripe + category title, subtitle "12 to choose from · 3 this week".
 - "ON THIS WEEK" box: chips of this category's picks; tap a chip (with ✕) to remove it from This Week; **Clear** link removes all of this category's picks.
-- "ADD TO THIS WEEK" list: rows with **+** (add), tap row → Notes view, pencil → Edit Item.
+- "ADD TO THIS WEEK" list: rows with **+** (add), tap row → Item card, pencil → Edit Item.
 - Dinner with the planner off: tapping **+** puts it in the first open spot of the 7 (undo banner); if all 7 are taken, the picker below opens as "Replace which dinner?" with chips 1–7.
 - Dinner with the planner on: tapping **+** opens a compact night picker (7 night chips; taken nights show their dinner and are replaced on selection, with undo). This picker is **not yet drawn in Figma** — reuse the night-chip styling from the Figma "Which night?" history (chips 81×56, selected = accent fill).
 
-### 5.9 Items — New Item / Edit Item / Notes view / Paste ingredients
-**New Item** (from Meal Plan +) and **Edit Item** (from pencil or Notes view → Edit): sheets with
-- Name (required) · Category pills + "+ New category" (inline: name + color, created and selected in one step) · Recipe link (optional, link icon) · **Ingredients (optional)** · Notes (optional, rich text) · Edit only: **Delete Item** (red; undo banner).
-- **Ingredients field:** list of rows (text + ✕ remove), "+ Add ingredient" row (adds an editable row, return key adds the next), then two buttons: **Paste a list** and **Get from recipe**, helper text "Paste a list and each line becomes an ingredient, or copy the ingredient list from your recipe link. Add as many or as few as you like." Rows are reorderable by drag.
-- **Spices (optional):** below Ingredients in New Item, Edit Item and Add a one-off. Picked spices show as one line with commas; **Add spices** / **Change spices** opens a sheet of chips (tap to pick or unpick) with an "Add another spice" box. New spices join the household's list and are picked for the dish. **Edit** and **Done** stay at the bottom; Edit lists every spice to rename or delete (delete asks first), and both apply to the list and to every dish using the spice. Notes view, Quick-look and the Shopping List dish row show the line; spices are not checked off and don't count in progress.
-- **Notes rich text:** formatting bar with Bold, Italic, Bulleted list, Link. Store as the `RichText` JSON (never raw HTML); render without `dangerouslySetInnerHTML`.
+### 5.9 Items — New Item / Edit Item / Item card / Paste ingredients
+**New Item** (from Meal Plan +) and **Edit Item** (from pencil or Item card → Edit): one full-height sheet (Figma "New Item · calmer layouts").
+- **Nav:** Cancel · New Item / Edit Item · **Save**. Save is disabled until Name has text and is the only thing that writes the item; Cancel (or swiping the sheet down) drops every change, detail screens included.
+- **Name:** borderless Fraunces 28 field with an underline, placeholder "Name this item", focused on New Item.
+- **Category:** a dropdown row (color dot, name, chevron). Its menu opens 6 pt under the field: 44 pt options with a check on the selected one, a divider, then **+ New category**, which opens the New Category sheet and selects what it makes. Default: the category the user came from, else Dinner. VoiceOver: "Category, Dinner, pop-up button".
+- **Add details** (optional): four cards, **Recipe link · Ingredients · Notes · Tags** (Prep will go between Ingredients and Notes). Empty cards show "+ Add"; filled cards show a summary and a chevron: the recipe's domain; "4 ingredients · 4 spices"; "Added"; tag names with commas. Each card is one button for VoiceOver ("Ingredients, 4 ingredients · 4 spices, button"; "Notes, empty, button").
+- Edit only, below the cards: **Move to Staples** (Recipe Box dishes) and the remove button (Remove from Meal Plan / Remove from This Week / Delete forever; undo banner).
+- **Detail screens** slide in inside the same sheet: ‹ New Item (or ‹ Edit Item) · title · **Done**. Back and Done both return to the main screen keeping the changes in the draft; nothing is saved until Save.
+  - **Recipe link:** one field with a link icon and a clear ✕, focused on open; helper "Paste a link to the recipe. On the Ingredients screen you can pull the ingredient list straight from it."
+  - **Ingredients:** a list card of rows (editable text + ✕), "+ Add ingredient" (return adds the next row); **Paste a list** and **Get from recipe** (disabled with no recipe link); helper text. Below, **Spices**: a list card of the dish's spices with ✕ and "+ Add spice", which opens the Spices sheet (chips, "Add another spice", Edit to rename or delete; changes apply to the household list and every dish using the spice). Spices stay separate from ingredients: not checked off, not counted in progress. Blank ingredient rows are dropped.
+  - **Notes:** the rich text editor (Bold, Italic, Bulleted list, Link), about 380 pt tall, focused on open; helper "Anything to remember when you make it." Stored as `RichText` JSON (never raw HTML); rendered without `dangerouslySetInnerHTML`.
+  - **Tags:** "New tag" field with **+ Add** (adds it to the household's tags and turns it on for this dish); "Your tags" chips (44 pt; on = soft accent fill, accent border and a check); helper "Tap to add or remove. Tags help you sort your lists, like Fall or Kids."
+- Add a one-off (This Week) keeps its own form with the ingredients field and Spices line.
 
-**Notes view** (tap item name in Meal Plan): Edit · Notes · Done; item name (30 pt), category pill, "On This Week" if picked, **Open Recipe** button, "INGREDIENTS · 4" bulleted list with hint "Check these off on your Shopping List.", then notes.
+**Item card** (tap item name in Meal Plan): Edit · Done. Name (30 pt); a row with the category pill, "On This Week" if picked, and tag pills; **Open Recipe** button; an **Ingredients** card (count, bullets, then a Spices label with pills, then "Check these off on your Shopping List."); a **Notes** card. Empty cards are left out; when there's nothing at all it says "No recipe link, ingredients or notes yet. Tap Edit to add them."
 
 **Paste ingredients sheet:** Cancel · "Paste ingredients" · **Add ‹n›**. Text area prefilled from the clipboard if it contains text; live preview "WILL ADD · 5 ingredients" listing cleaned lines; footer "Bullets, numbers, headings like "Ingredients" and blank lines are removed. Each remaining line becomes one ingredient, word for word."; primary button **Add ‹n› ingredients** appends to the item.
 
@@ -441,7 +448,8 @@ Letter spacing in % of the font size. Sentence case everywhere; nothing is upper
 | Style | Font | Size / line height | Tracking | Use |
 |---|---|---|---|---|
 | Title/Screen | Fraunces SemiBold | 34 / 40 | −1.5% | Screen titles |
-| Title/Sheet item | Fraunces SemiBold | 30 / 36 | −1.5% | Notes view item name |
+| Title/Sheet item | Fraunces SemiBold | 30 / 36 | −1.5% | Item card name |
+| Heading/Detail | Fraunces SemiBold | 18 / 22 | 0 | Detail cards on New Item, card headings on the Item card |
 | Dinner card title | Fraunces SemiBold | 28 / 32 | −1% | "Dinner" on This Week and Meal Plan |
 | Title/Pop-up | Fraunces SemiBold | 22 / 28 | −1% | Quick-look, sheet titles |
 | Heading/Category card | Fraunces SemiBold | 20 / 26 | −0.5% | Meal Plan tiles |

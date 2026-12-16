@@ -12,6 +12,15 @@ interface SheetProps {
   trailing?: ReactNode;
   /** Buttons that stay at the bottom while the content scrolls. */
   footer?: ReactNode;
+  /** Keeps the title for screen readers but hides it (the item card shows the name large instead). */
+  titleHidden?: boolean;
+  /** Full height, so screens inside it don't make it jump (New Item / Edit Item). */
+  tall?: boolean;
+  /**
+   * A screen inside the sheet (e.g. New Item › Ingredients). Changing it swaps the content with a slide:
+   * 'push' comes in from the right, 'pop' from the left.
+   */
+  screen?: { key: string; motion?: 'push' | 'pop' };
   children: ReactNode;
 }
 
@@ -19,7 +28,7 @@ interface SheetProps {
  * Bottom sheet (SPEC 5: grabber; dismiss by Cancel, swipe down, or tapping the dimmed area).
  * Rendered while open; unmount to close.
  */
-export function Sheet({ onClose, title, leading, trailing, footer, children }: SheetProps) {
+export function Sheet({ onClose, title, leading, trailing, footer, titleHidden, tall, screen, children }: SheetProps) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const drag = useRef<{ startY: number; dy: number } | null>(null);
@@ -46,6 +55,19 @@ export function Sheet({ onClose, title, leading, trailing, footer, children }: S
     };
   }, []);
 
+  // A new screen: if nothing on it took focus (autoFocus), focus the sheet so VoiceOver reads the new title.
+  const screenKey = screen?.key;
+  const firstScreen = useRef(true);
+  useEffect(() => {
+    if (firstScreen.current) {
+      firstScreen.current = false;
+      return;
+    }
+    if (!panel.current?.contains(document.activeElement) || document.activeElement === document.body) {
+      panel.current?.focus({ preventScroll: true });
+    }
+  }, [screenKey]);
+
   // Swipe down on the grabber / nav bar to close.
   function onPointerDown(e: React.PointerEvent) {
     if ((e.target as HTMLElement).closest('button, a, input')) return;
@@ -70,7 +92,7 @@ export function Sheet({ onClose, title, leading, trailing, footer, children }: S
   return createPortal(
     <div className="sheet-layer" role="presentation">
       <div className="sheet-scrim" onClick={onClose} aria-hidden />
-      <div ref={panel} className="sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+      <div ref={panel} className={`sheet${tall ? ' sheet--tall' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <div
           className="sheet__top"
           onPointerDown={onPointerDown}
@@ -89,13 +111,18 @@ export function Sheet({ onClose, title, leading, trailing, footer, children }: S
                 leading
               )}
             </div>
-            <h2 id={titleId} className="sheet__title t-nav-title">
+            <h2 id={titleId} className={`sheet__title t-nav-title${titleHidden ? ' sheet__title--hidden' : ''}`}>
               {title}
             </h2>
             <div className="sheet__nav-side sheet__nav-side--end">{trailing}</div>
           </div>
         </div>
-        <div className={`sheet__body${footer ? ' sheet__body--with-footer' : ''}`}>{children}</div>
+        <div
+          key={screenKey}
+          className={`sheet__body${footer ? ' sheet__body--with-footer' : ''}${screen?.motion ? ` sheet__body--${screen.motion}` : ''}`}
+        >
+          {children}
+        </div>
         {footer && <div className="sheet__footer">{footer}</div>}
       </div>
     </div>,

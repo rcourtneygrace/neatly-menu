@@ -17,7 +17,7 @@ function Span({ span }: { span: RichSpan }) {
   return node;
 }
 
-/** Read-only notes (Notes view, Quick-look, Show notes). */
+/** Read-only notes (Item card, Quick-look, Show notes). */
 export function RichTextView({ value }: { value: RichText }) {
   return (
     <div className="rich-text t-body">

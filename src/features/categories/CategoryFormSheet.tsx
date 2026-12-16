@@ -17,10 +17,13 @@ export function CategoryFormSheet({
   category,
   onClose,
   onDeleted,
+  onCreated,
 }: {
   category?: Category;
   onClose: () => void;
   onDeleted?: () => void;
+  /** New category only: called with it once saved (New Item selects it). */
+  onCreated?: (category: Category) => void;
 }) {
   const catalog = useCatalog();
   const undo = useUndo();
@@ -42,7 +45,7 @@ export function CategoryFormSheet({
   async function save() {
     if (!nameOk) return;
     if (category) await updateCategory(category.id, { name, colorKey: color });
-    else await createCategory(name, color);
+    else onCreated?.(await createCategory(name, color));
     onClose();
   }
 

@@ -19,9 +19,13 @@
   flex-direction: column;
   background: var(--bg-page);
   border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  overflow: hidden;
   outline: none;
   animation: sheet-up 280ms var(--ease);
   transition: transform 180ms var(--ease);
+}
+.sheet--tall {
+  height: calc(100dvh - max(env(safe-area-inset-top), 20px) - 34px);
 }
 .sheet__top {
   touch-action: none;
@@ -55,6 +59,13 @@
   padding: 0 12px;
   color: var(--accent-text);
 }
+.sheet__nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 6px;
+  white-space: nowrap;
+}
 .sheet__nav-button:disabled {
   color: var(--text-secondary);
   opacity: 0.6;
@@ -74,6 +85,28 @@
   padding: 10px var(--gutter) max(env(safe-area-inset-bottom), 16px);
   border-top: 1px solid var(--border-divider);
 }
+.sheet__title--hidden {
+  opacity: 0;
+}
+/* Screens inside one sheet (New Item › Ingredients) */
+.sheet__body--push {
+  animation: sheet-push 260ms var(--ease);
+}
+.sheet__body--pop {
+  animation: sheet-pop 260ms var(--ease);
+}
+@keyframes sheet-push {
+  from {
+    transform: translateX(36%);
+    opacity: 0;
+  }
+}
+@keyframes sheet-pop {
+  from {
+    transform: translateX(-24%);
+    opacity: 0;
+  }
+}
 @keyframes sheet-up {
   from {
     transform: translateY(100%);
@@ -85,7 +118,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sheet {
+  .sheet,
+  .sheet__body--push,
+  .sheet__body--pop {
     animation-name: sheet-fade;
   }
 }

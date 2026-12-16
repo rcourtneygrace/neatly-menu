@@ -1,20 +1,19 @@
-import { useState } from 'react';
-import { createCategory } from '../../data/categories';
+import { useEffect, useRef, useState } from 'react';
 import { useCatalog, useItem } from '../../data/hooks';
 import { deleteFromHistory, moveToHistory, saveFromHistory } from '../../data/history';
 import { createItem, updateItem } from '../../data/items';
 import type { Ingredient, Item, RichText } from '../../data/types';
-import { suggestColor, type CategoryColorKey } from '../../domain/categoryColors';
+import { detailLabel, detailSummary, type DetailKey } from '../../domain/itemDetails';
 import { mealHistory } from '../../domain/mealHistory';
 import { isRichTextEmpty, normalizeRichText } from '../../domain/richText';
-import { CategoryPill, ColorPicker, DangerButton, Field, TextInput } from '../../ui/controls';
+import { DangerButton } from '../../ui/controls';
 import { Icon } from '../../ui/Icon';
 import { newIngredientRow, type IngredientRow } from '../../ui/ingredientRows';
-import { IngredientsField } from '../../ui/IngredientsField';
-import { RichTextEditor } from '../../ui/RichText';
-import { SpicesField, TagsField } from '../../ui/SpicesField';
 import { Sheet, SheetAction } from '../../ui/Sheet';
 import { useUndo } from '../../ui/undoContext';
+import { CategoryFormSheet } from '../categories/CategoryFormSheet';
+import { CategoryDropdown } from './CategoryDropdown';
+import { IngredientsScreen, NotesScreen, RecipeLinkScreen, TagsScreen } from './ItemDetailScreens';
 import './item-form.css';
 
 /**
@@ -36,7 +35,7 @@ export function ItemFormSheet({
   const existing = useItem(itemId);
   if (itemId && !existing) {
     return (
-      <Sheet title="Edit Item" onClose={onClose}>
+      <Sheet title="Edit Item" onClose={onClose} tall>
         {null}
       </Sheet>
     );
@@ -52,6 +51,14 @@ export function ItemFormSheet({
   );
 }
 
+const DETAILS: { key: DetailKey; title: string }[] = [
+  { key: 'recipe', title: 'Recipe link' },
+  { key: 'ingredients', title: 'Ingredients' },
+  // Prep goes here when it's built (SPEC 5.9).
+  { key: 'notes', title: 'Notes' },
+  { key: 'tags', title: 'Tags' },
+];
+
 function ItemForm({
   existing,
   defaultCategoryId,
@@ -66,27 +73,54 @@ function ItemForm({
   const catalog = useCatalog();
   const undo = useUndo();
   const itemId = existing?.item.id;
+  // The draft: every field, detail screens included. Only Save writes it; Cancel drops it.
   const [name, setName] = useState(existing?.item.name ?? '');
-  const [categoryId, setCategoryId] = useState(existing?.item.categoryId ?? defaultCategoryId);
+  const [pickedCategoryId, setCategoryId] = useState(existing?.item.categoryId ?? defaultCategoryId);
   const [recipeUrl, setRecipeUrl] = useState(existing?.item.recipeUrl ?? '');
   const [rows, setRows] = useState<IngredientRow[]>(() => existing?.ingredients.map((i) => newIngredientRow(i.text, i.id)) ?? []);
   const [spices, setSpices] = useState<string[]>(existing?.item.spices ?? []);
   const [tags, setTags] = useState<string[]>(existing?.item.tags ?? []);
   const [notes, setNotes] = useState<RichText | undefined>(existing?.item.notes);
+  // The detail screen pushed inside the sheet, and the card to focus again on the way back.
+  const [screen, setScreen] = useState<{ key: DetailKey | null; motion?: 'push' | 'pop' }>({ key: null });
+  const [newCategory, setNewCategory] = useState(false);
+  const returnTo = useRef<DetailKey | null>(null);
+  const form = useRef<HTMLDivElement>(null);
 
+  // New items go where the user came from, else Dinner.
+  const categoryId = pickedCategoryId ?? catalog?.categories.find((c) => c.isDinner)?.id ?? catalog?.categories[0]?.id;
   const canSave = name.trim().length > 0 && !!categoryId;
+  const mainTitle = itemId ? 'Edit Item' : toRecipeBox ? 'New in Recipe Box' : 'New Item';
+
+  useEffect(() => {
+    if (screen.key || !returnTo.current) return;
+    form.current?.querySelector<HTMLElement>(`[data-detail="${returnTo.current}"]`)?.focus({ preventScroll: true });
+    returnTo.current = null;
+  }, [screen.key]);
+
+  function openDetail(key: DetailKey) {
+    returnTo.current = key;
+    setScreen({ key, motion: 'push' });
+  }
+
+  function back() {
+    setRows((r) => r.filter((row) => row.text.trim()));
+    setScreen({ key: null, motion: 'pop' });
+  }
 
   /** Writes the form; returns false when it can't be saved yet. */
   async function persist(): Promise<boolean> {
     if (!canSave || !categoryId) return false;
     const cleanNotes = notes && !isRichTextEmpty(notes) ? normalizeRichText(notes) : undefined;
+    const kept = rows.filter((r) => r.text.trim());
+    const url = recipeUrl.trim();
     if (itemId) {
       await updateItem(itemId, {
         name,
         categoryId,
-        recipeUrl,
+        recipeUrl: url,
         notes: cleanNotes,
-        ingredients: rows.map((r) => ({ id: r.id, text: r.text })),
+        ingredients: kept.map((r) => ({ id: r.id, text: r.text })),
         spices,
         tags,
       });
@@ -94,9 +128,9 @@ function ItemForm({
       await createItem({
         name,
         categoryId,
-        recipeUrl,
+        recipeUrl: url,
         notes: cleanNotes,
-        ingredients: rows.map((r) => r.text),
+        ingredients: kept.map((r) => r.text),
         spices,
         tags,
         isOneOff: !!toRecipeBox,
@@ -137,125 +171,125 @@ function ItemForm({
     onClose();
   }
 
-  const ingredientCount = rows.filter((r) => r.text.trim()).length;
+  const draft = { recipeUrl, ingredients: rows.map((r) => r.text), spices, notes, tags };
+  const detail = DETAILS.find((d) => d.key === screen.key);
 
   return (
-    <Sheet
-      title={itemId ? 'Edit Item' : toRecipeBox ? 'New in Recipe Box' : 'New Item'}
-      onClose={onClose}
-      trailing={
-        <SheetAction onClick={save} disabled={!canSave}>
-          Save
-        </SheetAction>
-      }
-    >
-      {catalog && (
-        <div className="item-form">
-          <Field label="Name" htmlFor="item-name">
-            <TextInput id="item-name" value={name} onChange={setName} placeholder="Chicken Tacos" autoFocus={!itemId} />
-          </Field>
-
-          <Field label="Category">
-            <CategoryPicker categoryId={categoryId} onChange={setCategoryId} />
-          </Field>
-
-          <Field label="Recipe link" note="(optional)" htmlFor="item-recipe">
-            <TextInput
-              id="item-recipe"
-              type="url"
-              inputMode="url"
-              icon="link"
-              value={recipeUrl}
-              onChange={setRecipeUrl}
-              placeholder="Paste a link to the recipe"
-            />
-          </Field>
-
-          <Field label="Ingredients" note={`(optional)${ingredientCount ? ` · ${ingredientCount}` : ''}`}>
-            <IngredientsField rows={rows} onChange={setRows} recipeUrl={recipeUrl} recipeInputId="item-recipe" />
-          </Field>
-
-          <Field label="Spices" note={`(optional)${spices.length ? ` · ${spices.length}` : ''}`}>
-            <SpicesField value={spices} onChange={setSpices} />
-          </Field>
-
-          <Field label="Notes" note="(optional)">
-            <RichTextEditor initial={notes} onChange={setNotes} label="Notes" />
-          </Field>
-
-          <Field label="Tags" note={tags.length ? `· ${tags.length}` : '(optional) · e.g. Fall or Kids, to sort your lists'}>
-            <TagsField value={tags} onChange={setTags} />
-          </Field>
-
-          {inHistory && (
-            <div className="item-form__remove">
-              <button type="button" className="soft-button t-nav-title item-form__move" onClick={moveToStaples} disabled={!canSave}>
-                <Icon name="bookmark-plus" size={20} />
-                Move to Staples
-              </button>
-              <p className="t-footer item-form__remove-note">Puts it on your Meal Plan so it’s always there to pick.</p>
-            </div>
-          )}
-
-          {itemId && (
-            <div className="item-form__remove">
-              <DangerButton onClick={remove}>{removeLabel}</DangerButton>
-              <p className="t-footer item-form__remove-note">
-                {inHistory ? 'Removes it from your Recipe Box too.' : 'It stays in your Recipe Box, so you can add it again later.'}
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-    </Sheet>
-  );
-}
-
-/** Category pills plus "+ New category" (name + color, created and selected in one step). */
-function CategoryPicker({ categoryId, onChange }: { categoryId?: string; onChange: (id: string) => void }) {
-  const catalog = useCatalog();
-  const [adding, setAdding] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [newColor, setNewColor] = useState<CategoryColorKey>();
-  if (!catalog) return null;
-  const color = newColor ?? suggestColor(catalog.categories);
-
-  async function add() {
-    if (!newName.trim()) return;
-    const created = await createCategory(newName, color);
-    onChange(created.id);
-    setAdding(false);
-    setNewName('');
-    setNewColor(undefined);
-  }
-
-  return (
-    <div className="item-form__cats">
-      <div className="cat-pills">
-        {catalog.categories.map((c) => (
-          <CategoryPill key={c.id} category={c} selected={c.id === categoryId} onSelect={() => onChange(c.id)} />
-        ))}
-        {!adding && (
-          <button type="button" className="cat-pill cat-pill--new" onClick={() => setAdding(true)}>
-            <Icon name="plus" size={14} />
-            New category
-          </button>
+    <>
+      <Sheet
+        title={detail?.title ?? mainTitle}
+        onClose={onClose}
+        tall
+        screen={{ key: screen.key ?? 'main', motion: screen.motion }}
+        leading={
+          detail ? (
+            <button type="button" className="sheet__nav-button sheet__nav-back t-nav-action" onClick={back}>
+              <Icon name="chevron-left" size={18} />
+              {itemId ? 'Edit Item' : 'New Item'}
+            </button>
+          ) : undefined
+        }
+        trailing={
+          detail ? (
+            <SheetAction onClick={back}>Done</SheetAction>
+          ) : (
+            <SheetAction onClick={save} disabled={!canSave}>
+              Save
+            </SheetAction>
+          )
+        }
+      >
+        {catalog && screen.key === 'recipe' && <RecipeLinkScreen value={recipeUrl} onChange={setRecipeUrl} onDone={back} />}
+        {catalog && screen.key === 'ingredients' && (
+          <IngredientsScreen rows={rows} onRows={setRows} spices={spices} onSpices={setSpices} recipeUrl={recipeUrl} />
         )}
-      </div>
-      {adding && (
-        <div className="item-form__new-cat">
-          <TextInput value={newName} onChange={setNewName} placeholder="Category name" autoFocus onEnter={add} />
-          <ColorPicker value={color} onChange={setNewColor} />
-          <div className="item-form__new-cat-actions">
-            <button type="button" className="text-button t-caption-strong" onClick={() => setAdding(false)}>
-              Cancel
-            </button>
-            <button type="button" className="pill pill--filled" onClick={add} disabled={!newName.trim()}>
-              <span className="t-caption-strong pill__bold">Add category</span>
-            </button>
+        {catalog && screen.key === 'notes' && <NotesScreen value={notes} onChange={setNotes} />}
+        {catalog && screen.key === 'tags' && <TagsScreen value={tags} onChange={setTags} />}
+        {catalog && !screen.key && (
+          <div className="item-form" ref={form}>
+            <div className="item-form__name">
+              <label className="field__label t-label-section" htmlFor="item-name">
+                Name
+              </label>
+              <input
+                id="item-name"
+                className="item-form__name-input t-title-dinner"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Name this item"
+                autoFocus={!itemId && !screen.motion}
+                autoComplete="off"
+                enterKeyHint="done"
+                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              />
+            </div>
+
+            <CategoryDropdown
+              categories={catalog.categories}
+              value={categoryId}
+              onChange={setCategoryId}
+              onNewCategory={() => setNewCategory(true)}
+            />
+
+            <section className="item-form__details" aria-labelledby="item-details-label">
+              <div className="item-form__details-label">
+                <h3 id="item-details-label" className="field__label t-label-section">
+                  Add details
+                </h3>
+                <span className="t-footer item-form__optional">optional</span>
+              </div>
+              <div className="detail-cards">
+                {DETAILS.map(({ key, title }) => {
+                  const summary = detailSummary(key, draft);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className="detail-card"
+                      data-detail={key}
+                      aria-label={detailLabel(title, summary)}
+                      onClick={() => openDetail(key)}
+                    >
+                      <span className="detail-card__title t-heading-detail">{title}</span>
+                      {summary ? (
+                        <>
+                          <span className="detail-card__summary t-caption">{summary}</span>
+                          <Icon name="chevron-right" size={16} className="detail-card__chevron" />
+                        </>
+                      ) : (
+                        <span className="detail-card__add t-caption-strong">
+                          <Icon name="plus" size={14} />
+                          Add
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {inHistory && (
+              <div className="item-form__remove">
+                <button type="button" className="soft-button t-nav-title item-form__move" onClick={moveToStaples} disabled={!canSave}>
+                  <Icon name="bookmark-plus" size={20} />
+                  Move to Staples
+                </button>
+                <p className="t-footer item-form__remove-note">Puts it on your Meal Plan so it’s always there to pick.</p>
+              </div>
+            )}
+
+            {itemId && (
+              <div className="item-form__remove">
+                <DangerButton onClick={remove}>{removeLabel}</DangerButton>
+                <p className="t-footer item-form__remove-note">
+                  {inHistory ? 'Removes it from your Recipe Box too.' : 'It stays in your Recipe Box, so you can add it again later.'}
+                </p>
+              </div>
+            )}
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </Sheet>
+      {newCategory && <CategoryFormSheet onClose={() => setNewCategory(false)} onCreated={(c) => setCategoryId(c.id)} />}
+    </>
   );
 }

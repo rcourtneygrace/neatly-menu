@@ -4,7 +4,6 @@ import { categoryClass } from '../../domain/categoryColors';
 import { useCategoryColor } from '../../ui/useCategoryColor';
 import { recipeDomain, recipeHref } from '../../domain/recipe';
 import { isRichTextEmpty } from '../../domain/richText';
-import { spiceLine } from '../../domain/spices';
 import { Icon } from '../../ui/Icon';
 import { RichTextView } from '../../ui/RichText';
 import { Sheet, SheetAction } from '../../ui/Sheet';
@@ -24,7 +23,10 @@ export function OpenRecipeButton({ url }: { url: string }) {
   );
 }
 
-/** Notes view (SPEC 5.9): Edit · Notes · Done. */
+/**
+ * Item card (SPEC 5.9): Edit · Done; the name, category, On This Week and tags; Open Recipe;
+ * then an Ingredients card (with spices) and a Notes card. Empty cards are left out.
+ */
 export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClose: () => void; onEdit: () => void }) {
   const colorOf = useCategoryColor();
   const data = useItem(itemId);
@@ -34,10 +36,15 @@ export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClos
     if (data === null) onClose();
   }, [data, onClose]);
   const picked = catalog?.picksByItem.has(itemId);
+  const spices = data?.item.spices ?? [];
+  const tags = data?.item.tags ?? [];
+  const hasNotes = !!data && !isRichTextEmpty(data.item.notes);
+  const hasIngredients = !!data && (data.ingredients.length > 0 || spices.length > 0);
 
   return (
     <Sheet
-      title="Notes"
+      title={data?.item.name ?? 'Item'}
+      titleHidden
       onClose={onClose}
       leading={
         <button type="button" className="sheet__nav-button t-nav-action" onClick={onEdit}>
@@ -47,54 +54,72 @@ export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClos
       trailing={<SheetAction onClick={onClose}>Done</SheetAction>}
     >
       {data && (
-        <div className="notes-view">
-          <div className="notes-view__head">
+        <div className="item-card">
+          <div className="item-card__head">
             <h3 className="t-title-sheet-item">{data.item.name}</h3>
-            <div className="notes-view__meta">
+            <div className="item-card__meta">
               {data.category && (
-                <span className={`notes-view__cat t-caption-strong ${categoryClass(colorOf(data.category))}`}>{data.category.name}</span>
+                <span className={`item-card__cat t-caption-strong ${categoryClass(colorOf(data.category))}`}>{data.category.name}</span>
               )}
               {picked && (
-                <span className="notes-view__picked t-caption">
+                <span className="item-card__picked t-caption">
                   <Icon name="calendar" size={16} />
                   On This Week
                 </span>
               )}
+              {tags.map((t) => (
+                <span key={t} className="item-card__tag t-footer">
+                  {t}
+                </span>
+              ))}
             </div>
           </div>
 
           {data.item.recipeUrl && <OpenRecipeButton url={data.item.recipeUrl} />}
 
-          {data.ingredients.length > 0 && (
-            <section className="notes-view__section">
-              <h4 className="t-label-section notes-view__label">
-                Ingredients <span className="notes-view__count">{data.ingredients.length}</span>
+          {hasIngredients && (
+            <section className="item-card__card" aria-labelledby="item-card-ingredients">
+              <h4 id="item-card-ingredients" className="item-card__heading">
+                <span className="t-heading-detail">Ingredients</span>
+                {data.ingredients.length > 0 && <span className="t-caption item-card__count">{data.ingredients.length}</span>}
               </h4>
-              <ul className="notes-view__ingredients t-body">
-                {data.ingredients.map((i) => (
-                  <li key={i.id}>{i.text}</li>
-                ))}
-              </ul>
-              <p className="t-footer notes-view__hint">Check these off on your Shopping List.</p>
+              {data.ingredients.length > 0 && (
+                <ul className="item-card__list t-body">
+                  {data.ingredients.map((i) => (
+                    <li key={i.id}>{i.text}</li>
+                  ))}
+                </ul>
+              )}
+              {spices.length > 0 && (
+                <>
+                  {data.ingredients.length > 0 && <div className="item-card__divider" aria-hidden />}
+                  <h5 className="t-label-section item-card__label">Spices</h5>
+                  <ul className="item-card__spices" aria-label="Spices">
+                    {spices.map((s) => (
+                      <li key={s} className="item-card__spice t-caption">
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <p className="t-footer item-card__hint">Check these off on your Shopping List.</p>
             </section>
           )}
 
-          {!!data.item.spices?.length && (
-            <section className="notes-view__section">
-              <h4 className="t-label-section notes-view__label">Spices</h4>
-              <p className="t-body">{spiceLine(data.item.spices)}</p>
-            </section>
-          )}
+          {/* Prep goes here when it's built (SPEC 5.9). */}
 
-          {!isRichTextEmpty(data.item.notes) && (
-            <section className="notes-view__section">
-              <h4 className="t-label-section notes-view__label">Notes</h4>
+          {hasNotes && (
+            <section className="item-card__card" aria-labelledby="item-card-notes">
+              <h4 id="item-card-notes" className="item-card__heading">
+                <span className="t-heading-detail">Notes</span>
+              </h4>
               <RichTextView value={data.item.notes!} />
             </section>
           )}
 
-          {!data.item.recipeUrl && data.ingredients.length === 0 && !data.item.spices?.length && isRichTextEmpty(data.item.notes) && (
-            <p className="t-caption notes-view__empty">No notes, ingredients or recipe link yet. Tap Edit to add them.</p>
+          {!data.item.recipeUrl && !hasIngredients && !hasNotes && (
+            <p className="t-caption item-card__empty">No recipe link, ingredients or notes yet. Tap Edit to add them.</p>
           )}
         </div>
       )}

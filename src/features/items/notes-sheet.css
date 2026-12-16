@@ -1,29 +1,44 @@
-.notes-view {
+/* Item card (Figma A3 · Item card) */
+.item-card {
   display: grid;
-  gap: 24px;
-  padding-top: 4px;
+  gap: 14px;
+  padding: 2px 4px 0;
 }
-.notes-view__head {
+.item-card__head {
   display: grid;
   gap: 12px;
+  margin-bottom: 2px;
 }
-.notes-view__meta {
+.item-card__head h3 {
+  overflow-wrap: anywhere;
+}
+.item-card__meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px 10px;
 }
-.notes-view__cat {
-  padding: 5px 13px;
+.item-card__cat {
+  padding: 6px 14px;
   border-radius: var(--r-pill);
   background: var(--cat-bg);
   color: var(--cat-name);
 }
-.notes-view__picked {
+.item-card__picked {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: var(--text-secondary);
+}
+.item-card__tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
 }
 .open-recipe {
   display: flex;
@@ -44,21 +59,53 @@
 .open-recipe__text .t-caption {
   overflow-wrap: anywhere;
 }
-.notes-view__section {
+.item-card__card {
   display: grid;
   gap: 10px;
+  padding: 16px 18px;
+  border-radius: var(--r-group);
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
-.notes-view__label {
+.item-card__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+.item-card__count {
   color: var(--text-secondary);
 }
-.notes-view__count {
-  margin-left: 4px;
-}
-.notes-view__ingredients {
+.item-card__list {
   margin: 0;
   padding-left: 24px;
 }
-.notes-view__hint,
-.notes-view__empty {
+.item-card__divider {
+  height: 1px;
+  background: var(--border-divider);
+}
+.item-card__label {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.item-card__spices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item-card__spice {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--bg-page);
+  font-weight: 500;
+}
+.item-card__hint,
+.item-card__empty {
   color: var(--text-secondary);
 }
