@@ -6,6 +6,12 @@
 /** The four seasons that version e2486a9 started every household with (removed again, see db.ts v3). */
 export const OLD_SEASON_TAGS = ['Fall', 'Spring', 'Summer', 'Winter'];
 
+/** The prep-ahead list a household starts with (Figma "Prep ahead picker"). */
+export const DEFAULT_PREP = [
+  'Chopped cilantro', 'Chopped onions', 'Cooked ground beef', 'Cooked rice', 'Cut veggies', 'Diced peppers', 'Hard-boiled eggs',
+  'Marinated chicken', 'Overnight oats', 'Quinoa', 'Roasted potatoes', 'Salad bags', 'Shredded chicken', 'Smoothie packs', 'Washed berries',
+];
+
 export const DEFAULT_SPICES = [
   'Allspice', 'Basil', 'Bay leaves', 'Black pepper', 'Cardamom', 'Cayenne', 'Chili powder', 'Cinnamon', 'Cloves', 'Coriander',
   'Cumin', 'Curry powder', 'Dill', 'Garam masala', 'Garlic powder', 'Ginger', 'Italian seasoning', 'Nutmeg', 'Onion powder', 'Oregano',

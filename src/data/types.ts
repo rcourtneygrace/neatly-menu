@@ -25,6 +25,8 @@ export interface Item {
   spices?: string[];
   /** Tag names (e.g. seasons), picked from the household's list. Used to sort the Recipe Box. */
   tags?: string[];
+  /** Things made ahead for this dish (Shredded chicken, Salad bags), picked from the household's prep list. */
+  prep?: string[];
   /** true = not on the Meal Plan: a one-off for a week, or in the Recipe Box. */
   isOneOff: boolean;
   createdAt: number;
@@ -112,6 +114,8 @@ export interface Household {
   spices: string[];
   /** Every tag the household uses (Spring, Fall…), alphabetical. */
   tags: string[];
+  /** Everything the household makes ahead (Shredded chicken, Salad bags…), alphabetical. */
+  prep: string[];
 }
 
 /** What screens read: this phone's settings plus the household's. */

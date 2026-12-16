@@ -25,7 +25,7 @@ export function OpenRecipeButton({ url }: { url: string }) {
 
 /**
  * Item card (SPEC 5.9): Edit · Done; the name, category, On This Week and tags; Open Recipe;
- * then an Ingredients card (with spices) and a Notes card. Empty cards are left out.
+ * then an Ingredients card (with spices), a Prep ahead card and a Notes card. Empty cards are left out.
  */
 export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClose: () => void; onEdit: () => void }) {
   const colorOf = useCategoryColor();
@@ -38,6 +38,7 @@ export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClos
   const picked = catalog?.picksByItem.has(itemId);
   const spices = data?.item.spices ?? [];
   const tags = data?.item.tags ?? [];
+  const prep = data?.item.prep ?? [];
   const hasNotes = !!data && !isRichTextEmpty(data.item.notes);
   const hasIngredients = !!data && (data.ingredients.length > 0 || spices.length > 0);
 
@@ -107,7 +108,20 @@ export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClos
             </section>
           )}
 
-          {/* Prep goes here when it's built (SPEC 5.9). */}
+          {prep.length > 0 && (
+            <section className="item-card__card" aria-labelledby="item-card-prep">
+              <h4 id="item-card-prep" className="item-card__heading">
+                <span className="t-heading-detail">Prep ahead</span>
+              </h4>
+              <ul className="item-card__spices" aria-label="Prep ahead">
+                {prep.map((p) => (
+                  <li key={p} className="item-card__spice t-caption">
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {hasNotes && (
             <section className="item-card__card" aria-labelledby="item-card-notes">
@@ -118,7 +132,7 @@ export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClos
             </section>
           )}
 
-          {!data.item.recipeUrl && !hasIngredients && !hasNotes && (
+          {!data.item.recipeUrl && !hasIngredients && !prep.length && !hasNotes && (
             <p className="t-caption item-card__empty">No recipe link, ingredients or notes yet. Tap Edit to add them.</p>
           )}
         </div>

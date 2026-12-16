@@ -3,10 +3,10 @@ import { db } from './db';
 import { getSettings, updateSettings } from './settings';
 
 /** The household lists of names that dishes pick from. */
-export type NameList = 'spices' | 'tags';
+export type NameList = 'spices' | 'tags' | 'prep';
 
-/** Spices stay alphabetical; tags keep the household's own order (it's the order of Recipe Box sections). */
-export const isAlphabetical = (list: NameList) => list === 'spices';
+/** Spices and prep stay alphabetical; tags keep the household's own order (it's the order of Recipe Box sections). */
+export const isAlphabetical = (list: NameList) => list !== 'tags';
 
 /** Adds a name to the household's list. */
 export async function addName(list: NameList, name: string): Promise<void> {
