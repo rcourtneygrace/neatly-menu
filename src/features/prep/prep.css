@@ -1,0 +1,217 @@
+/* Prep List tab (Figma "New Edit Recipe Screen with prep", frames 4–7) */
+.prep__list {
+  display: grid;
+  gap: var(--group-gap);
+  padding: 16px var(--gutter) 0;
+}
+.prep__section {
+  display: grid;
+  gap: 12px;
+}
+.prep__label {
+  color: var(--text-secondary);
+  margin: 0;
+}
+.prep__help,
+.prep__all-done {
+  color: var(--text-secondary);
+}
+.prep__empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.prep__empty h2 {
+  color: var(--text-primary);
+}
+.prep__empty .pill {
+  margin-top: 8px;
+  text-decoration: none;
+}
+
+.prep-card {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--r-card);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+.prep-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 10px 8px 16px;
+  border-bottom: 1px solid var(--border-divider);
+}
+.prep-row:last-child {
+  border-bottom: 0;
+}
+.prep-row__check {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  color: var(--text-primary);
+}
+.prep-row__box {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-page);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 150ms var(--ease);
+}
+.prep-row--done .prep-row__box {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  color: var(--accent-on);
+}
+.prep-row__text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.prep-row__name {
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.prep-row--done .prep-row__name {
+  color: var(--text-checked);
+  text-decoration: line-through;
+}
+.prep-row__note {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.prep-row__note--short {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.prep-row__stocked-mark {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.prep-row--stocked {
+  padding-right: 8px;
+}
+.prep-row__edit {
+  padding: 0 10px;
+}
+
+/* Stepper: – count + */
+.stepper {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.stepper__btn {
+  width: 36px;
+  height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-text);
+}
+.stepper__circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-page);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.stepper__btn:disabled {
+  color: var(--text-secondary);
+  opacity: 0.5;
+  cursor: default;
+}
+.stepper__count {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.prep-row--done .stepper__count {
+  color: var(--text-secondary);
+}
+.stepper--big {
+  justify-content: center;
+  gap: 20px;
+}
+.stepper--big .stepper__btn {
+  width: 56px;
+  height: 56px;
+}
+.stepper--big .stepper__circle {
+  width: 56px;
+  height: 56px;
+  background: var(--bg-surface);
+}
+.stepper--big .stepper__count {
+  min-width: 64px;
+}
+.stepper--big .stepper__count.t-title-screen {
+  font-weight: 600;
+}
+
+/* Count sheet (check off / Edit) */
+.count-sheet {
+  display: grid;
+  gap: 20px;
+  padding-top: 14px;
+}
+.count-sheet__head {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+.count-sheet__head h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+.count-sheet__question,
+.count-sheet__info-text {
+  color: var(--text-secondary);
+}
+.count-sheet__info {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+.count-sheet__pair {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 10px;
+}
+.count-sheet .primary-button,
+.count-sheet .danger-button {
+  min-height: 52px;
+  border-radius: 14px;
+}

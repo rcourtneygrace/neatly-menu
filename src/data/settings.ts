@@ -19,7 +19,7 @@ export function defaultDeviceSettings(now = Date.now()): DeviceSettings {
 }
 
 export function defaultHousehold(): Household {
-  return { id: 'household', name: DEFAULT_HOUSEHOLD_NAME, weeklyDinnerPlanner: true, recipeAmounts: false, resetWeekday: 0, resetTime: '00:00', spices: [...DEFAULT_SPICES], tags: [], prep: [...DEFAULT_PREP] };
+  return { id: 'household', name: DEFAULT_HOUSEHOLD_NAME, weeklyDinnerPlanner: true, recipeAmounts: false, resetWeekday: 0, resetTime: '00:00', spices: [...DEFAULT_SPICES], tags: [], prep: [...DEFAULT_PREP], prepStock: {} };
 }
 
 function merge(device: DeviceSettings, household: Household): Settings {
@@ -32,10 +32,10 @@ function merge(device: DeviceSettings, household: Household): Settings {
 
 export async function getSettings(): Promise<Settings> {
   const [device, household] = await Promise.all([db.settings.get('app'), db.household.get('household')]);
-  return merge({ ...defaultDeviceSettings(), ...device }, { ...defaultHousehold(), ...household, spices: household?.spices ?? [...DEFAULT_SPICES], tags: household?.tags ?? [], prep: household?.prep ?? [...DEFAULT_PREP] });
+  return merge({ ...defaultDeviceSettings(), ...device }, { ...defaultHousehold(), ...household, spices: household?.spices ?? [...DEFAULT_SPICES], tags: household?.tags ?? [], prep: household?.prep ?? [...DEFAULT_PREP], prepStock: household?.prepStock ?? {} });
 }
 
-const HOUSEHOLD_KEYS = ['weeklyDinnerPlanner', 'recipeAmounts', 'resetWeekday', 'resetTime', 'spices', 'tags', 'prep'] as const;
+const HOUSEHOLD_KEYS = ['weeklyDinnerPlanner', 'recipeAmounts', 'resetWeekday', 'resetTime', 'spices', 'tags', 'prep', 'prepStock', 'prepWeek'] as const;
 
 /** Saves changes: household settings go to the shared household, the rest stay on this phone. */
 export async function updateSettings(changes: Partial<Settings>): Promise<void> {

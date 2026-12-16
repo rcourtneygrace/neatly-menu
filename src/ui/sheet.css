@@ -44,6 +44,9 @@
   align-items: center;
   padding: 6px 8px;
 }
+.sheet__nav[hidden] {
+  display: none;
+}
 .sheet__nav-side {
   display: flex;
 }

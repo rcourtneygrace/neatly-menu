@@ -224,7 +224,17 @@ Sides, snacks, drinks… from other categories that go with one dinner.
 
 Checks are stored on the `WeeklyPick`. Editing an item's ingredients removes checks for deleted ingredients and leaves others intact.
 
-### 5.8 Meal Plan (tab 3)
+### 5.7.1 Prep List (tab 3)
+Figma "New Edit Recipe Screen with prep", frames 4–7. Tab bar: This Week · Shopping List · **Prep List** (clipboard) · Meal Plan · Settings.
+- **What's on it:** one combined list of every **Prep ahead** item (5.9) used by this week's plan, in any category: dinners, picks and extras. Each planned meal uses one; duplicates merge (Tacos + Fajitas = 2 Shredded chicken). Rows are alphabetical: checkbox, name, "for Chicken Tacos, Chicken Fajitas" (meals in plan order), and a – count + stepper that starts at what's needed. Checked rows are struck through, their stepper greyed, and move to the bottom. Footer: "Combined from everything planned this week. Use – and + to change how many."
+- **Header:** "Prep List", **Hide done** pill (this phone), "Prep day · ‹first day of the week›", **Uncheck all** (shown when something is checked).
+- **Check off → "How many did you make?"** (sheet, no nav bar): name, big – count + starting at the stepper's amount, a box "This week uses 2 · 6 saved for later" with "The extras are skipped on future Prep Lists until you're running low.", and **Done prepping**. Tapping a checked row unchecks it.
+- **On hand:** what's left from earlier weeks. At the weekly reset each item loses what the ending week used and gains what was made (never below 0). Enough on hand for this week → **Already stocked** group ("6 left · this week uses 3", **Edit**) instead of a to-do. Short → a to-do for just the difference, its line reading "need 2 · you have 1 left" in accent. Footer: "Stocked items are skipped until you're running low. Tap Edit to fix a count or mark Ran out."
+- **Edit → "On hand"** sheet: big count, "This week uses 3" with the meals, **Ran out** (sets 0, back on the list) and **Save**.
+- **Empty:** "Nothing to prep this week" with how to add Prep ahead and an Open Meal Plan button.
+- Stored on the shared household row (`prepStock`, `prepWeek`), so it syncs like the spice list and needs no server change.
+
+### 5.8 Meal Plan (tab 4)
 **Fixed top area:** wordmark · "Meal Plan" · **Reorder** pill · subtitle "Pick a category to add to this week · 11 picked" · and, when the planner is on, the **pinned Dinner card**: white, raised, pink top band (6 pt), eyebrow "MAIN MEAL · ALWAYS FIRST", "Dinner" (28 pt), "15 items", status "✓ 6 of 7 nights planned", chevron. Tap → Category screen for Dinner.
 
 **Scrolling area:** "OTHER MEALS" label, then a 2-column grid of category cards (tint background, left-aligned): name (20 pt bold) → "9 items" → status line always present ("✓ 2 this week" in accent or "None this week"). Last tile: dashed "New category". Floating **+** (58 pt) → New Item sheet.
@@ -250,15 +260,15 @@ The pinned Dinner card shows with the planner on or off (off: "2 of 7 dinners pl
   - **Recipe link:** one field with a link icon and a clear ✕, focused on open; helper "Paste a link to the recipe. On the Ingredients screen you can pull the ingredient list straight from it."
   - **Ingredients:** a list card of rows (editable text + ✕), "+ Add ingredient" (return adds the next row); **Paste a list** and **Get from recipe** (disabled with no recipe link); helper text. Below, **Spices**: a list card of the dish's spices with ✕ and "+ Add spice", which opens the Spices sheet (chips, "Add another spice", Edit to rename or delete; changes apply to the household list and every dish using the spice). Spices stay separate from ingredients: not checked off, not counted in progress. Blank ingredient rows are dropped.
   - **Notes:** the rich text editor (Bold, Italic, Bulleted list, Link), about 380 pt tall, focused on open; helper "Anything to remember when you make it." Stored as `RichText` JSON (never raw HTML); rendered without `dangerouslySetInnerHTML`.
-  - **Prep ahead** (Figma "New Edit Recipe Screen with prep"): the card opens the same picker sheet as Spices, titled "Prep ahead": chips of the household's prep list (tap to pick or unpick), "Add another prep item", helper "Pick what you make ahead for this item, like Shredded chicken for tacos or Salad bags for a salad lunch.", and Edit to rename or delete (applies to every dish). The list is alphabetical and starts with 15 common items (Salad bags, Shredded chicken, Cooked rice…). It replaces typed prep steps.
+  - **Prep ahead** (Figma "New Edit Recipe Screen with prep"): the card opens the same picker sheet as Spices, titled "Prep ahead": chips of the household's prep list (tap to pick or unpick), "Add another prep item", helper "Pick what you make ahead for this item, like Shredded chicken for tacos or Salad bags for a salad lunch.", and Edit to rename or delete (applies to every dish). The list is alphabetical and starts with 15 common items (Salad bags, Shredded chicken, Cooked rice…). It replaces typed prep steps. Planned meals put their prep on the Prep List (5.7.1).
   - **Tags:** "New tag" field with **+ Add** (adds it to the household's tags and turns it on for this dish); "Your tags" chips (44 pt; on = soft accent fill, accent border and a check); helper "Tap to add or remove. Tags help you sort your lists, like Fall or Kids."
 - Add a one-off (This Week) keeps its own form with the ingredients field and Spices line.
 
-**Item card** (tap item name in Meal Plan): Edit · Done. Name (30 pt); a row with the category pill, "On This Week" if picked, and tag pills; **Open Recipe** button; an **Ingredients** card (count, bullets, then a Spices label with pills, then "Check these off on your Shopping List."); a **Prep ahead** card (pills); a **Notes** card. Empty cards are left out; when there's nothing at all it says "No recipe link, ingredients or notes yet. Tap Edit to add them."
+**Item card** (tap item name in Meal Plan): Edit · Done. Name (30 pt); a row with the category pill, "On This Week" if picked, and tag pills; **Open Recipe** button; an **Ingredients** card (count, bullets, then a Spices label with pills, then "Check these off on your Shopping List."); a **Prep ahead** card (pills, "Added to your Prep List the weeks this is planned."); a **Notes** card. Empty cards are left out; when there's nothing at all it says "No recipe link, ingredients or notes yet. Tap Edit to add them."
 
 **Paste ingredients sheet:** Cancel · "Paste ingredients" · **Add ‹n›**. Text area prefilled from the clipboard if it contains text; live preview "WILL ADD · 5 ingredients" listing cleaned lines; footer "Bullets, numbers, headings like "Ingredients" and blank lines are removed. Each remaining line becomes one ingredient, word for word."; primary button **Add ‹n› ingredients** appends to the item.
 
-### 5.10 Settings (tab 4)
+### 5.10 Settings (tab 5)
 Sections, in order:
 1. **Appearance** — segmented Light / Dark / System.
 2. **Dinner** — **Weekly dinner planner** switch with subtitle "Plan dinner night by night, Sunday to Saturday." Footer: "Dinner always has 7 spots at the top of This Week, for dishes, one-offs or notes. On: each spot is a night, Sunday to Saturday. Off: just 7 dinners for the week, no days."

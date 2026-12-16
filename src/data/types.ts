@@ -1,6 +1,7 @@
 import type { RecipeSort } from '../domain/recipeBox';
 import type { CategoryColorKey } from '../domain/categoryColors';
 import type { RichText } from '../domain/richText';
+import type { PrepWeek } from '../domain/prepList';
 
 export type { RichText } from '../domain/richText';
 
@@ -89,6 +90,8 @@ export interface DeviceSettings {
   reminderTime: string;
   lastReminderShownAt?: number;
   hideCheckedOnShoppingList: boolean;
+  /** Prep List: "Hide done". */
+  hideDoneOnPrepList?: boolean;
   /** Shopping List: what a tap marks — bought (default) or already have. */
   shoppingCheckMode?: 'buy' | 'have';
   /** How the Recipe Box is sorted on this phone (default: by tag). */
@@ -116,6 +119,10 @@ export interface Household {
   tags: string[];
   /** Everything the household makes ahead (Shredded chicken, Salad bags…), alphabetical. */
   prep: string[];
+  /** Prep List: how many of each are on hand from earlier weeks, counted at the start of this week. */
+  prepStock: Record<string, number>;
+  /** Prep List: this week's check-offs and – / + amounts. */
+  prepWeek?: PrepWeek;
 }
 
 /** What screens read: this phone's settings plus the household's. */

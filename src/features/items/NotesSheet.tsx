@@ -120,6 +120,7 @@ export function NotesSheet({ itemId, onClose, onEdit }: { itemId: string; onClos
                   </li>
                 ))}
               </ul>
+              <p className="t-footer item-card__hint">Added to your Prep List the weeks this is planned.</p>
             </section>
           )}
 

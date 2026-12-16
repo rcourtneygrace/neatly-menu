@@ -8,6 +8,7 @@ import { useSettings } from './data/settings';
 import { ThisWeekScreen } from './features/this-week/ThisWeekScreen';
 import { ShoppingScreen } from './features/shopping/ShoppingScreen';
 import { MealPlanScreen } from './features/meal-plan/MealPlanScreen';
+import { PrepScreen } from './features/prep/PrepScreen';
 import { CategoryScreen } from './features/meal-plan/CategoryScreen';
 import { ReorderScreen } from './features/meal-plan/ReorderScreen';
 import { MealHistoryScreen } from './features/meal-plan/MealHistoryScreen';
@@ -47,6 +48,7 @@ const router = createHashRouter([
       { path: '/', element: <Navigate to="/this-week" replace /> },
       { path: '/this-week', element: <ThisWeekScreen /> },
       { path: '/shopping', element: <ShoppingScreen /> },
+      { path: '/prep', element: <PrepScreen /> },
       { path: '/meal-plan', element: <MealPlanScreen /> },
       { path: '/meal-plan/reorder', element: <ReorderScreen /> },
       { path: '/meal-plan/category/:id', element: <CategoryScreen /> },

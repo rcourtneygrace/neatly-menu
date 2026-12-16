@@ -51,6 +51,7 @@ export function ScreenHeader({ title, subtitle, action, subtitleAction }: Screen
 const TABS: { to: string; label: string; icon: IconName }[] = [
   { to: '/this-week', label: 'This Week', icon: 'calendar' },
   { to: '/shopping', label: 'Shopping List', icon: 'basket' },
+  { to: '/prep', label: 'Prep List', icon: 'clipboard' },
   { to: '/meal-plan', label: 'Meal Plan', icon: 'grid' },
   { to: '/settings', label: 'Settings', icon: 'sliders' },
 ];
