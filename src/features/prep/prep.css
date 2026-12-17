@@ -1,37 +1,19 @@
-/* Prep List tab (Figma "New Edit Recipe Screen with prep", frames 4–7) */
-.prep__list {
-  display: grid;
-  gap: var(--group-gap);
-  padding: 16px var(--gutter) 0;
+/* Prep List tab (Figma "Prep v3 · your own prep schedule") */
+.prep__plan-pill {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0 14px;
 }
-.prep__section {
+.prep__body {
   display: grid;
   gap: 12px;
+  padding: 16px var(--gutter) 0;
 }
-.prep__label {
+.prep__help {
   color: var(--text-secondary);
-  margin: 0;
-}
-.prep__help,
-.prep__all-done {
-  color: var(--text-secondary);
-}
-.prep__empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 48px 16px;
-  text-align: center;
-  color: var(--text-secondary);
-}
-.prep__empty h2 {
-  color: var(--text-primary);
-}
-.prep__empty .pill {
-  margin-top: 8px;
-  text-decoration: none;
 }
 
+/* This week: one card of rows */
 .prep-card {
   margin: 0;
   padding: 0;
@@ -40,24 +22,16 @@
   background: var(--bg-surface);
   overflow: hidden;
 }
+.prep-card > li + li {
+  border-top: 1px solid var(--border-divider);
+}
 .prep-row {
+  width: 100%;
+  min-height: 56px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 8px 10px 8px 16px;
-  border-bottom: 1px solid var(--border-divider);
-}
-.prep-row:last-child {
-  border-bottom: 0;
-}
-.prep-row__check {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: var(--tap);
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  gap: 14px;
+  padding: 8px 16px;
   text-align: left;
   color: var(--text-primary);
 }
@@ -73,38 +47,44 @@
   justify-content: center;
   transition: background-color 150ms var(--ease);
 }
-.prep-row--done .prep-row__box {
+.prep-row--checked .prep-row__box {
   border-color: var(--accent-fill);
   background: var(--accent-fill);
   color: var(--accent-on);
 }
-.prep-row__text {
+.prep-row__name {
   flex: 1 1 0;
   min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-.prep-row__name {
-  font-weight: 600;
-  color: var(--text-primary);
   overflow-wrap: anywhere;
 }
-.prep-row--done .prep-row__name {
+.prep-row--checked .prep-row__name {
   color: var(--text-checked);
   text-decoration: line-through;
 }
-.prep-row__note {
-  color: var(--text-secondary);
-  overflow-wrap: anywhere;
-}
-.prep-row__note--short {
+.prep-row--add {
+  gap: 8px;
   color: var(--accent-text);
   font-weight: 600;
 }
-.prep-row__stocked-mark {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+
+/* Empty state */
+.prep-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 20px;
+  border-radius: var(--r-card);
+  background: var(--bg-surface);
+  text-align: center;
+}
+.prep-empty--plain {
+  background: transparent;
+  padding: 24px 8px;
+}
+.prep-empty__icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent-text);
@@ -112,106 +92,116 @@
   align-items: center;
   justify-content: center;
 }
-.prep-row--stocked {
-  padding-right: 8px;
+.prep-empty h2,
+.prep-empty h3 {
+  margin: 0;
+  color: var(--text-primary);
 }
-.prep-row__edit {
-  padding: 0 10px;
+.prep-empty__text {
+  color: var(--text-secondary);
+}
+.prep-empty__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 0 22px;
+  border-radius: 14px;
+  background: var(--accent-fill);
+  color: var(--accent-on);
 }
 
-/* Stepper: – count + */
-.stepper {
-  flex-shrink: 0;
+/* Sheets: Add to this week, Prep plan */
+.prep-sheet__primary {
+  min-height: 52px;
+  border-radius: 14px;
+  background: var(--accent-fill);
+}
+.prep-sheet {
+  display: grid;
+  gap: 16px;
+}
+.prep-sheet__help {
+  color: var(--text-secondary);
+}
+.prep-sheet__error {
+  color: var(--danger-text);
+}
+.prep-add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.prep-add__input {
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  outline: none;
+}
+.prep-add__input::placeholder {
+  color: var(--text-secondary);
+}
+.prep-add__button {
+  min-height: 50px;
+  border-radius: 14px;
+  padding: 0 16px;
+}
+.prep-add__button:disabled {
+  opacity: 0.5;
+}
+.prep-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--r-group);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+.prep-list__row {
   display: flex;
   align-items: center;
-  gap: 2px;
+  flex-wrap: wrap;
+  min-height: 48px;
+  padding: 0 16px;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
-.stepper__btn {
-  width: 36px;
+.prep-list__row + .prep-list__row {
+  border-top: 1px solid var(--border-divider);
+}
+.prep-list__row--edit {
+  padding-right: 4px;
+}
+.prep-list__input {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  outline: none;
+}
+.prep-list__input:focus {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-underline-offset: 4px;
+}
+.prep-list__remove {
+  flex-shrink: 0;
+  width: var(--tap);
   height: var(--tap);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent-text);
-}
-.stepper__circle {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--bg-page);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.stepper__btn:disabled {
-  color: var(--text-secondary);
-  opacity: 0.5;
-  cursor: default;
-}
-.stepper__count {
-  min-width: 26px;
-  text-align: center;
-  font-weight: 700;
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-}
-.prep-row--done .stepper__count {
   color: var(--text-secondary);
 }
-.stepper--big {
-  justify-content: center;
-  gap: 20px;
-}
-.stepper--big .stepper__btn {
-  width: 56px;
-  height: 56px;
-}
-.stepper--big .stepper__circle {
-  width: 56px;
-  height: 56px;
-  background: var(--bg-surface);
-}
-.stepper--big .stepper__count {
-  min-width: 64px;
-}
-.stepper--big .stepper__count.t-title-screen {
-  font-weight: 600;
-}
-
-/* Count sheet (check off / Edit) */
-.count-sheet {
-  display: grid;
-  gap: 20px;
-  padding-top: 14px;
-}
-.count-sheet__head {
-  display: grid;
-  gap: 4px;
-  text-align: center;
-}
-.count-sheet__head h3 {
-  margin: 0;
-  color: var(--text-primary);
-}
-.count-sheet__question,
-.count-sheet__info-text {
-  color: var(--text-secondary);
-}
-.count-sheet__info {
-  display: grid;
-  gap: 4px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--bg-surface);
-  color: var(--text-primary);
-}
-.count-sheet__pair {
-  display: grid;
-  grid-template-columns: 1fr 1.5fr;
-  gap: 10px;
-}
-.count-sheet .primary-button,
-.count-sheet .danger-button {
-  min-height: 52px;
-  border-radius: 14px;
+.prep-list__error {
+  flex-basis: 100%;
+  padding-bottom: 10px;
 }

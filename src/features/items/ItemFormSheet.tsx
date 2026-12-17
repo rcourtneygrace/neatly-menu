@@ -10,7 +10,6 @@ import { DangerButton } from '../../ui/controls';
 import { Icon } from '../../ui/Icon';
 import { newIngredientRow, type IngredientRow } from '../../ui/ingredientRows';
 import { Sheet, SheetAction } from '../../ui/Sheet';
-import { NamesSheet } from '../../ui/SpicesField';
 import { useUndo } from '../../ui/undoContext';
 import { CategoryFormSheet } from '../categories/CategoryFormSheet';
 import { CategoryDropdown } from './CategoryDropdown';
@@ -55,7 +54,6 @@ export function ItemFormSheet({
 const DETAILS: { key: DetailKey; title: string }[] = [
   { key: 'recipe', title: 'Recipe link' },
   { key: 'ingredients', title: 'Ingredients' },
-  { key: 'prep', title: 'Prep ahead' },
   { key: 'notes', title: 'Notes' },
   { key: 'tags', title: 'Tags' },
 ];
@@ -81,9 +79,6 @@ function ItemForm({
   const [rows, setRows] = useState<IngredientRow[]>(() => existing?.ingredients.map((i) => newIngredientRow(i.text, i.id)) ?? []);
   const [spices, setSpices] = useState<string[]>(existing?.item.spices ?? []);
   const [tags, setTags] = useState<string[]>(existing?.item.tags ?? []);
-  const [prep, setPrep] = useState<string[]>(existing?.item.prep ?? []);
-  // Prep ahead opens the picker over the sheet (like Spices), not a screen inside it.
-  const [prepOpen, setPrepOpen] = useState(false);
   const [notes, setNotes] = useState<RichText | undefined>(existing?.item.notes);
   // The detail screen pushed inside the sheet, and the card to focus again on the way back.
   const [screen, setScreen] = useState<{ key: DetailKey | null; motion?: 'push' | 'pop' }>({ key: null });
@@ -103,7 +98,6 @@ function ItemForm({
   }, [screen.key]);
 
   function openDetail(key: DetailKey) {
-    if (key === 'prep') return setPrepOpen(true);
     returnTo.current = key;
     setScreen({ key, motion: 'push' });
   }
@@ -128,7 +122,6 @@ function ItemForm({
         ingredients: kept.map((r) => ({ id: r.id, text: r.text })),
         spices,
         tags,
-        prep,
       });
     } else {
       await createItem({
@@ -139,7 +132,6 @@ function ItemForm({
         ingredients: kept.map((r) => r.text),
         spices,
         tags,
-        prep,
         isOneOff: !!toRecipeBox,
       });
     }
@@ -178,7 +170,7 @@ function ItemForm({
     onClose();
   }
 
-  const draft = { recipeUrl, ingredients: rows.map((r) => r.text), spices, prep, notes, tags };
+  const draft = { recipeUrl, ingredients: rows.map((r) => r.text), spices, notes, tags };
   const detail = DETAILS.find((d) => d.key === screen.key);
 
   return (
@@ -296,17 +288,6 @@ function ItemForm({
           </div>
         )}
       </Sheet>
-      {prepOpen && (
-        <NamesSheet
-          list="prep"
-          value={prep}
-          onChange={setPrep}
-          onClose={() => {
-            setPrepOpen(false);
-            requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[data-detail="prep"]')?.focus({ preventScroll: true }));
-          }}
-        />
-      )}
       {newCategory && <CategoryFormSheet onClose={() => setNewCategory(false)} onCreated={(c) => setCategoryId(c.id)} />}
     </>
   );

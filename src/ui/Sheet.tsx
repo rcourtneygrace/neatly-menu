@@ -16,8 +16,6 @@ interface SheetProps {
   titleHidden?: boolean;
   /** Full height, so screens inside it don't make it jump (New Item / Edit Item). */
   tall?: boolean;
-  /** No nav bar: just the grabber (the content has its own title and buttons; Prep List counts). */
-  bare?: boolean;
   /**
    * A screen inside the sheet (e.g. New Item › Ingredients). Changing it swaps the content with a slide:
    * 'push' comes in from the right, 'pop' from the left.
@@ -30,7 +28,7 @@ interface SheetProps {
  * Bottom sheet (SPEC 5: grabber; dismiss by Cancel, swipe down, or tapping the dimmed area).
  * Rendered while open; unmount to close.
  */
-export function Sheet({ onClose, title, leading, trailing, footer, titleHidden, tall, bare, screen, children }: SheetProps) {
+export function Sheet({ onClose, title, leading, trailing, footer, titleHidden, tall, screen, children }: SheetProps) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const drag = useRef<{ startY: number; dy: number } | null>(null);
@@ -103,12 +101,7 @@ export function Sheet({ onClose, title, leading, trailing, footer, titleHidden, 
           onPointerCancel={onPointerUp}
         >
           <div className="sheet__grabber" aria-hidden />
-          {bare && (
-            <h2 id={titleId} className="visually-hidden">
-              {title}
-            </h2>
-          )}
-          <div className="sheet__nav" hidden={bare}>
+          <div className="sheet__nav">
             <div className="sheet__nav-side">
               {leading === undefined ? (
                 <button type="button" className="sheet__nav-button t-nav-action" onClick={onClose}>
@@ -118,7 +111,7 @@ export function Sheet({ onClose, title, leading, trailing, footer, titleHidden, 
                 leading
               )}
             </div>
-            <h2 id={bare ? undefined : titleId} className={`sheet__title t-nav-title${titleHidden ? ' sheet__title--hidden' : ''}`}>
+            <h2 id={titleId} className={`sheet__title t-nav-title${titleHidden ? ' sheet__title--hidden' : ''}`}>
               {title}
             </h2>
             <div className="sheet__nav-side sheet__nav-side--end">{trailing}</div>

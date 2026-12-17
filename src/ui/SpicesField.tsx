@@ -8,15 +8,9 @@ import { Sheet } from './Sheet';
 import './spices-field.css';
 
 /** Words for each household list. */
-const WORDS: Record<NameList, { one: string; many: string; Many: string; help?: string }> = {
+const WORDS: Record<NameList, { one: string; many: string; Many: string }> = {
   spices: { one: 'spice', many: 'spices', Many: 'Spices' },
   tags: { one: 'tag', many: 'tags', Many: 'Tags' },
-  prep: {
-    one: 'prep item',
-    many: 'prep items',
-    Many: 'Prep ahead',
-    help: 'Pick what you make ahead for this item, like Shredded chicken for tacos or Salad bags for a salad lunch.',
-  },
 };
 
 /** Names on a dish (spices or tags): the picked ones as a list with commas, and a sheet to tap them. */
@@ -265,7 +259,6 @@ export function NamesSheet({
         ) : (
           <>
             {addBox}
-            {w.help && <p className="t-caption spices-sheet__help">{w.help}</p>}
             {all.length === 0 && <p className="t-caption spices-sheet__help">No {w.many} yet. Type one above and tap Add.</p>}
             <div className="spices-sheet__chips" role="group" aria-label={w.Many}>
               {all.map((spice) => {

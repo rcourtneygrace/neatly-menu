@@ -1,5 +1,7 @@
 import Dexie from 'dexie';
 import { describe, expect, it } from 'vitest';
+import { planFromNames } from '../domain/prepPlan';
+import { DEFAULT_PREP } from '../domain/spices';
 import { MenuDB } from './db';
 
 describe('database upgrade v1 → v2', () => {
@@ -40,6 +42,8 @@ describe('database upgrade v1 → v2', () => {
       weeklyDinnerPlanner: false,
       resetWeekday: 3,
       resetTime: '06:00',
+      // v5 gives every household a Prep plan.
+      prepPlan: planFromNames(DEFAULT_PREP),
     });
     expect(await v2.settings.get('app')).toEqual({
       id: 'app',

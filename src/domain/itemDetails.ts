@@ -2,15 +2,15 @@ import type { RichText } from '../data/types';
 import { recipeDomain } from './recipe';
 import { isRichTextEmpty } from './richText';
 
-/** The detail cards on New Item / Edit Item (SPEC 5.9). */
-export type DetailKey = 'recipe' | 'ingredients' | 'prep' | 'notes' | 'tags';
+/** The four detail cards on New Item / Edit Item (SPEC 5.9). */
+export type DetailKey = 'recipe' | 'ingredients' | 'notes' | 'tags';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** What a detail card shows on its right; '' means empty (the card shows "+ Add"). */
 export function detailSummary(
   key: DetailKey,
-  draft: { recipeUrl: string; ingredients: string[]; spices: string[]; prep?: string[]; notes?: RichText; tags: string[] },
+  draft: { recipeUrl: string; ingredients: string[]; spices: string[]; notes?: RichText; tags: string[] },
 ): string {
   switch (key) {
     case 'recipe':
@@ -20,8 +20,6 @@ export function detailSummary(
       const parts = [n ? count(n, 'ingredient', 'ingredients') : '', draft.spices.length ? count(draft.spices.length, 'spice', 'spices') : ''];
       return parts.filter(Boolean).join(' · ');
     }
-    case 'prep':
-      return (draft.prep ?? []).join(', ');
     case 'notes':
       return isRichTextEmpty(draft.notes) ? '' : 'Added';
     case 'tags':

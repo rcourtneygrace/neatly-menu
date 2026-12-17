@@ -1,7 +1,7 @@
 import type { RecipeSort } from '../domain/recipeBox';
 import type { CategoryColorKey } from '../domain/categoryColors';
 import type { RichText } from '../domain/richText';
-import type { PrepWeek } from '../domain/prepList';
+import type { PrepPlanItem, PrepThisWeek } from '../domain/prepPlan';
 
 export type { RichText } from '../domain/richText';
 
@@ -26,8 +26,6 @@ export interface Item {
   spices?: string[];
   /** Tag names (e.g. seasons), picked from the household's list. Used to sort the Recipe Box. */
   tags?: string[];
-  /** Things made ahead for this dish (Shredded chicken, Salad bags), picked from the household's prep list. */
-  prep?: string[];
   /** true = not on the Meal Plan: a one-off for a week, or in the Recipe Box. */
   isOneOff: boolean;
   createdAt: number;
@@ -90,8 +88,6 @@ export interface DeviceSettings {
   reminderTime: string;
   lastReminderShownAt?: number;
   hideCheckedOnShoppingList: boolean;
-  /** Prep List: "Hide done". */
-  hideDoneOnPrepList?: boolean;
   /** Shopping List: what a tap marks — bought (default) or already have. */
   shoppingCheckMode?: 'buy' | 'have';
   /** How the Recipe Box is sorted on this phone (default: by tag). */
@@ -117,12 +113,14 @@ export interface Household {
   spices: string[];
   /** Every tag the household uses (Spring, Fall…), alphabetical. */
   tags: string[];
-  /** Everything the household makes ahead (Shredded chicken, Salad bags…), alphabetical. */
-  prep: string[];
-  /** Prep List: how many of each are on hand from earlier weeks, counted at the start of this week. */
-  prepStock: Record<string, number>;
-  /** Prep List: this week's check-offs and – / + amounts. */
-  prepWeek?: PrepWeek;
+  /** Prep List tab on (Settings › Prep). Off hides the tab and keeps everything. */
+  prepEnabled: boolean;
+  /** Prep List clears at 12:00 AM on this day (0 = Sunday … 6). Separate from the Weekly Reset. */
+  prepResetWeekday: number;
+  /** Prep plan: everything the household might prep. Never cleared. */
+  prepPlan: PrepPlanItem[];
+  /** This week's prep, picked from the Prep plan. */
+  prepThisWeek?: PrepThisWeek;
 }
 
 /** What screens read: this phone's settings plus the household's. */

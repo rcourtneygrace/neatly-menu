@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { appBuild, appBuiltAt, checkForUpdate, type UpdateResult } from '../../appUpdate';
 import { db } from '../../data/db';
 import { useCategories } from '../../data/hooks';
+import { setPrepResetDay } from '../../data/prepPlan';
 import { changeResetSchedule } from '../../data/reset';
 import { clearAllData, loadSampleData } from '../../data/sampleData';
 import { updateSettings, useSettings } from '../../data/settings';
@@ -95,6 +96,39 @@ export function SettingsScreen() {
               onChange={(on) => updateSettings({ weeklyDinnerPlanner: on })}
             />
           </div>
+        </Section>
+
+        <Section
+          label="Prep"
+          footer={
+            settings.prepEnabled
+              ? 'On: adds a Prep List tab that clears on your prep reset day. Off: the tab is hidden, and nothing you’ve added is lost.'
+              : 'Turn on to add a Prep List tab for batch prep on your own schedule.'
+          }
+        >
+          <div className="settings-row settings-row--tall">
+            <span className="settings-row__text">
+              <span className="t-body-item">Prep List</span>
+              <span className="t-footer settings-row__help">Plan batch prep on its own schedule, separate from your weekly meals.</span>
+            </span>
+            <Switch checked={settings.prepEnabled} label="Prep List" onChange={(on) => updateSettings({ prepEnabled: on })} />
+          </div>
+          {settings.prepEnabled && (
+            <PickerRow label="Prep reset day" value={weekdayName(settings.prepResetWeekday)}>
+              <select
+                className="settings-row__native"
+                aria-label="Prep reset day"
+                value={settings.prepResetWeekday}
+                onChange={(e) => setPrepResetDay(Number(e.target.value))}
+              >
+                {DAYS.map((d) => (
+                  <option key={d} value={d}>
+                    {weekdayName(d)}
+                  </option>
+                ))}
+              </select>
+            </PickerRow>
+          )}
         </Section>
 
         <Section

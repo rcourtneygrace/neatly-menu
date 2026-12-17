@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { OLD_SEASON_TAGS } from '../domain/spices';
+import { planFromNames, type PrepPlanItem } from '../domain/prepPlan';
+import { DEFAULT_PREP, OLD_SEASON_TAGS } from '../domain/spices';
 import { installOutbox, markRemote, type OutboxEntry } from './outbox';
 import type { Category, DeviceSettings, Household, Ingredient, Item, NightNote, WeeklyPick } from './types';
 
@@ -67,6 +68,37 @@ export class MenuDB extends Dexie {
     // v4: extras on a dinner (sides, snacks…, owner request 2026-12-14). An extra is a pick with `withPickId`, so the
     // same item can be picked more than once a week: [weekStart+itemId] is no longer unique.
     this.version(4).stores({ picks: 'id, itemId, weekStart, [weekStart+itemId], withPickId' });
+    // v5: Prep v3 (owner request 2026-12-17). Prep no longer lives on items: every prep name stored so far
+    // (the household's Prep ahead list and names picked on dishes) moves into the Prep plan, then the old
+    // fields go (item.prep, prep counts and the old week's check-offs). Ids come from the names, so every
+    // phone ends up with the same plan.
+    this.version(5)
+      .stores({})
+      .upgrade(async (tx) => {
+        markRemote(tx); // every phone does the same, so there's nothing to send
+        type OldHousehold = { prep?: string[]; prepStock?: unknown; prepWeek?: unknown; prepPlan?: PrepPlanItem[] };
+        const household = (await tx.table('household').get('household')) as OldHousehold | undefined;
+        const onItems: string[] = [];
+        await tx
+          .table('items')
+          .filter((i: { prep?: string[] }) => 'prep' in i)
+          .modify((i: { prep?: string[] }) => {
+            onItems.push(...(i.prep ?? []));
+            delete i.prep;
+          });
+        if (household) {
+          const { prep, prepStock: _s, prepWeek: _w, ...rest } = household;
+          void _s;
+          void _w;
+          const plan = rest.prepPlan ?? planFromNames([...(prep ?? DEFAULT_PREP), ...onItems]);
+          await tx.table('household').put({ ...rest, prepPlan: plan });
+        }
+        const device = (await tx.table('settings').get('app')) as { hideDoneOnPrepList?: boolean } | undefined;
+        if (device && 'hideDoneOnPrepList' in device) {
+          delete device.hideDoneOnPrepList;
+          await tx.table('settings').put(device);
+        }
+      });
     installOutbox(this);
   }
 }

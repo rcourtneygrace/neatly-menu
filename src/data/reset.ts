@@ -1,4 +1,3 @@
-import { prepNeeds, rollStock } from '../domain/prepList';
 import { dayBefore, isResetDue, shiftNight } from '../domain/reset';
 import { currentWeekKey, weekStartDate, weekKey } from '../domain/week';
 import { db } from './db';
@@ -13,13 +12,7 @@ export async function runResetIfDue(now = new Date()): Promise<boolean> {
   const s = await getSettings();
   if (!isResetDue(now, new Date(s.lastResetAt), s.resetWeekday, s.resetTime)) return false;
   const week = currentWeekKey(now, s.resetWeekday, s.resetTime);
-  await db.transaction('rw', [db.picks, db.nightNotes, db.items, db.settings, db.household], async () => {
-    // Prep List: what the ending week used comes off what's on hand, and what was made goes on (SPEC 5.7.1).
-    const ending = await db.picks.where('weekStart').notEqual(week).toArray();
-    const items = await db.items.bulkGet([...new Set(ending.map((p) => p.itemId))]);
-    const needs = prepNeeds(ending, new Map(items.filter((i) => !!i).map((i) => [i!.id, i!])));
-    const made = s.prepWeek && s.prepWeek.weekStart !== week ? s.prepWeek.made : {};
-    if (needs.length || Object.keys(made).length) await updateSettings({ prepStock: rollStock(s.prepStock, needs, made) });
+  await db.transaction('rw', [db.picks, db.nightNotes, db.settings, db.household], async () => {
     await db.picks.where('weekStart').notEqual(week).delete();
     await db.nightNotes.where('weekStart').notEqual(week).delete();
     await updateSettings({ lastResetAt: now.getTime() });

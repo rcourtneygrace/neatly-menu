@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
 import { Monogram } from './Monogram';
+import { useSettings } from '../data/settings';
 import './components.css';
 
 export { Icon } from './Icon';
@@ -57,9 +58,11 @@ const TABS: { to: string; label: string; icon: IconName }[] = [
 ];
 
 export function TabBar() {
+  // Prep List shows only when it's on (Settings › Prep).
+  const prepOn = !!useSettings()?.prepEnabled;
   return (
     <nav className="tabbar" aria-label="Tabs">
-      {TABS.map((tab) => (
+      {TABS.filter((tab) => prepOn || tab.to !== '/prep').map((tab) => (
         <NavLink key={tab.to} to={tab.to} className="tabbar__tab" aria-label={tab.label}>
           <Icon name={tab.icon} size={26} />
           <span className="tabbar__label t-label-tab">{tab.label}</span>

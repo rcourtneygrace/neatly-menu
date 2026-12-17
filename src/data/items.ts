@@ -11,7 +11,6 @@ export interface NewItem {
   ingredients?: string[];
   spices?: string[];
   tags?: string[];
-  prep?: string[];
 }
 
 function cleanUrl(url?: string): string | undefined {
@@ -28,7 +27,6 @@ export async function createItem(input: NewItem): Promise<Item> {
     notes: input.notes,
     spices: input.spices,
     tags: input.tags,
-    prep: input.prep,
     isOneOff: input.isOneOff ?? false,
     createdAt: Date.now(),
   };
@@ -54,8 +52,6 @@ export interface ItemEdit {
   spices?: string[];
   /** Left as is when not given. */
   tags?: string[];
-  /** Left as is when not given. */
-  prep?: string[];
 }
 
 /** Saves an edited item. Removed ingredients also lose their Shopping List checks (SPEC 5.7). */
@@ -68,7 +64,6 @@ export async function updateItem(id: string, edit: ItemEdit): Promise<void> {
       notes: edit.notes,
       spices: edit.spices,
       ...(edit.tags !== undefined && { tags: edit.tags }),
-      ...(edit.prep !== undefined && { prep: edit.prep }),
     });
     const rows = edit.ingredients
       .map((r) => ({ ...r, text: r.text.trim() }))
