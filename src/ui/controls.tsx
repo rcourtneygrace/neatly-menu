@@ -43,19 +43,25 @@ export function PushHeader({
   title,
   subtitle,
   stripe,
+  action,
 }: {
   backTo: string;
   backLabel: string;
   title: string;
   subtitle?: ReactNode;
   stripe?: CategoryColorClassKey;
+  /** A text button at the top right, across from the back link. */
+  action?: ReactNode;
 }) {
   return (
     <header className="push-header">
-      <Link to={backTo} className="push-header__back t-nav-action">
-        <Icon name="chevron-left" size={22} />
-        {backLabel}
-      </Link>
+      <div className="push-header__nav">
+        <Link to={backTo} className="push-header__back t-nav-action">
+          <Icon name="chevron-left" size={22} />
+          {backLabel}
+        </Link>
+        {action}
+      </div>
       <div className="push-header__title-row">
         {stripe && <span className={`push-header__stripe ${categoryClass(stripe)}`} aria-hidden />}
         <h1 className="t-title-screen">{title}</h1>

@@ -35,6 +35,17 @@
   gap: 6px;
   justify-items: start;
 }
+.push-header__nav {
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.push-header__action {
+  min-height: var(--tap);
+  padding: 0 4px 0 12px;
+  color: var(--accent-text);
+}
 .push-header__back {
   display: inline-flex;
   align-items: center;

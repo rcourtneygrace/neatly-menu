@@ -252,6 +252,14 @@ The pinned Dinner card shows with the planner on or off (off: "2 of 7 dinners pl
 - Dinner with the planner off: tapping **+** puts it in the first open spot of the 7 (undo banner); if all 7 are taken, the picker below opens as "Replace which dinner?" with chips 1–7.
 - Dinner with the planner on: tapping **+** opens a compact night picker (7 night chips; taken nights show their dinner and are replaced on selection, with undo). This picker is **not yet drawn in Figma** — reuse the night-chip styling from the Figma "Which night?" history (chips 81×56, selected = accent fill).
 
+### 5.8.2 Batch import (owner request 2026-12-17)
+Add many dishes to **one category** at a time, usually from a list an AI writes. Categories can't be mixed in one import.
+- **Where:** **Import** at the top right of the category screen, across from "‹ Meal Plan". On Dinner it follows the tab: Staples adds staples; Recipe Box adds to the Recipe Box.
+- **Sheet "Import to ‹Category›"**: 1. **Get your list from an AI**: **Copy prompt** copies a prompt that names the category, lists the household's tags and spices, tells the AI to ask a few questions first, then to answer only in the format (if copying fails the prompt is shown to copy by hand). 2. **Paste what it gives you**: a text box and a **Paste** button; "Found 4 dishes." **Check 4 dishes** goes on.
+- **Format** (plain labeled text; only the name line is required): `# Name`, then optional `Recipe:`, `Tags:` and `Spices:` (commas), `Ingredients:` (one per line, any bullet), `Notes:` (lines starting "- " become bullets). Text before the first `# `, code fences and **bold** labels are ignored; text after a closing code fence is ignored.
+- **Check your list:** each dish with a summary ("4 ingredients · 1 spice · 2 tags · notes") and a tick; tap to leave one out. A name already in the category (or repeated in the paste) starts left out with "Already in ‹Category›". New tags and spices are shown ("New tag: Quick") and added to the household lists on import. **Import 4 dishes** saves them all; undo banner. Up to 100 dishes per paste.
+- Ingredients follow Settings › Add recipe amounts, as in Paste a list.
+
 ### 5.9 Items — New Item / Edit Item / Item card / Paste ingredients
 **New Item** (from Meal Plan +) and **Edit Item** (from pencil or Item card → Edit): one full-height sheet (Figma "New Item · calmer layouts").
 - **Nav:** Cancel · New Item / Edit Item · **Save**. Save is disabled until Name has text and is the only thing that writes the item; Cancel (or swiping the sheet down) drops every change, detail screens included.

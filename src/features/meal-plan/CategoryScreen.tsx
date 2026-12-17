@@ -15,6 +15,7 @@ import { PushHeader, SectionLabel } from '../../ui/controls';
 import { useUndo } from '../../ui/undoContext';
 import { ItemFormSheet } from '../items/ItemFormSheet';
 import { NotesSheet } from '../items/NotesSheet';
+import { BatchImportSheet } from './BatchImportSheet';
 import { HistoryList } from './HistoryList';
 import { NightPickerSheet } from './NightPickerSheet';
 import { autoSlot, nightLabels } from './nights';
@@ -22,7 +23,8 @@ import { RecipeTools, SortHeading } from './RecipeTools';
 import './category-screen.css';
 
 type SheetState =
-  { kind: 'new' } | { kind: 'edit'; itemId: string } | { kind: 'notes'; itemId: string } | { kind: 'night'; item: Item } | null;
+  | { kind: 'import' }
+  | { kind: 'new' } | { kind: 'edit'; itemId: string } | { kind: 'notes'; itemId: string } | { kind: 'night'; item: Item } | null;
 
 /** Category screen (SPEC 5.8): what's on This Week, and the rest to add. */
 export function CategoryScreen() {
@@ -99,6 +101,11 @@ export function CategoryScreen() {
         title={category.name}
         stripe={colorOf(category)}
         subtitle={`${items.length} to choose from · ${picks.length} this week`}
+        action={
+          <button type="button" className="push-header__action t-nav-action" onClick={() => setSheet({ kind: 'import' })}>
+            Import
+          </button>
+        }
       />
 
       <div className="category-screen__content">
@@ -254,6 +261,14 @@ export function CategoryScreen() {
         <Icon name="plus" size={26} />
       </button>
 
+      {sheet?.kind === 'import' && (
+        <BatchImportSheet
+          category={category}
+          existingNames={[...catalog.itemsById.values()].filter((i) => i.categoryId === category.id).map((i) => i.name)}
+          isOneOff={showHistory}
+          onClose={() => setSheet(null)}
+        />
+      )}
       {sheet?.kind === 'new' && <ItemFormSheet defaultCategoryId={category.id} toRecipeBox={showHistory} onClose={() => setSheet(null)} />}
       {sheet?.kind === 'edit' && <ItemFormSheet itemId={sheet.itemId} onClose={() => setSheet(null)} />}
       {sheet?.kind === 'notes' && (

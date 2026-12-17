@@ -1,0 +1,35 @@
+/* Batch import (SPEC 5.8.2); builds on the Paste a list styles (ingredients-import.css). */
+.batch__step {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.batch__step h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+.batch__step .import__text {
+  justify-self: stretch;
+}
+.batch__prompt {
+  min-height: 200px;
+}
+.batch__row {
+  align-items: flex-start;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.batch__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.batch__summary {
+  color: var(--text-secondary);
+}
+.batch__flag {
+  color: var(--accent-text);
+}
+.import__line--off .batch__flag {
+  color: var(--text-secondary);
+}
